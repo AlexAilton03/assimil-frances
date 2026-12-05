@@ -1,0 +1,2679 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>🇫🇷 Assimil Francês</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1b2742;
+      --border: #253456;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-soft: rgba(99, 102, 241, 0.16);
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.16);
+      --lime: #84cc16;
+      --lime-soft: rgba(132, 204, 22, 0.16);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --orange: #f97316;
+      --orange-soft: rgba(249, 115, 22, 0.16);
+      --red: #f43f5e;
+      --red-soft: rgba(244, 63, 94, 0.16);
+      --sky: #38bdf8;
+      --sky-soft: rgba(56, 189, 248, 0.16);
+    }
+
+    body.light {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-2: #eef2f9;
+      --border: #d8e1f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #4f46e5;
+      --accent-soft: rgba(79, 70, 229, 0.10);
+      --green: #059669;
+      --green-soft: rgba(5, 150, 105, 0.12);
+      --lime: #65a30d;
+      --lime-soft: rgba(101, 163, 13, 0.12);
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.12);
+      --orange: #ea580c;
+      --orange-soft: rgba(234, 88, 12, 0.12);
+      --red: #e11d48;
+      --red-soft: rgba(225, 29, 72, 0.10);
+      --sky: #0284c7;
+      --sky-soft: rgba(2, 132, 199, 0.10);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      max-width: 480px;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    /* TOP BAR COM MAIS ÁREA DE TOQUE (52px) */
+    .topbar {
+      height: 52px;
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .lesson-select {
+      flex: 1;
+      min-width: 0;
+      height: 38px;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0 9px;
+      font-size: 12.5px;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .timer-pill {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      height: 38px;
+      padding: 0 10px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .timer-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+
+    .timer-pill.active .timer-dot {
+      background: var(--red);
+      box-shadow: 0 0 8px var(--red);
+    }
+
+    .btn-save {
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.2s, border-color 0.2s, color 0.2s;
+    }
+
+    .btn-save.recording {
+      background: var(--red);
+      border-color: var(--red);
+      color: #fff;
+      animation: recPulse 1.6s infinite;
+    }
+
+    @keyframes recPulse {
+      0% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.65); }
+      70% { box-shadow: 0 0 0 7px rgba(244, 63, 94, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0); }
+    }
+
+    /* CONTEÚDO PRINCIPAL */
+    .view {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .view.active {
+      display: flex;
+    }
+
+    .sat-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding: 7px 10px;
+      min-height: 0;
+      overflow-y: auto;
+    }
+
+    /* CARD TUTOR IA COM MAIOR ÁREA DE TOQUE */
+    .tutor-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 9px;
+      background: linear-gradient(135deg, var(--accent-soft), var(--surface));
+      border: 1px solid var(--accent);
+      border-radius: 14px;
+      padding: 11px 12px;
+      min-height: 58px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .tutor-banner-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .tutor-ico {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: var(--accent);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .tutor-title {
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .tutor-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .tutor-go {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    /* FILEIRA DE 4 UTILITÁRIOS HOMOGÊNEOS */
+    .util-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .util-btn {
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .util-btn.on {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* PAINEL DE CORTE INLINE */
+    .cut-drawer {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--amber);
+      border-radius: 12px;
+      padding: 9px;
+      flex-shrink: 0;
+    }
+
+    .cut-drawer.open {
+      display: block;
+    }
+
+    .cut-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .cut-box {
+      background: var(--surface-2);
+      border-radius: 9px;
+      padding: 6px;
+      text-align: center;
+    }
+
+    .cut-label {
+      font-size: 10px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .cut-ctrl {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .cut-val {
+      font-size: 12px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .nudge {
+      width: 28px;
+      height: 26px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .cut-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .cut-act-btn {
+      height: 34px;
+      border-radius: 8px;
+      border: none;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-ai-map {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+    }
+
+    .btn-lock-cut {
+      background: var(--amber);
+      color: #111;
+    }
+
+    .cut-act-btn:disabled {
+      opacity: 0.65;
+    }
+
+    /* CARTÃO ÚNICO DE FOCO — ÁREA DE TEXTO COMPACTADA ("ACHATADA") */
+    .focus-card {
+      flex: 1;
+      min-height: 176px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .seg-bar {
+      display: flex;
+      gap: 3px;
+      height: 4px;
+    }
+
+    .seg {
+      flex: 1;
+      border-radius: 4px;
+      background: var(--surface-2);
+      transition: 0.2s;
+    }
+
+    .seg.done {
+      background: var(--green);
+    }
+
+    .seg.curr {
+      background: var(--accent);
+    }
+
+    .card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .meta-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chip {
+      padding: 2px 7px;
+      border-radius: 99px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-weight: 700;
+      font-size: 10.5px;
+      color: var(--text);
+    }
+
+    .chip.done-tag {
+      background: var(--green-soft);
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    .phrase-zone {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 2px 4px;
+      gap: 4px;
+      min-height: 62px;
+    }
+
+    .fr-text {
+      font-size: 17.5px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--text);
+      transition: 0.2s;
+    }
+
+    .fr-text.crossed {
+      text-decoration: line-through;
+      color: var(--green);
+      opacity: 0.85;
+    }
+
+    .pt-text {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.28;
+    }
+
+    /* EQUALIZADOR + BARRA DE ÁUDIO */
+    .eq-wrap {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .eq-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 13px;
+      width: 22px;
+    }
+
+    .eq-bars span {
+      flex: 1;
+      height: 3px;
+      border-radius: 2px;
+      background: var(--muted);
+      transition: height 0.15s;
+    }
+
+    .eq-bars.playing span {
+      background: var(--accent);
+      animation: eq 0.6s infinite alternate;
+    }
+
+    .eq-bars.pausing span {
+      background: var(--amber);
+      height: 5px;
+    }
+
+    .eq-bars.playing span:nth-child(2) { animation-delay: 0.15s; }
+    .eq-bars.playing span:nth-child(3) { animation-delay: 0.3s; }
+    .eq-bars.playing span:nth-child(4) { animation-delay: 0.1s; }
+
+    @keyframes eq {
+      from { height: 3px; }
+      to { height: 13px; }
+    }
+
+    .audio-prog {
+      flex: 1;
+      height: 5px;
+      border-radius: 99px;
+      background: var(--surface-2);
+      overflow: hidden;
+    }
+
+    .audio-prog-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.08s linear;
+    }
+
+    .audio-prog-fill.pausing {
+      background: var(--amber);
+    }
+
+    /* PÍLULAS 5x + 2x */
+    .rep-row {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      transition: opacity 0.2s;
+    }
+
+    .rep-pill {
+      height: 24px;
+      border-radius: 7px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 10.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .rep-pill.active-a {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .rep-pill.active-p {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: #111;
+    }
+
+    .rep-pill.done {
+      background: var(--green-soft);
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    /* BOTÕES ANTERIOR / RISCAR / PRÓXIMA */
+    .nav-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .nav-btn {
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .nav-btn.riscar-on {
+      background: var(--green-soft);
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    .nav-btn.next-ready {
+      background: var(--green);
+      border-color: var(--green);
+      color: #fff;
+    }
+
+    /* 5 BOTÕES SRS (DOMÍNIO 1 A 5) */
+    .srs-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+    }
+
+    .srs-btn {
+      height: 42px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      cursor: pointer;
+      padding: 0 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .srs-btn b { font-size: 10.5px; }
+    .srs-btn small { font-size: 8.5px; opacity: 0.85; }
+
+    .srs-1 { background: var(--red-soft); border-color: rgba(244,63,94,0.38); color: var(--red); }
+    .srs-2 { background: var(--orange-soft); border-color: rgba(249,115,22,0.38); color: var(--orange); }
+    .srs-3 { background: var(--amber-soft); border-color: rgba(245,158,11,0.38); color: var(--amber); }
+    .srs-4 { background: var(--lime-soft); border-color: rgba(132,204,22,0.38); color: var(--lime); }
+    .srs-5 { background: var(--green-soft); border-color: rgba(16,185,129,0.42); color: var(--green); }
+
+    .srs-btn.selected {
+      box-shadow: inset 0 0 0 2px currentColor;
+      transform: translateY(-1px);
+    }
+
+    /* MAPA RÁPIDO + PULSO DA SESSÃO (PREENCHE A BASE) */
+    .lower-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 9px 10px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .map-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .map-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .map-pill {
+      min-width: 30px;
+      height: 26px;
+      padding: 0 6px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .map-pill.curr {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .map-pill.done {
+      border-color: var(--green);
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    .map-dot {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+    }
+
+    .map-dot.d1 { background: var(--red); }
+    .map-dot.d2 { background: var(--orange); }
+    .map-dot.d3 { background: var(--amber); }
+
+    .pulse-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      border-top: 1px solid var(--border);
+      padding-top: 7px;
+    }
+
+    .pulse-item {
+      text-align: center;
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+
+    .pulse-item b {
+      display: block;
+      font-size: 12px;
+      color: var(--text);
+      margin-top: 1px;
+    }
+
+    /* RODAPÉ DE CONTROLES DE ÁUDIO */
+    .dock {
+      height: 58px;
+      padding: 8px 10px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 44px 1fr 102px 56px;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .dock-btn {
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .dock-play {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-size: 13.5px;
+    }
+
+    .dock-mode.hot {
+      border-color: var(--amber);
+      color: var(--amber);
+      background: var(--amber-soft);
+    }
+
+    .dock-mode.full {
+      border-color: var(--sky);
+      color: var(--sky);
+      background: var(--sky-soft);
+    }
+
+    /* TELA DO TUTOR IA (7 MINUTOS) */
+    .tutor-top {
+      height: 48px;
+      padding: 0 10px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .t-back {
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .t-clock {
+      padding: 5px 11px;
+      border-radius: 99px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      font-size: 12.5px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .t-clock.warn {
+      background: var(--amber-soft);
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+
+    .t-eval-btn {
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 9px;
+      border: none;
+      background: var(--green);
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .target-strip {
+      margin: 8px 10px 0;
+      padding: 8px 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .target-text { min-width: 0; flex: 1; }
+    .target-tag { font-size: 10px; font-weight: 700; color: var(--accent); }
+    .target-fr { font-size: 13.5px; font-weight: 700; margin-top: 2px; }
+    .target-pt { font-size: 11px; color: var(--muted); }
+    .target-btns { display: flex; gap: 5px; flex-shrink: 0; }
+
+    .mini-b {
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .chat-box {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .bubble {
+      max-width: 86%;
+      padding: 9px 11px;
+      border-radius: 13px;
+      font-size: 13px;
+      line-height: 1.4;
+      position: relative;
+    }
+
+    .bubble.ai {
+      align-self: flex-start;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .bubble.me {
+      align-self: flex-end;
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .speak-btn {
+      margin-top: 5px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 7px;
+      padding: 2px 7px;
+      font-size: 10.5px;
+      cursor: pointer;
+    }
+
+    .chat-dock {
+      padding: 8px 10px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .mic-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-size: 18px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .mic-btn.rec {
+      background: var(--red);
+      animation: pulse 1s infinite;
+    }
+
+    .mic-btn.busy {
+      background: var(--amber);
+      color: #111;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+
+    .chat-input {
+      flex: 1;
+      height: 42px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 0 11px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .send-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      border: none;
+      background: var(--green);
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* MODAIS E TOAST */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.68);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-bg.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 380px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .modal h3 { margin: 0 0 8px; font-size: 16px; }
+    .modal p { margin: 0 0 12px; font-size: 13px; color: var(--muted); line-height: 1.4; }
+
+    .score-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .score-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .score-card b {
+      display: block;
+      font-size: 22px;
+      color: var(--accent);
+      margin-top: 2px;
+    }
+
+    .modal-btns {
+      display: flex;
+      gap: 8px;
+    }
+
+    .m-btn {
+      flex: 1;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+
+    .m-btn.primary {
+      background: var(--green);
+      border-color: var(--green);
+      color: #fff;
+    }
+
+    .discard-link {
+      display: block;
+      width: 100%;
+      margin-top: 10px;
+      padding: 4px;
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 11.5px;
+      text-decoration: underline;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 70px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      border: 1px solid var(--accent);
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-size: 12px;
+      font-weight: 600;
+      display: none;
+      z-index: 60;
+      width: 92%;
+      max-width: 420px;
+      text-align: center;
+      line-height: 1.4;
+      white-space: normal;
+    }
+
+    .toast.show { display: block; }
+
+    .done-card {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 6px 0;
+    }
+
+    .done-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <audio id="tutorAudioPlayer" playsinline webkit-playsinline preload="none" style="display:none"></audio>
+
+    <!-- ==================== VIEW 1: SATURAÇÃO ==================== -->
+    <div id="viewSat" class="view active">
+      <div class="topbar">
+        <select id="lessonSelect" class="lesson-select"></select>
+        <div id="timerPill" class="timer-pill">
+          <span class="timer-dot"></span>
+          <span id="timerText">00:00</span>
+        </div>
+        <button id="btnSave" class="btn-save" onclick="handleRecClick()">⏺️ Gravar</button>
+      </div>
+
+      <div class="sat-body">
+        <!-- ATALHO TUTOR IA NO TOPO -->
+        <div class="tutor-banner" onclick="openTutorView()">
+          <div class="tutor-banner-left">
+            <div class="tutor-ico">🎙️</div>
+            <div>
+              <div class="tutor-title">Tutor IA • Conversação (07:00)</div>
+              <div class="tutor-sub" id="tutorBannerSub">Pratique o diálogo + frases difíceis do SRS</div>
+            </div>
+          </div>
+          <button class="tutor-go">Falar ▸</button>
+        </div>
+
+        <!-- 4 UTILITÁRIOS HOMOGÊNEOS -->
+        <div class="util-row">
+          <button class="util-btn" id="btnAudioStatus" onclick="document.getElementById('localMp3').click()">☁️ Drive</button>
+          <input type="file" id="localMp3" accept="audio/*" style="display:none" onchange="handleLocalMp3(event)" />
+          <button class="util-btn" id="btnSrsFilter" onclick="toggleSrsFilter()">🧠 SRS 0</button>
+          <button class="util-btn" id="btnCutToggle" onclick="toggleCutDrawer()">✂️ Corte</button>
+          <button class="util-btn" id="btnTheme" onclick="toggleTheme()">☀️ Claro</button>
+        </div>
+
+        <!-- GAVETA DE CORTE MANUAL + AUTO IA -->
+        <div id="cutDrawer" class="cut-drawer">
+          <div class="cut-grid">
+            <div class="cut-box">
+              <div class="cut-label">Início (s)</div>
+              <div class="cut-ctrl">
+                <button class="nudge" onclick="nudgeCut('start', -0.05)">−</button>
+                <span id="cutStartVal" class="cut-val">0.00</span>
+                <button class="nudge" onclick="nudgeCut('start', 0.05)">+</button>
+              </div>
+            </div>
+            <div class="cut-box">
+              <div class="cut-label">Fim (s)</div>
+              <div class="cut-ctrl">
+                <button class="nudge" onclick="nudgeCut('end', -0.05)">−</button>
+                <span id="cutEndVal" class="cut-val">0.00</span>
+                <button class="nudge" onclick="nudgeCut('end', 0.05)">+</button>
+              </div>
+            </div>
+          </div>
+          <div class="cut-actions">
+            <button class="cut-act-btn btn-ai-map" id="btnAutoMap" onclick="runAutoMap()">🤖 Auto IA (Drive)</button>
+            <button class="cut-act-btn btn-lock-cut" id="btnLockCut" onclick="saveCurrentCut()">💾 Travar Corte</button>
+          </div>
+        </div>
+
+        <!-- CARTÃO ÚNICO DE FOCO -->
+        <div class="focus-card" id="focusCard">
+          <div id="segBar" class="seg-bar"></div>
+          <div class="card-meta">
+            <div class="meta-left">
+              <span id="counterChip" class="chip">01/01</span>
+              <span id="timeChip">0.0–0.0s</span>
+            </div>
+            <span id="srsChip" class="chip">Novo</span>
+          </div>
+
+          <div id="phraseZone" class="phrase-zone">
+            <div id="frText" class="fr-text">Carregando lições da planilha...</div>
+            <div id="ptText" class="pt-text">Aguarde um instante</div>
+            <div class="eq-wrap">
+              <div id="eqBars" class="eq-bars"><span></span><span></span><span></span><span></span></div>
+              <div class="audio-prog"><div id="audioProgFill" class="audio-prog-fill"></div></div>
+            </div>
+          </div>
+
+          <div id="repRow" class="rep-row">
+            <div class="rep-pill">1</div><div class="rep-pill">2</div><div class="rep-pill">3</div>
+            <div class="rep-pill">4</div><div class="rep-pill">5</div>
+            <div class="rep-pill">6⏸</div><div class="rep-pill">7⏸</div>
+          </div>
+
+          <div class="nav-row">
+            <button class="nav-btn" onclick="movePhrase(-1)">◀ Anterior</button>
+            <button id="btnRiscar" class="nav-btn" onclick="toggleDoneCurrent()">✓ Riscar</button>
+            <button id="btnNext" class="nav-btn" onclick="movePhrase(1)">Próxima ▶</button>
+          </div>
+
+          <div class="srs-row">
+            <button class="srs-btn srs-1" id="srs1" onclick="rateSrs(1)"><b>1 • Inicial</b><small>Rever logo</small></button>
+            <button class="srs-btn srs-2" id="srs2" onclick="rateSrs(2)"><b>2 • Frágil</b><small>Atenção</small></button>
+            <button class="srs-btn srs-3" id="srs3" onclick="rateSrs(3)"><b>3 • Sólida</b><small>Compreensão</small></button>
+            <button class="srs-btn srs-4" id="srs4" onclick="rateSrs(4)"><b>4 • Ativo</b><small>Domínio ok</small></button>
+            <button class="srs-btn srs-5" id="srs5" onclick="rateSrs(5)"><b>5 • Auto</b><small>Assimilado</small></button>
+          </div>
+        </div>
+
+        <!-- MAPA RÁPIDO + PULSO DA SESSÃO (PREENCHE A BASE) -->
+        <div class="lower-box">
+          <div class="map-head">
+            <span>MAPA RÁPIDO DA LIÇÃO</span>
+            <span id="audioHint">Áudio pronto</span>
+          </div>
+          <div id="mapGrid" class="map-grid"></div>
+          <div class="pulse-row">
+            <div class="pulse-item">✅ Riscadas<b id="pulseDone">0/0</b></div>
+            <div class="pulse-item">🔥 Ciclos 7x<b id="pulseCycles">0</b></div>
+            <div class="pulse-item">⏱️ Exposição<b id="pulseExp">+0,0m</b></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DOCK INFERIOR DE PLAYER -->
+      <div class="dock">
+        <button class="dock-btn" onclick="restartPhrase()">⏮</button>
+        <button id="btnPlay" class="dock-btn dock-play" onclick="togglePlay()">▶ Play</button>
+        <button id="btnMode" class="dock-btn dock-mode hot" onclick="togglePlayMode()">🔥 5x+2x</button>
+        <button id="btnSpeed" class="dock-btn" onclick="cycleSpeed()">1.0x</button>
+      </div>
+    </div>
+
+    <!-- ==================== VIEW 2: TUTOR IA ==================== -->
+    <div id="viewTutor" class="view">
+      <div class="tutor-top">
+        <button class="t-back" onclick="closeTutorView()">← Saturação</button>
+        <div id="tutorClock" class="t-clock">07:00</div>
+        <div style="display:flex;gap:5px;">
+          <button class="t-eval-btn" onclick="finishTutorSession()">🏁 Avaliar</button>
+          <button class="t-back" id="btnTheme2" onclick="toggleTheme()">☀️</button>
+        </div>
+      </div>
+
+      <div class="target-strip">
+        <div class="target-text">
+          <div id="targetTag" class="target-tag">🎯 Frase-Alvo 1/1</div>
+          <div id="targetFr" class="target-fr">—</div>
+          <div id="targetPt" class="target-pt">—</div>
+        </div>
+        <div class="target-btns">
+          <button class="mini-b" onclick="markTargetAndNext()">✓</button>
+          <button class="mini-b" onclick="stepTarget(1)">▶</button>
+        </div>
+      </div>
+
+      <div id="chatBox" class="chat-box"></div>
+
+      <div class="chat-dock">
+        <button id="micBtn" class="mic-btn" onclick="toggleMic()">🎤</button>
+        <input id="chatInput" class="chat-input" placeholder="Toque no 🎤 para falar ou digite em francês..." onkeydown="if(event.key==='Enter')sendTutorMsg()" />
+        <button class="send-btn" onclick="sendTutorMsg()">➤</button>
+      </div>
+    </div>
+
+    <!-- MODAL GRAVAR EXPOSIÇÃO -->
+    <div id="saveModal" class="modal-bg">
+      <div class="modal">
+        <h3>💾 Encerrar e Gravar Exposição</h3>
+        <p id="saveSummary"></p>
+        <div class="modal-btns">
+          <button class="m-btn" onclick="cancelSaveModal()">Continuar</button>
+          <button id="confirmSaveBtn" class="m-btn primary" onclick="confirmSaveExposure()">Somar na Planilha</button>
+        </div>
+        <button class="discard-link" onclick="discardSession()">Descartar e zerar sem salvar</button>
+      </div>
+    </div>
+
+    <!-- MODAL AVALIAÇÃO TUTOR IA -->
+    <div id="evalModal" class="modal-bg">
+      <div class="modal">
+        <h3>🏁 Avaliação da Conversa</h3>
+        <div class="score-grid">
+          <div class="score-card">Engajamento<b id="scEng">-</b></div>
+          <div class="score-card">Assertividade<b id="scAss">-</b></div>
+        </div>
+        <p id="scTip">Analisando sua sessão...</p>
+        <div class="modal-btns">
+          <button class="m-btn" onclick="closeModal('evalModal')">Fechar</button>
+          <button class="m-btn primary" onclick="closeModal('evalModal');openSaveModal();">💾 Gravar Tempo</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+  </div>
+
+  <script>
+    /* ===== PONTE GITHUB PAGES → GOOGLE APPS SCRIPT ===== */
+    const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbxQVj8hkPQlH8voX-bH_vEC66v8u3Me1-DuWcdr5iwTKASf3n9l1y7uf3z-dZOcsJgHJg/exec';
+
+    if (typeof google === 'undefined' || !google.script || !google.script.run) {
+      window.google = window.google || {};
+      window.google.script = window.google.script || {};
+
+      function makeGasRunner(onSuccess, onFailure) {
+        const base = {
+          withSuccessHandler: function(fn) {
+            return makeGasRunner(fn, onFailure);
+          },
+          withFailureHandler: function(fn) {
+            return makeGasRunner(onSuccess, fn);
+          }
+        };
+        return new Proxy(base, {
+          get: function(target, prop) {
+            if (prop in target) return target[prop];
+            return function() {
+              const args = Array.prototype.slice.call(arguments);
+              fetch(GAS_API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ fn: String(prop), args: args }),
+                redirect: 'follow'
+              })
+                .then(function(resp) {
+                  if (!resp.ok) throw new Error('HTTP ' + resp.status);
+                  return resp.json();
+                })
+                .then(function(data) {
+                  if (data && data.ok) {
+                    if (typeof onSuccess === 'function') onSuccess(data.result);
+                  } else {
+                    const err = new Error((data && data.error) || 'Erro na resposta da planilha.');
+                    if (typeof onFailure === 'function') onFailure(err);
+                    else console.error(err);
+                  }
+                })
+                .catch(function(err) {
+                  if (typeof onFailure === 'function') onFailure(err);
+                  else console.error(err);
+                });
+            };
+          }
+        });
+      }
+
+      Object.defineProperty(window.google.script, 'run', {
+        get: function() { return makeGasRunner(null, null); }
+      });
+    }
+
+    const SRS_GRADES = [1, 2, 3, 4, 5];
+    const SRS_LABELS = {
+      0: 'Novo',
+      1: '1 • Contato inicial',
+      2: '2 • Reconhecimento frágil',
+      3: '3 • Compreensão sólida',
+      4: '4 • Domínio ativo',
+      5: '5 • Assimilado automático'
+    };
+
+    const STATE = {
+      lessons: [],
+      lessonIdx: 0,
+      phraseIdx: 0,
+      srsOnly: false,
+      doneSet: new Set(),
+      cyclesCount: 0,
+      playMode: '5x2x',
+      speeds: [1.0, 0.85, 0.75, 1.15],
+      speedIdx: 0,
+      isPlaying: false,
+      fullPlaying: false,
+      fullStartFromZero: true,
+      fullStartSec: 0,
+      fullSpeed: 1.0,
+      repStep: 0,
+      totalSeconds: 0,
+      sessionStartTime: '',
+      isRecording: false,
+      timerActive: false,
+
+      // Audio Web API (Saturação)
+      audioCtx: null,
+      audioBuffer: null,
+      audioLessonCode: '',
+      sourceNode: null,
+      pauseTimeout: null,
+      rafId: null,
+      clipStartWall: 0,
+      clipDur: 0,
+
+      // Tutor IA + Voz API + Microfone Híbrido
+      tutorRemaining: 420,
+      tutorRunning: false,
+      tutorHistory: [],
+      tutorTargetIdx: 0,
+      tutorLoading: false,
+      tutorAudioEl: null,
+      tutorAudioUrl: '',
+      tutorSourceNode: null,
+      tutorSpeechSeq: 0,
+      recognition: null,
+      mediaRecorder: null,
+      mediaStream: null,
+      audioChunks: [],
+      isRec: false
+    };
+
+    /* ===== INICIALIZAÇÃO ===== */
+    window.addEventListener('DOMContentLoaded', () => {
+      STATE.tutorAudioEl = document.getElementById('tutorAudioPlayer');
+      if (localStorage.getItem('am_theme_fr') === 'light') {
+        document.body.classList.add('light');
+        syncThemeIcons();
+      }
+      syncRecButton();
+      setInterval(tickClocks, 1000);
+      loadFromSheet();
+    });
+
+    function loadFromSheet() {
+      google.script.run
+        .withSuccessHandler(data => {
+          STATE.lessons = data.lessons || [];
+          const sel = document.getElementById('lessonSelect');
+          sel.innerHTML = '';
+          if (!STATE.lessons.length) {
+            document.getElementById('frText').textContent = 'Nenhuma lição encontrada na aba 5_Transcricao_Cobertura.';
+            document.getElementById('ptText').textContent = 'Verifique se há dados a partir da linha 6.';
+            return;
+          }
+          STATE.lessons.forEach((l, i) => {
+            const opt = document.createElement('option');
+            opt.value = i;
+            opt.textContent = '🇫🇷 ' + l.code + ' (' + l.phrases.length + ' falas)';
+            sel.appendChild(opt);
+          });
+          sel.onchange = () => selectLesson(Number(sel.value));
+          selectLesson(0);
+        })
+        .withFailureHandler(err => {
+          showToast('Erro ao ler planilha: ' + err.message);
+        })
+        .am_getInitialData();
+    }
+
+    function currentLesson() {
+      return STATE.lessons[STATE.lessonIdx] || null;
+    }
+
+    function activePhrases() {
+      const l = currentLesson();
+      if (!l) return [];
+      if (!STATE.srsOnly) return l.phrases;
+      const filtered = l.phrases.filter(p => p.srs === 1 || p.srs === 2 || p.srs === 3 || p.srs === 0);
+      return filtered.length ? filtered : l.phrases;
+    }
+
+    function currentPhrase() {
+      const list = activePhrases();
+      return list[STATE.phraseIdx] || null;
+    }
+
+    function selectLesson(idx) {
+      stopAudio();
+      stopTutorSpeech();
+      stopMicRecording(true);
+      STATE.lessonIdx = idx;
+      STATE.phraseIdx = 0;
+      STATE.fullStartFromZero = true;
+      STATE.doneSet = new Set();
+      STATE.audioBuffer = null;
+      STATE.audioLessonCode = '';
+      STATE.tutorHistory = [];
+      STATE.tutorRemaining = 420;
+      STATE.tutorTargetIdx = 0;
+      renderAll();
+      preloadDriveAudio();
+    }
+
+    /* ===== CONTROLE VISUAL, HORÁRIO INICIAL E BOTÃO REC ===== */
+    function nowHHmm() {
+      const d = new Date();
+      return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    }
+
+    function syncRecButton() {
+      const btn = document.getElementById('btnSave');
+      const pill = document.getElementById('timerPill');
+      if (STATE.isRecording) {
+        btn.classList.add('recording');
+        btn.textContent = '🔴 REC';
+        pill.classList.add('active');
+      } else {
+        btn.classList.remove('recording');
+        btn.textContent = '⏺️ Gravar';
+        pill.classList.remove('active');
+      }
+    }
+
+    function startSessionRec(showMsg) {
+      if (!STATE.sessionStartTime) {
+        STATE.sessionStartTime = nowHHmm();
+      }
+      if (!STATE.isRecording) {
+        STATE.isRecording = true;
+        STATE.timerActive = true;
+        syncRecButton();
+        if (showMsg) {
+          showToast('🔴 Sessão iniciada às ' + STATE.sessionStartTime + '! Tempo correndo até tocar em REC.');
+        }
+      }
+    }
+
+    function handleRecClick() {
+      if (!STATE.isRecording) {
+        startSessionRec(true);
+      } else {
+        openSaveModal();
+      }
+    }
+
+    /* ===== CARREGAR MP3 DO GOOGLE DRIVE ===== */
+    function preloadDriveAudio() {
+      const l = currentLesson();
+      const btn = document.getElementById('btnAudioStatus');
+      const hint = document.getElementById('audioHint');
+      if (!l || !l.audioFileId) {
+        btn.textContent = '📂 MP3';
+        hint.textContent = 'Sem link K → use 📂 MP3';
+        return;
+      }
+      btn.textContent = '⏳ Drive';
+      hint.textContent = 'Baixando MP3 do Drive...';
+      const targetCode = l.code;
+      google.script.run
+        .withSuccessHandler(res => {
+          if (!res || !res.ok) {
+            btn.textContent = '📂 MP3';
+            hint.textContent = 'Erro Drive → use 📂 MP3';
+            showToast(res ? res.error : 'Falha no áudio do Drive');
+            return;
+          }
+          decodeBase64Audio(res.base64, targetCode);
+        })
+        .withFailureHandler(() => {
+          btn.textContent = '📂 MP3';
+          hint.textContent = 'Falha Drive → use 📂 MP3';
+        })
+        .am_getAudioBase64(l.audioFileId);
+    }
+
+    function ensureAudioCtx() {
+      if (!STATE.audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        STATE.audioCtx = new AC();
+      }
+      if (STATE.audioCtx.state === 'suspended') STATE.audioCtx.resume();
+    }
+
+    function decodeBase64Audio(b64, lessonCode) {
+      ensureAudioCtx();
+      const bin = atob(b64);
+      const len = bin.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+      STATE.audioCtx.decodeAudioData(bytes.buffer.slice(0), buf => {
+        if (currentLesson() && currentLesson().code === lessonCode) {
+          STATE.audioBuffer = buf;
+          STATE.audioLessonCode = lessonCode;
+          document.getElementById('btnAudioStatus').textContent = '☁️ Drive';
+          document.getElementById('audioHint').textContent = 'MP3 pronto (' + Math.round(buf.duration) + 's)';
+          showToast('Áudio ' + lessonCode + ' carregado do Drive!');
+        }
+      }, () => {
+        document.getElementById('btnAudioStatus').textContent = '📂 MP3';
+        document.getElementById('audioHint').textContent = 'Use 📂 MP3 local';
+      });
+    }
+
+    function handleLocalMp3(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      ensureAudioCtx();
+      const reader = new FileReader();
+      reader.onload = e => {
+        STATE.audioCtx.decodeAudioData(e.target.result, buf => {
+          STATE.audioBuffer = buf;
+          STATE.audioLessonCode = currentLesson() ? currentLesson().code : '';
+          document.getElementById('btnAudioStatus').textContent = '🎵 Local';
+          document.getElementById('audioHint').textContent = 'MP3 local (' + Math.round(buf.duration) + 's)';
+          showToast('MP3 carregado!');
+        });
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function getMapDotHtml(srsGrade) {
+      if (srsGrade === 1) return '<span class="map-dot d1"></span>';
+      if (srsGrade === 2) return '<span class="map-dot d2"></span>';
+      if (srsGrade === 3) return '<span class="map-dot d3"></span>';
+      return '';
+    }
+
+    /* ===== RENDERIZAÇÃO DO CARTÃO ÚNICO ===== */
+    function renderAll() {
+      const list = activePhrases();
+      const l = currentLesson();
+      if (!l || !list.length) return;
+      if (STATE.phraseIdx >= list.length) STATE.phraseIdx = list.length - 1;
+      if (STATE.phraseIdx < 0) STATE.phraseIdx = 0;
+
+      const p = list[STATE.phraseIdx];
+      const allDone = list.every(item => STATE.doneSet.has(item.row));
+      const srsDue = l.phrases.filter(x => x.srs === 1 || x.srs === 2 || x.srs === 3).length;
+
+      const btnSrs = document.getElementById('btnSrsFilter');
+      btnSrs.textContent = '🧠 SRS ' + srsDue;
+      btnSrs.classList.toggle('on', STATE.srsOnly);
+
+      const segBar = document.getElementById('segBar');
+      segBar.innerHTML = list.map((item, i) => {
+        const cls = i === STATE.phraseIdx ? 'seg curr' : (STATE.doneSet.has(item.row) ? 'seg done' : 'seg');
+        return '<div class="' + cls + '"></div>';
+      }).join('');
+
+      document.getElementById('counterChip').textContent = String(STATE.phraseIdx + 1).padStart(2, '0') + '/' + String(list.length).padStart(2, '0');
+      document.getElementById('timeChip').textContent = p.start.toFixed(1) + '–' + p.end.toFixed(1) + 's' + (p.locked ? ' 🔒' : '');
+
+      const srsChip = document.getElementById('srsChip');
+      srsChip.textContent = STATE.doneSet.has(p.row) ? '✅ Riscada' : (SRS_LABELS[p.srs] || 'Novo');
+      srsChip.className = 'chip' + (STATE.doneSet.has(p.row) ? ' done-tag' : '');
+
+      const zone = document.getElementById('phraseZone');
+      if (allDone && STATE.phraseIdx === list.length - 1 && !STATE.isPlaying) {
+        zone.innerHTML =
+          '<div class="done-card">' +
+          '<div style="font-size:17px;font-weight:800;color:var(--green);">✅ Lição ' + l.code + ' concluída!</div>' +
+          '<div style="font-size:12px;color:var(--muted);">Todas as ' + list.length + ' falas foram praticadas.</div>' +
+          '<div class="done-actions">' +
+          '<button class="nav-btn" onclick="resetToStart(false)">🔄 Voltar ao Início</button>' +
+          '<button class="nav-btn next-ready" onclick="resetToStart(true)">▶️ Reiniciar do 01</button>' +
+          '</div>' +
+          '</div>';
+      } else {
+        zone.innerHTML =
+          '<div id="frText" class="fr-text' + (STATE.doneSet.has(p.row) ? ' crossed' : '') + '"></div>' +
+          '<div id="ptText" class="pt-text"></div>' +
+          '<div class="eq-wrap">' +
+          '<div id="eqBars" class="eq-bars"><span></span><span></span><span></span><span></span></div>' +
+          '<div class="audio-prog"><div id="audioProgFill" class="audio-prog-fill"></div></div>' +
+          '</div>';
+        document.getElementById('frText').textContent = p.fr;
+        document.getElementById('ptText').textContent = p.pt;
+      }
+
+      const isDone = STATE.doneSet.has(p.row);
+      document.getElementById('btnRiscar').className = 'nav-btn' + (isDone ? ' riscar-on' : '');
+      document.getElementById('btnNext').className = 'nav-btn' + (isDone && STATE.phraseIdx < list.length - 1 ? ' next-ready' : '');
+
+      SRS_GRADES.forEach(g => {
+        const btn = document.getElementById('srs' + g);
+        if (btn) btn.classList.toggle('selected', p.srs === g);
+      });
+
+      document.getElementById('cutStartVal').textContent = p.start.toFixed(2);
+      document.getElementById('cutEndVal').textContent = p.end.toFixed(2);
+
+      renderRepPills();
+
+      const mapGrid = document.getElementById('mapGrid');
+      mapGrid.innerHTML = list.map((item, i) => {
+        const done = STATE.doneSet.has(item.row);
+        const curr = i === STATE.phraseIdx;
+        const dot = getMapDotHtml(item.srs);
+        const cls = 'map-pill' + (curr ? ' curr' : (done ? ' done' : ''));
+        const label = done && !curr ? '✓' : String(i + 1).padStart(2, '0');
+        return '<button class="' + cls + '" onclick="jumpToPhrase(' + i + ')">' + label + dot + '</button>';
+      }).join('');
+
+      document.getElementById('pulseDone').textContent = STATE.doneSet.size + '/' + list.length;
+      document.getElementById('pulseCycles').textContent = STATE.cyclesCount;
+      document.getElementById('pulseExp').textContent = '+' + (STATE.totalSeconds / 60).toFixed(1).replace('.', ',') + 'm';
+    }
+
+    function syncActiveCardText() {
+      const list = activePhrases();
+      const p = list[STATE.phraseIdx];
+      if (!p) return;
+
+      const frEl = document.getElementById('frText');
+      const ptEl = document.getElementById('ptText');
+      if (frEl) {
+        frEl.textContent = p.fr;
+        frEl.className = 'fr-text' + (STATE.doneSet.has(p.row) ? ' crossed' : '');
+      }
+      if (ptEl) ptEl.textContent = p.pt;
+
+      document.getElementById('counterChip').textContent = String(STATE.phraseIdx + 1).padStart(2, '0') + '/' + String(list.length).padStart(2, '0');
+      document.getElementById('timeChip').textContent = p.start.toFixed(1) + '–' + p.end.toFixed(1) + 's' + (p.locked ? ' 🔒' : '');
+
+      const srsChip = document.getElementById('srsChip');
+      srsChip.textContent = STATE.doneSet.has(p.row) ? '✅ Riscada' : (SRS_LABELS[p.srs] || 'Novo');
+      srsChip.className = 'chip' + (STATE.doneSet.has(p.row) ? ' done-tag' : '');
+
+      const segs = document.querySelectorAll('#segBar .seg');
+      segs.forEach((el, i) => {
+        if (!list[i]) return;
+        el.className = i === STATE.phraseIdx ? 'seg curr' : (STATE.doneSet.has(list[i].row) ? 'seg done' : 'seg');
+      });
+
+      const pills = document.querySelectorAll('#mapGrid .map-pill');
+      pills.forEach((el, i) => {
+        if (!list[i]) return;
+        const done = STATE.doneSet.has(list[i].row);
+        const curr = i === STATE.phraseIdx;
+        el.className = 'map-pill' + (curr ? ' curr' : (done ? ' done' : ''));
+        const dot = getMapDotHtml(list[i].srs);
+        el.innerHTML = (done && !curr ? '✓' : String(i + 1).padStart(2, '0')) + dot;
+      });
+
+      document.getElementById('cutStartVal').textContent = p.start.toFixed(2);
+      document.getElementById('cutEndVal').textContent = p.end.toFixed(2);
+
+      SRS_GRADES.forEach(g => {
+        const btn = document.getElementById('srs' + g);
+        if (btn) btn.classList.toggle('selected', p.srs === g);
+      });
+    }
+
+    function renderRepPills() {
+      const pills = document.querySelectorAll('#repRow .rep-pill');
+      pills.forEach((el, i) => {
+        el.className = 'rep-pill';
+        if (STATE.isPlaying && STATE.playMode === '5x2x') {
+          if (i < STATE.repStep) el.classList.add('done');
+          else if (i === STATE.repStep) el.classList.add(i >= 5 ? 'active-p' : 'active-a');
+        }
+      });
+    }
+
+    /* ===== MOTOR DE ÁUDIO (5x+2x POR FRASE OU DIÁLOGO COMPLETO SEM CORTES) ===== */
+    function togglePlay() {
+      if (STATE.isPlaying) {
+        stopAudio();
+        return;
+      }
+      const l = currentLesson();
+      const p = currentPhrase();
+      if (!l || !p) return;
+      if (!STATE.audioBuffer) {
+        showToast('Aguarde o MP3 do Drive carregar ou escolha em 📂 MP3');
+        return;
+      }
+      ensureAudioCtx();
+      startSessionRec(false);
+      STATE.isPlaying = true;
+      STATE.repStep = 0;
+      document.getElementById('btnPlay').textContent = '⏸ Pausar';
+      if (STATE.playMode === '1x') {
+        playFullDialogue();
+      } else {
+        if (!document.getElementById('frText')) renderAll();
+        playCurrentStep();
+      }
+    }
+
+    function playFullDialogue() {
+      const l = currentLesson();
+      if (!l || !l.phrases.length || !STATE.audioBuffer) return stopAudio();
+      if (STATE.srsOnly) STATE.srsOnly = false;
+      const list = l.phrases;
+      if (STATE.fullStartFromZero) {
+        STATE.phraseIdx = 0;
+      }
+      STATE.fullStartFromZero = false;
+      STATE.fullPlaying = true;
+      renderAll();
+
+      const speed = STATE.speeds[STATE.speedIdx];
+      const start = Math.max(0, Math.min(list[STATE.phraseIdx].start, STATE.audioBuffer.duration - 0.1));
+      const maxEnd = Math.max.apply(null, list.map(x => x.end));
+      const end = Math.max(start + 0.15, Math.min(maxEnd, STATE.audioBuffer.duration));
+      const rawDur = end - start;
+      const playDur = rawDur / speed;
+
+      const src = STATE.audioCtx.createBufferSource();
+      src.buffer = STATE.audioBuffer;
+      src.playbackRate.value = speed;
+
+      const gain = STATE.audioCtx.createGain();
+      const now = STATE.audioCtx.currentTime;
+      const fade = Math.min(0.015, playDur / 4);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(1.0, now + fade);
+      gain.gain.setValueAtTime(1.0, Math.max(now + fade, now + playDur - fade));
+      gain.gain.linearRampToValueAtTime(0.001, now + playDur);
+
+      src.connect(gain);
+      gain.connect(STATE.audioCtx.destination);
+      STATE.sourceNode = src;
+
+      const eq = document.getElementById('eqBars');
+      const fill = document.getElementById('audioProgFill');
+      if (eq) eq.className = 'eq-bars playing';
+      if (fill) fill.className = 'audio-prog-fill';
+
+      STATE.clipStartWall = performance.now();
+      STATE.clipDur = playDur * 1000;
+      STATE.fullStartSec = start;
+      STATE.fullSpeed = speed;
+      animateBar();
+
+      src.onended = () => {
+        cancelAnimationFrame(STATE.rafId);
+        if (!STATE.isPlaying) return;
+        STATE.fullStartFromZero = true;
+        stopAudio();
+        renderAll();
+        showToast('Diálogo completo concluído!');
+      };
+      src.start(now, start, rawDur);
+    }
+
+    function playCurrentStep() {
+      if (!STATE.isPlaying) return;
+      const p = currentPhrase();
+      if (!p || !STATE.audioBuffer) return stopAudio();
+
+      if (STATE.repStep >= 7) {
+        STATE.doneSet.add(p.row);
+        STATE.cyclesCount++;
+        stopAudio();
+        renderAll();
+        return;
+      }
+
+      renderRepPills();
+      const speed = STATE.speeds[STATE.speedIdx];
+      const start = Math.max(0, Math.min(p.start, STATE.audioBuffer.duration - 0.1));
+      const end = Math.max(start + 0.15, Math.min(p.end, STATE.audioBuffer.duration));
+      const rawDur = end - start;
+      const playDur = rawDur / speed;
+
+      const src = STATE.audioCtx.createBufferSource();
+      src.buffer = STATE.audioBuffer;
+      src.playbackRate.value = speed;
+
+      const gain = STATE.audioCtx.createGain();
+      const now = STATE.audioCtx.currentTime;
+      const fade = Math.min(0.012, playDur / 4);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(1.0, now + fade);
+      gain.gain.setValueAtTime(1.0, Math.max(now + fade, now + playDur - fade));
+      gain.gain.linearRampToValueAtTime(0.001, now + playDur);
+
+      src.connect(gain);
+      gain.connect(STATE.audioCtx.destination);
+      STATE.sourceNode = src;
+
+      const eq = document.getElementById('eqBars');
+      const fill = document.getElementById('audioProgFill');
+      if (eq) eq.className = 'eq-bars playing';
+      if (fill) fill.className = 'audio-prog-fill';
+
+      STATE.clipStartWall = performance.now();
+      STATE.clipDur = playDur * 1000;
+      animateBar();
+
+      src.onended = () => {
+        cancelAnimationFrame(STATE.rafId);
+        if (!STATE.isPlaying) return;
+        const needsPause = STATE.repStep >= 5;
+        STATE.repStep++;
+        if (needsPause) {
+          if (eq) eq.className = 'eq-bars pausing';
+          if (fill) {
+            fill.className = 'audio-prog-fill pausing';
+            fill.style.width = '100%';
+          }
+          STATE.pauseTimeout = setTimeout(() => playCurrentStep(), 2000);
+        } else {
+          STATE.pauseTimeout = setTimeout(() => playCurrentStep(), 120);
+        }
+      };
+      src.start(now, start, rawDur);
+    }
+
+    function animateBar() {
+      if (!STATE.isPlaying) return;
+      const elapsedMs = performance.now() - STATE.clipStartWall;
+      const fill = document.getElementById('audioProgFill');
+      if (fill) {
+        const pct = Math.min(100, (elapsedMs / STATE.clipDur) * 100);
+        fill.style.width = pct + '%';
+      }
+      if (STATE.fullPlaying) {
+        const l = currentLesson();
+        if (l && l.phrases.length) {
+          const currSec = STATE.fullStartSec + (elapsedMs / 1000) * STATE.fullSpeed;
+          let foundIdx = STATE.phraseIdx;
+          for (let i = 0; i < l.phrases.length; i++) {
+            if (currSec >= l.phrases[i].start - 0.05) foundIdx = i;
+          }
+          if (foundIdx !== STATE.phraseIdx) {
+            STATE.phraseIdx = foundIdx;
+            syncActiveCardText();
+          }
+        }
+      }
+      STATE.rafId = requestAnimationFrame(animateBar);
+    }
+
+    function stopAudio() {
+      STATE.isPlaying = false;
+      STATE.fullPlaying = false;
+      clearTimeout(STATE.pauseTimeout);
+      cancelAnimationFrame(STATE.rafId);
+      try {
+        if (STATE.sourceNode) {
+          STATE.sourceNode.onended = null;
+          STATE.sourceNode.stop();
+        }
+      } catch (e) {}
+      STATE.sourceNode = null;
+      document.getElementById('btnPlay').textContent = '▶ Play';
+      const eq = document.getElementById('eqBars');
+      const fill = document.getElementById('audioProgFill');
+      if (eq) eq.className = 'eq-bars';
+      if (fill) fill.style.width = '0%';
+      renderRepPills();
+    }
+
+    function restartPhrase() {
+      const wasPlaying = STATE.isPlaying;
+      stopAudio();
+      if (STATE.playMode === '1x') {
+        STATE.fullStartFromZero = true;
+      }
+      if (wasPlaying || STATE.audioBuffer) togglePlay();
+    }
+
+    function togglePlayMode() {
+      stopAudio();
+      STATE.playMode = STATE.playMode === '5x2x' ? '1x' : '5x2x';
+      const b = document.getElementById('btnMode');
+      const repRow = document.getElementById('repRow');
+      if (STATE.playMode === '5x2x') {
+        b.textContent = '🔥 5x+2x';
+        b.classList.add('hot');
+        b.classList.remove('full');
+        repRow.style.opacity = '1';
+      } else {
+        b.textContent = '▶ 1x Tudo';
+        b.classList.remove('hot');
+        b.classList.add('full');
+        repRow.style.opacity = '0.35';
+        STATE.fullStartFromZero = true;
+        if (STATE.srsOnly) {
+          STATE.srsOnly = false;
+          renderAll();
+        }
+        showToast('Modo Diálogo Completo: aperte ▶ Play para ouvir do início ao fim sem cortes!');
+      }
+    }
+
+    function cycleSpeed() {
+      STATE.speedIdx = (STATE.speedIdx + 1) % STATE.speeds.length;
+      document.getElementById('btnSpeed').textContent = STATE.speeds[STATE.speedIdx].toFixed(2).replace(/0$/, '') + 'x';
+    }
+
+    /* ===== NAVEGAÇÃO COM AUTO-PLAY, RISCAR, SRS E CORTE ===== */
+    function movePhrase(delta) {
+      stopAudio();
+      const list = activePhrases();
+      if (!list.length) return;
+      const targetIdx = Math.max(0, Math.min(list.length - 1, STATE.phraseIdx + delta));
+      const changed = targetIdx !== STATE.phraseIdx;
+      STATE.phraseIdx = targetIdx;
+      STATE.fullStartFromZero = false;
+      renderAll();
+      if (changed && STATE.audioBuffer) {
+        togglePlay();
+      }
+    }
+
+    function jumpToPhrase(i) {
+      stopAudio();
+      STATE.phraseIdx = i;
+      STATE.fullStartFromZero = false;
+      renderAll();
+      if (STATE.audioBuffer) {
+        togglePlay();
+      }
+    }
+
+    function toggleDoneCurrent() {
+      const p = currentPhrase();
+      if (!p) return;
+      if (STATE.doneSet.has(p.row)) STATE.doneSet.delete(p.row);
+      else STATE.doneSet.add(p.row);
+      renderAll();
+    }
+
+    function resetToStart(autoPlay) {
+      stopAudio();
+      STATE.doneSet = new Set();
+      STATE.phraseIdx = 0;
+      STATE.fullStartFromZero = true;
+      renderAll();
+      if (autoPlay) togglePlay();
+    }
+
+    function toggleSrsFilter() {
+      stopAudio();
+      STATE.srsOnly = !STATE.srsOnly;
+      STATE.phraseIdx = 0;
+      renderAll();
+    }
+
+    function rateSrs(grade) {
+      const l = currentLesson();
+      const p = currentPhrase();
+      if (!l || !p) return;
+      const g = Number(grade);
+      p.srs = g;
+      renderAll();
+      const labelText = SRS_LABELS[g] || ('Nível ' + g);
+      google.script.run
+        .withSuccessHandler(res => {
+          showToast(res.syncedSheet ? labelText + ' gravado na Col. K (' + l.code + ')!' : labelText + ' registrado no app!');
+        })
+        .withFailureHandler(err => showToast('Erro SRS: ' + err.message))
+        .am_saveSrsGrade(l.code, p.fr, g, Math.max(0, (p.idx || 1) - 1));
+    }
+
+    function toggleCutDrawer() {
+      const d = document.getElementById('cutDrawer');
+      d.classList.toggle('open');
+      document.getElementById('btnCutToggle').classList.toggle('on', d.classList.contains('open'));
+    }
+
+    function nudgeCut(which, delta) {
+      const p = currentPhrase();
+      if (!p) return;
+      if (which === 'start') p.start = Math.max(0, Number((p.start + delta).toFixed(2)));
+      else p.end = Math.max(p.start + 0.15, Number((p.end + delta).toFixed(2)));
+      renderAll();
+    }
+
+    function saveCurrentCut() {
+      const p = currentPhrase();
+      if (!p) return;
+      const btn = document.getElementById('btnLockCut');
+      btn.disabled = true;
+      btn.textContent = '⏳ Salvando...';
+      google.script.run
+        .withSuccessHandler(() => {
+          btn.disabled = false;
+          btn.textContent = '💾 Travar Corte';
+          p.locked = true;
+          renderAll();
+          showToast('Corte travado 🔒 na planilha!');
+        })
+        .withFailureHandler(err => {
+          btn.disabled = false;
+          btn.textContent = '💾 Travar Corte';
+          showToast('Erro ao salvar corte: ' + err.message);
+        })
+        .am_saveCut(p.row, p.start, p.end);
+    }
+
+    function runAutoMap() {
+      const l = currentLesson();
+      if (!l) return;
+      const btn = document.getElementById('btnAutoMap');
+      btn.disabled = true;
+      btn.textContent = '⏳ Mapeando...';
+      google.script.run
+        .withSuccessHandler(res => {
+          btn.disabled = false;
+          btn.textContent = '🤖 Auto IA (Drive)';
+          (res.updated || []).forEach(u => {
+            const ph = l.phrases.find(x => x.row === u.row);
+            if (ph) {
+              ph.start = u.start;
+              ph.end = u.end;
+            }
+          });
+          renderAll();
+          showToast(res.count + ' falas mapeadas pela IA!');
+        })
+        .withFailureHandler(err => {
+          btn.disabled = false;
+          btn.textContent = '🤖 Auto IA (Drive)';
+          showToast('Erro Auto IA: ' + err.message);
+        })
+        .am_autoMapAudio(l.code);
+    }
+
+    /* ===== RELÓGIOS E GRAVAÇÃO DE EXPOSIÇÃO ===== */
+    function tickClocks() {
+      if (STATE.timerActive) {
+        STATE.totalSeconds++;
+        document.getElementById('timerText').textContent = fmtTime(STATE.totalSeconds);
+        document.getElementById('pulseExp').textContent = '+' + (STATE.totalSeconds / 60).toFixed(1).replace('.', ',') + 'm';
+      }
+      if (STATE.tutorRunning && STATE.tutorRemaining > 0) {
+        STATE.tutorRemaining--;
+        const el = document.getElementById('tutorClock');
+        el.textContent = fmtTime(STATE.tutorRemaining);
+        el.classList.toggle('warn', STATE.tutorRemaining <= 60);
+        if (STATE.tutorRemaining === 0) {
+          STATE.tutorRunning = false;
+          finishTutorSession();
+        }
+      }
+    }
+
+    function fmtTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+    }
+
+    function openSaveModal() {
+      stopAudio();
+      stopTutorSpeech();
+      stopMicRecording(true);
+      STATE.tutorRunning = false;
+      STATE.timerActive = false;
+      const mins = (STATE.totalSeconds / 60).toFixed(2).replace('.', ',');
+      const l = currentLesson();
+      document.getElementById('saveSummary').innerHTML =
+        'Lição: <b>' + (l ? l.code : '-') + '</b> • Início: <b>' + (STATE.sessionStartTime || nowHHmm()) + '</b><br>' +
+        'Tempo total acumulado para somar na exposição: <b>' + mins + ' min</b> (' + fmtTime(STATE.totalSeconds) + ').';
+      document.getElementById('saveModal').classList.add('open');
+    }
+
+    function cancelSaveModal() {
+      closeModal('saveModal');
+      if (STATE.isRecording) {
+        STATE.timerActive = true;
+        syncRecButton();
+      }
+    }
+
+    function discardSession() {
+      closeModal('saveModal');
+      STATE.isRecording = false;
+      STATE.timerActive = false;
+      STATE.totalSeconds = 0;
+      STATE.sessionStartTime = '';
+      document.getElementById('timerText').textContent = '00:00';
+      syncRecButton();
+      renderAll();
+      showToast('Cronômetro zerado sem salvar.');
+    }
+
+    function confirmSaveExposure() {
+      const l = currentLesson();
+      const startTime = STATE.sessionStartTime || nowHHmm();
+      const btn = document.getElementById('confirmSaveBtn');
+      btn.disabled = true;
+      btn.textContent = 'Gravando...';
+      google.script.run
+        .withSuccessHandler(res => {
+          btn.disabled = false;
+          btn.textContent = 'Somar na Planilha';
+          closeModal('saveModal');
+          STATE.isRecording = false;
+          STATE.timerActive = false;
+          STATE.totalSeconds = 0;
+          STATE.sessionStartTime = '';
+          document.getElementById('timerText').textContent = '00:00';
+          syncRecButton();
+          renderAll();
+          showToast('+' + res.minutes + ' min (' + (res.startTime || startTime) + ') somados em ' + res.destination + '!');
+        })
+        .withFailureHandler(err => {
+          btn.disabled = false;
+          btn.textContent = 'Somar na Planilha';
+          showToast('Erro ao gravar: ' + err.message);
+        })
+        .am_logExposureTime(l ? l.code : 'L001', Math.max(15, STATE.totalSeconds), startTime);
+    }
+
+    /* ===== TUTOR IA (7 MINUTOS + VOZ NEURAL GEMINI + MICROFONE HÍBRIDO) ===== */
+    function unlockTutorAudioOnGesture() {
+      try {
+        ensureAudioCtx();
+        let el = STATE.tutorAudioEl || document.getElementById('tutorAudioPlayer');
+        if (!el) {
+          el = document.createElement('audio');
+          el.id = 'tutorAudioPlayer';
+          el.setAttribute('playsinline', '');
+          el.setAttribute('webkit-playsinline', '');
+          document.body.appendChild(el);
+        }
+        STATE.tutorAudioEl = el;
+        if (!el.getAttribute('src')) {
+          el.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+          el.load();
+        }
+        const p = el.play();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      } catch (e) {}
+    }
+
+    function openTutorView() {
+      unlockTutorAudioOnGesture();
+      stopAudio();
+      startSessionRec(false);
+      document.getElementById('viewSat').classList.remove('active');
+      document.getElementById('viewTutor').classList.add('active');
+      STATE.tutorRunning = true;
+      renderTargetStrip();
+      if (!STATE.tutorHistory.length) {
+        callTutorBackend('');
+      }
+    }
+
+    function closeTutorView() {
+      stopTutorSpeech();
+      stopMicRecording(true);
+      STATE.tutorRunning = false;
+      document.getElementById('viewTutor').classList.remove('active');
+      document.getElementById('viewSat').classList.add('active');
+      syncRecButton();
+      renderAll();
+    }
+
+    function renderTargetStrip() {
+      const l = currentLesson();
+      if (!l || !l.phrases.length) return;
+      const p = l.phrases[STATE.tutorTargetIdx % l.phrases.length];
+      document.getElementById('targetTag').textContent =
+        '🎯 Frase-Alvo ' + ((STATE.tutorTargetIdx % l.phrases.length) + 1) + '/' + l.phrases.length +
+        ((p.srs === 1 || p.srs === 2 || p.srs === 3) ? ' 🔥' : '');
+      document.getElementById('targetFr').textContent = p.fr;
+      document.getElementById('targetPt').textContent = p.pt;
+    }
+
+    function stepTarget(d) {
+      const l = currentLesson();
+      if (!l) return;
+      STATE.tutorTargetIdx = (STATE.tutorTargetIdx + d + l.phrases.length) % l.phrases.length;
+      renderTargetStrip();
+    }
+
+    function markTargetAndNext() {
+      stepTarget(1);
+      showToast('Frase-alvo avançada!');
+    }
+
+    function sendTutorMsg() {
+      const inp = document.getElementById('chatInput');
+      const txt = inp.value.trim();
+      if (!txt || STATE.tutorLoading) return;
+      unlockTutorAudioOnGesture();
+      inp.value = '';
+      appendBubble('me', txt);
+      STATE.tutorHistory.push({ role: 'user', text: txt });
+      callTutorBackend(txt);
+    }
+
+    function callTutorBackend(userMsg) {
+      const l = currentLesson();
+      if (!l) return;
+      STATE.tutorLoading = true;
+      const prio = l.phrases.filter(p => p.srs === 1 || p.srs === 2 || p.srs === 3);
+      google.script.run
+        .withSuccessHandler(res => {
+          STATE.tutorLoading = false;
+          const reply = res.reply || 'Bonjour ! Comment ça va ?';
+          STATE.tutorHistory.push({ role: 'ai', text: reply });
+          appendBubble('ai', reply);
+          speakFrench(reply);
+        })
+        .withFailureHandler(err => {
+          STATE.tutorLoading = false;
+          appendBubble('ai', '⚠️ ' + err.message);
+        })
+        .am_tutorChat({
+          lessonCode: l.code,
+          phrases: l.phrases.map(p => ({ fr: p.fr, pt: p.pt })),
+          priorityPhrases: prio.map(p => ({ fr: p.fr })),
+          history: STATE.tutorHistory,
+          userMessage: userMsg,
+          remainingSec: STATE.tutorRemaining
+        });
+    }
+
+    function appendBubble(who, text) {
+      const box = document.getElementById('chatBox');
+      const div = document.createElement('div');
+      div.className = 'bubble ' + who;
+      div.textContent = text;
+      if (who === 'ai') {
+        const b = document.createElement('button');
+        b.className = 'speak-btn';
+        b.textContent = '🔊 Ouvir';
+        b.onclick = () => {
+          unlockTutorAudioOnGesture();
+          speakFrench(text);
+        };
+        div.appendChild(document.createElement('br'));
+        div.appendChild(b);
+      }
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function stopTutorSpeech() {
+      STATE.tutorSpeechSeq++;
+      try {
+        if (STATE.tutorSourceNode) {
+          STATE.tutorSourceNode.onended = null;
+          STATE.tutorSourceNode.stop();
+        }
+      } catch (e) {}
+      STATE.tutorSourceNode = null;
+
+      const el = STATE.tutorAudioEl || document.getElementById('tutorAudioPlayer');
+      if (el) {
+        try {
+          el.onended = null;
+          el.onerror = null;
+          el.pause();
+          el.currentTime = 0;
+        } catch (e) {}
+      }
+      if (STATE.tutorAudioUrl) {
+        try { URL.revokeObjectURL(STATE.tutorAudioUrl); } catch (e) {}
+        STATE.tutorAudioUrl = '';
+      }
+      if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+    }
+
+    function speakNativeFallback(text) {
+      if (!('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const clean = String(text || '').replace(/\([^)]*\)/g, '').trim();
+        if (!clean) return;
+        const u = new SpeechSynthesisUtterance(clean);
+        u.lang = 'fr-FR';
+        u.rate = 0.92;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+
+    function base64ToBytes(b64) {
+      const bin = atob(b64);
+      const len = bin.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+      return bytes;
+    }
+
+    function pcm16ToWavBuffer(pcmBytes, sampleRate) {
+      const sr = sampleRate || 24000;
+      const numChannels = 1;
+      const bitsPerSample = 16;
+      const blockAlign = (numChannels * bitsPerSample) / 8;
+      const byteRate = sr * blockAlign;
+      const dataSize = pcmBytes.length;
+      const buffer = new ArrayBuffer(44 + dataSize);
+      const view = new DataView(buffer);
+      function writeStr(offset, str) {
+        for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+      }
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + dataSize, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, numChannels, true);
+      view.setUint32(24, sr, true);
+      view.setUint32(28, byteRate, true);
+      view.setUint16(32, blockAlign, true);
+      view.setUint16(34, bitsPerSample, true);
+      writeStr(36, 'data');
+      view.setUint32(40, dataSize, true);
+      new Uint8Array(buffer, 44).set(pcmBytes);
+      return buffer;
+    }
+
+    function buildAudioBufferFromGemini(mimeType, base64Data) {
+      const bytes = base64ToBytes(base64Data);
+      const m = String(mimeType || 'audio/L16;codec=pcm;rate=24000').toLowerCase();
+      if (m.indexOf('pcm') !== -1 || m.indexOf('l16') !== -1) {
+        const rateMatch = m.match(/rate=(\d+)/);
+        const rate = rateMatch ? Number(rateMatch[1]) : 24000;
+        return { buffer: pcm16ToWavBuffer(bytes, rate), mime: 'audio/wav' };
+      }
+      return { buffer: bytes.buffer.slice(0), mime: mimeType || 'audio/wav' };
+    }
+
+    function playTutorViaHtmlAudio(arrayBuffer, mime, cleanText, seq) {
+      try {
+        const blob = new Blob([arrayBuffer], { type: mime || 'audio/wav' });
+        const url = URL.createObjectURL(blob);
+        const el = STATE.tutorAudioEl || document.getElementById('tutorAudioPlayer');
+        STATE.tutorAudioEl = el;
+        STATE.tutorAudioUrl = url;
+        const cleanup = () => {
+          if (STATE.tutorAudioUrl === url) {
+            try { URL.revokeObjectURL(url); } catch (e) {}
+            STATE.tutorAudioUrl = '';
+          }
+        };
+        el.onended = cleanup;
+        el.onerror = () => {
+          cleanup();
+          if (seq === STATE.tutorSpeechSeq) speakNativeFallback(cleanText);
+        };
+        el.src = url;
+        el.load();
+        const playPromise = el.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+          playPromise.catch(() => {
+            cleanup();
+            if (seq === STATE.tutorSpeechSeq) speakNativeFallback(cleanText);
+          });
+        }
+      } catch (e) {
+        if (seq === STATE.tutorSpeechSeq) speakNativeFallback(cleanText);
+      }
+    }
+
+    function speakFrench(text) {
+      const clean = String(text || '').replace(/\([^)]*\)/g, '').trim();
+      if (!clean) return;
+      stopTutorSpeech();
+      const seq = ++STATE.tutorSpeechSeq;
+
+      google.script.run
+        .withSuccessHandler(res => {
+          if (seq !== STATE.tutorSpeechSeq) return;
+          if (!res || !res.ok || !res.base64) {
+            console.warn('TTS Gemini falhou, usando fallback nativo:', res && res.error);
+            speakNativeFallback(clean);
+            return;
+          }
+          try {
+            const built = buildAudioBufferFromGemini(res.mime, res.base64);
+            ensureAudioCtx();
+            STATE.audioCtx.decodeAudioData(
+              built.buffer.slice(0),
+              decoded => {
+                if (seq !== STATE.tutorSpeechSeq) return;
+                const src = STATE.audioCtx.createBufferSource();
+                src.buffer = decoded;
+                src.connect(STATE.audioCtx.destination);
+                src.onended = () => {
+                  if (STATE.tutorSourceNode === src) STATE.tutorSourceNode = null;
+                };
+                STATE.tutorSourceNode = src;
+                src.start(0);
+              },
+              () => {
+                if (seq !== STATE.tutorSpeechSeq) return;
+                playTutorViaHtmlAudio(built.buffer, built.mime, clean, seq);
+              }
+            );
+          } catch (e) {
+            speakNativeFallback(clean);
+          }
+        })
+        .withFailureHandler(() => {
+          if (seq === STATE.tutorSpeechSeq) speakNativeFallback(clean);
+        })
+        .am_synthesizeFrenchAudio(clean);
+    }
+
+    /* ===== MICROFONE HÍBRIDO (GRAVAÇÃO + GEMINI COM FALLBACK NATIVO) ===== */
+    function resetMicUi() {
+      const btn = document.getElementById('micBtn');
+      const inp = document.getElementById('chatInput');
+      STATE.isRec = false;
+      if (btn) {
+        btn.classList.remove('rec', 'busy');
+        btn.textContent = '🎤';
+      }
+      if (inp) {
+        inp.placeholder = 'Toque no 🎤 para falar ou digite em francês...';
+      }
+    }
+
+    function stopMicRecording(discard) {
+      if (STATE.recognition) {
+        try { STATE.recognition.stop(); } catch (e) {}
+        STATE.recognition = null;
+      }
+      if (STATE.mediaRecorder) {
+        try {
+          if (discard) {
+            STATE.mediaRecorder.onstop = null;
+          }
+          if (STATE.mediaRecorder.state !== 'inactive') {
+            STATE.mediaRecorder.stop();
+          }
+        } catch (e) {}
+        STATE.mediaRecorder = null;
+      }
+      if (STATE.mediaStream) {
+        try { STATE.mediaStream.getTracks().forEach(t => t.stop()); } catch (e) {}
+        STATE.mediaStream = null;
+      }
+      if (discard) resetMicUi();
+    }
+
+    function toggleMic() {
+      unlockTutorAudioOnGesture();
+      stopTutorSpeech();
+
+      if (STATE.isRec) {
+        stopMicRecording(false);
+        return;
+      }
+
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && typeof MediaRecorder !== 'undefined') {
+        startMediaRecorderMic();
+      } else {
+        startSpeechRecognitionFallback();
+      }
+    }
+
+    function startMediaRecorderMic() {
+      const btn = document.getElementById('micBtn');
+      const inp = document.getElementById('chatInput');
+
+      navigator.mediaDevices.getUserMedia({ audio: true })
+        .then(stream => {
+          STATE.mediaStream = stream;
+          STATE.audioChunks = [];
+
+          let mimeType = '';
+          const candidates = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
+          for (let i = 0; i < candidates.length; i++) {
+            if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(candidates[i])) {
+              mimeType = candidates[i];
+              break;
+            }
+          }
+
+          const rec = mimeType ? new MediaRecorder(stream, { mimeType: mimeType }) : new MediaRecorder(stream);
+          STATE.mediaRecorder = rec;
+
+          rec.ondataavailable = e => {
+            if (e.data && e.data.size > 0) STATE.audioChunks.push(e.data);
+          };
+
+          rec.onstart = () => {
+            STATE.isRec = true;
+            btn.classList.add('rec');
+            btn.textContent = '⏹️';
+            inp.placeholder = 'Ouvindo em francês... toque em ⏹️ para enviar';
+          };
+
+          rec.onstop = () => {
+            const finalMime = rec.mimeType || mimeType || 'audio/webm';
+            const blob = new Blob(STATE.audioChunks, { type: finalMime });
+            STATE.audioChunks = [];
+            if (STATE.mediaStream) {
+              try { STATE.mediaStream.getTracks().forEach(t => t.stop()); } catch (e) {}
+              STATE.mediaStream = null;
+            }
+            STATE.mediaRecorder = null;
+            STATE.isRec = false;
+
+            if (!blob.size || blob.size < 400) {
+              resetMicUi();
+              showToast('Áudio muito curto. Toque no 🎤, fale e toque em ⏹️ para enviar.');
+              return;
+            }
+
+            btn.classList.remove('rec');
+            btn.classList.add('busy');
+            btn.textContent = '⏳';
+            inp.placeholder = 'Transcrevendo sua fala...';
+
+            const reader = new FileReader();
+            reader.onloadend = () => {
+              const dataUrl = String(reader.result || '');
+              const b64 = dataUrl.split(',')[1] || '';
+              google.script.run
+                .withSuccessHandler(res => {
+                  resetMicUi();
+                  if (res && res.ok && res.text) {
+                    inp.value = res.text;
+                    sendTutorMsg();
+                  } else {
+                    showToast((res && res.error) ? ('Microfone: ' + res.error) : 'Não consegui entender o áudio. Tente falar mais perto do microfone.');
+                  }
+                })
+                .withFailureHandler(err => {
+                  resetMicUi();
+                  showToast('Erro ao transcrever fala: ' + err.message);
+                })
+                .am_transcribeFrenchAudio(b64, finalMime);
+            };
+            reader.readAsDataURL(blob);
+          };
+
+          rec.start();
+        })
+        .catch(err => {
+          resetMicUi();
+          if (err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError')) {
+            showToast('Permissão de microfone bloqueada. Libere o microfone no cadeado da barra de endereço do navegador.');
+          } else {
+            startSpeechRecognitionFallback();
+          }
+        });
+    }
+
+    function startSpeechRecognitionFallback() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        showToast('Microfone não suportado neste navegador — use o teclado.');
+        return;
+      }
+      const btn = document.getElementById('micBtn');
+      const rec = new SR();
+      rec.lang = 'fr-FR';
+      rec.interimResults = false;
+      rec.onstart = () => {
+        STATE.isRec = true;
+        btn.classList.add('rec');
+      };
+      rec.onend = () => {
+        resetMicUi();
+      };
+      rec.onresult = e => {
+        const transcript = e.results[0][0].transcript;
+        document.getElementById('chatInput').value = transcript;
+        sendTutorMsg();
+      };
+      rec.onerror = e => {
+        resetMicUi();
+        if (e && e.error === 'not-allowed') {
+          showToast('Permissão de microfone bloqueada pelo navegador.');
+        } else {
+          showToast('Não foi possível captar a voz (' + (e && e.error ? e.error : 'tente novamente') + ').');
+        }
+      };
+      STATE.recognition = rec;
+      rec.start();
+    }
+
+    function finishTutorSession() {
+      stopTutorSpeech();
+      stopMicRecording(true);
+      STATE.tutorRunning = false;
+      document.getElementById('scEng').textContent = '⏳';
+      document.getElementById('scAss').textContent = '⏳';
+      document.getElementById('scTip').textContent = 'Calculando sua avaliação (1 a 5)...';
+      document.getElementById('evalModal').classList.add('open');
+      const l = currentLesson();
+      google.script.run
+        .withSuccessHandler(res => {
+          document.getElementById('scEng').textContent = res.engajamento + '/5';
+          document.getElementById('scAss').textContent = res.assertividade + '/5';
+          document.getElementById('scTip').textContent = res.dica;
+        })
+        .withFailureHandler(err => {
+          document.getElementById('scEng').textContent = '—';
+          document.getElementById('scAss').textContent = '—';
+          document.getElementById('scTip').textContent = 'Erro ao avaliar: ' + err.message;
+        })
+        .am_tutorEvaluate({
+          lessonCode: l ? l.code : 'L001',
+          phrases: l ? l.phrases.map(p => ({ fr: p.fr })) : [],
+          history: STATE.tutorHistory
+        });
+    }
+
+    /* ===== TEMA E UTILITÁRIOS ===== */
+    function toggleTheme() {
+      document.body.classList.toggle('light');
+      localStorage.setItem('am_theme_fr', document.body.classList.contains('light') ? 'light' : 'dark');
+      syncThemeIcons();
+    }
+
+    function syncThemeIcons() {
+      const isLight = document.body.classList.contains('light');
+      document.getElementById('btnTheme').textContent = isLight ? '🌙 Escuro' : '☀️ Claro';
+      document.getElementById('btnTheme2').textContent = isLight ? '🌙' : '☀️';
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      if (String(msg).toLowerCase().indexOf('erro') !== -1) {
+        alert(msg);
+        return;
+      }
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 5000);
+    }
+  </script>
+</body>
+</html>

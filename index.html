@@ -70,6 +70,7 @@
       display: flex;
       flex-direction: column;
       height: 100dvh;
+      width: 100%;
       max-width: 480px;
       margin: 0 auto;
       position: relative;
@@ -599,7 +600,7 @@
       color: var(--muted);
     }
 
-    /* FAIXA VISUAL DO CONTADOR DE LOOPING (1ª vez, 2ª vez, 3ª vez...) */
+    /* FAIXA VISUAL DO CONTADOR DE LOOPING */
     .loop-banner {
       display: flex;
       align-items: center;
@@ -1061,6 +1062,128 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 7px;
+    }
+
+    /* ===== ADAPTAÇÃO AUTOMÁTICA PARA TABLET (11 POLEGADAS) ===== */
+    @media (min-width: 600px) {
+      .app {
+        max-width: 100%;
+      }
+
+      .topbar {
+        height: 60px;
+        padding: 0 18px;
+        gap: 10px;
+      }
+
+      .lesson-select, .timer-pill, .btn-save {
+        height: 44px;
+        font-size: 14px;
+        border-radius: 12px;
+      }
+
+      .sat-body {
+        padding: 14px 18px;
+        gap: 12px;
+      }
+
+      .tutor-banner {
+        padding: 14px 18px;
+        min-height: 68px;
+        border-radius: 16px;
+      }
+
+      .tutor-ico {
+        width: 46px;
+        height: 46px;
+        font-size: 22px;
+      }
+
+      .tutor-title { font-size: 15.5px; }
+      .tutor-sub { font-size: 13px; }
+      .tutor-go { padding: 10px 16px; font-size: 13.5px; }
+
+      .util-row { gap: 10px; }
+      .util-btn { height: 42px; font-size: 13px; border-radius: 11px; }
+
+      .focus-card {
+        padding: 16px 20px;
+        gap: 12px;
+        border-radius: 18px;
+      }
+
+      .seg-bar { height: 6px; gap: 5px; }
+      .card-meta, .chip { font-size: 12.5px; }
+
+      .fr-text {
+        font-size: 26px;
+        line-height: 1.32;
+      }
+
+      .pt-text {
+        font-size: 16.5px;
+        line-height: 1.38;
+      }
+
+      .eq-wrap { margin-top: 8px; }
+      .audio-prog { height: 7px; }
+
+      .nav-row { gap: 10px; }
+      .nav-btn { height: 46px; font-size: 14px; border-radius: 12px; }
+
+      .srs-row { gap: 8px; }
+      .srs-btn { height: 54px; border-radius: 12px; }
+      .srs-btn b { font-size: 13px; }
+      .srs-btn small { font-size: 10.5px; }
+
+      .lower-box {
+        padding: 14px 18px;
+        gap: 12px;
+        border-radius: 16px;
+      }
+
+      .map-head { font-size: 12.5px; }
+      .loop-banner { padding: 10px 14px; border-radius: 12px; }
+      .loop-label { font-size: 13.5px; }
+      .loop-count { font-size: 17px; }
+
+      .map-grid { gap: 8px; }
+      .map-pill {
+        min-width: 40px;
+        height: 34px;
+        font-size: 13px;
+        border-radius: 10px;
+      }
+
+      .pulse-row { padding-top: 10px; }
+      .pulse-item { font-size: 12.5px; }
+      .pulse-item b { font-size: 15px; }
+
+      .dock {
+        height: 68px;
+        padding: 10px 18px;
+        grid-template-columns: 56px 1fr 168px 68px;
+        gap: 10px;
+      }
+
+      .dock-btn { font-size: 13.5px; border-radius: 13px; }
+      .dock-play { font-size: 15.5px; }
+
+      /* Tutor IA no Tablet */
+      .tutor-top { height: 56px; padding: 0 18px; }
+      .t-back, .t-eval-btn { height: 40px; font-size: 13.5px; }
+      .t-clock { font-size: 14.5px; padding: 6px 14px; }
+      .target-strip { margin: 12px 18px 0; padding: 12px 16px; }
+      .target-tag { font-size: 12px; }
+      .target-fr { font-size: 16px; }
+      .target-pt { font-size: 13px; }
+      .mini-b { height: 38px; padding: 0 14px; font-size: 13px; }
+      .chat-box { padding: 14px 18px; gap: 10px; }
+      .bubble { font-size: 15px; padding: 12px 15px; }
+      .speak-btn { font-size: 12px; padding: 4px 10px; }
+      .chat-dock { padding: 12px 18px; gap: 10px; }
+      .mic-btn, .chat-input, .send-btn { height: 48px; font-size: 15px; }
+      .mic-btn, .send-btn { width: 52px; font-size: 20px; }
     }
   </style>
 </head>

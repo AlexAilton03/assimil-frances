@@ -75,7 +75,7 @@
       position: relative;
     }
 
-    /* TOP BAR COM MAIS ÁREA DE TOQUE (52px) */
+    /* TOP BAR */
     .topbar {
       height: 52px;
       padding: 0 10px;
@@ -177,7 +177,7 @@
       overflow-y: auto;
     }
 
-    /* CARD TUTOR IA COM MAIOR ÁREA DE TOQUE */
+    /* CARD TUTOR IA */
     .tutor-banner {
       display: flex;
       align-items: center;
@@ -235,7 +235,7 @@
       white-space: nowrap;
     }
 
-    /* FILEIRA DE 4 UTILITÁRIOS HOMOGÊNEOS */
+    /* 4 UTILITÁRIOS */
     .util-row {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -354,10 +354,10 @@
       opacity: 0.65;
     }
 
-    /* CARTÃO ÚNICO DE FOCO — ÁREA DE TEXTO COMPACTADA ("ACHATADA") */
+    /* CARTÃO ÚNICO DE FOCO */
     .focus-card {
       flex: 1;
-      min-height: 176px;
+      min-height: 164px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 15px;
@@ -365,7 +365,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 6px;
+      gap: 7px;
     }
 
     .seg-bar {
@@ -381,13 +381,8 @@
       transition: 0.2s;
     }
 
-    .seg.done {
-      background: var(--green);
-    }
-
-    .seg.curr {
-      background: var(--accent);
-    }
+    .seg.done { background: var(--green); }
+    .seg.curr { background: var(--accent); }
 
     .card-meta {
       display: flex;
@@ -427,13 +422,13 @@
       justify-content: center;
       align-items: center;
       text-align: center;
-      padding: 2px 4px;
-      gap: 4px;
-      min-height: 62px;
+      padding: 4px;
+      gap: 5px;
+      min-height: 64px;
     }
 
     .fr-text {
-      font-size: 17.5px;
+      font-size: 18px;
       font-weight: 700;
       line-height: 1.25;
       color: var(--text);
@@ -515,45 +510,6 @@
       background: var(--amber);
     }
 
-    /* PÍLULAS 5x + 2x */
-    .rep-row {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 4px;
-      transition: opacity 0.2s;
-    }
-
-    .rep-pill {
-      height: 24px;
-      border-radius: 7px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      font-size: 10.5px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .rep-pill.active-a {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
-
-    .rep-pill.active-p {
-      background: var(--amber);
-      border-color: var(--amber);
-      color: #111;
-    }
-
-    .rep-pill.done {
-      background: var(--green-soft);
-      border-color: var(--green);
-      color: var(--green);
-    }
-
     /* BOTÕES ANTERIOR / RISCAR / PRÓXIMA */
     .nav-row {
       display: grid;
@@ -585,7 +541,7 @@
       color: #fff;
     }
 
-    /* 5 BOTÕES SRS (DOMÍNIO 1 A 5) */
+    /* 5 BOTÕES SRS */
     .srs-row {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -622,7 +578,7 @@
       transform: translateY(-1px);
     }
 
-    /* MAPA RÁPIDO + PULSO DA SESSÃO (PREENCHE A BASE) */
+    /* MAPA RÁPIDO + CONTADOR DE LOOPING + PULSO */
     .lower-box {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -641,6 +597,52 @@
       font-size: 10.5px;
       font-weight: 700;
       color: var(--muted);
+    }
+
+    /* FAIXA VISUAL DO CONTADOR DE LOOPING (1ª vez, 2ª vez, 3ª vez...) */
+    .loop-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 11px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .loop-banner.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .loop-banner.pausing {
+      background: var(--amber-soft);
+      border-color: var(--amber);
+    }
+
+    .loop-banner.full {
+      background: var(--sky-soft);
+      border-color: var(--sky);
+    }
+
+    .loop-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .loop-banner.active .loop-label { color: var(--accent); }
+    .loop-banner.pausing .loop-label { color: var(--amber); }
+    .loop-banner.full .loop-label { color: var(--sky); }
+
+    .loop-count {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
 
     .map-grid {
@@ -719,8 +721,8 @@
       background: var(--surface);
       border-top: 1px solid var(--border);
       display: grid;
-      grid-template-columns: 44px 1fr 102px 56px;
-      gap: 7px;
+      grid-template-columns: 42px 1fr 128px 50px;
+      gap: 6px;
       flex-shrink: 0;
     }
 
@@ -729,17 +731,18 @@
       border: 1px solid var(--border);
       background: var(--surface-2);
       color: var(--text);
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
+      padding: 0 4px;
     }
 
     .dock-play {
       background: var(--accent);
       border-color: var(--accent);
       color: #fff;
-      font-size: 13.5px;
+      font-size: 13px;
     }
 
     .dock-mode.hot {
@@ -754,7 +757,7 @@
       background: var(--sky-soft);
     }
 
-    /* TELA DO TUTOR IA (7 MINUTOS) */
+    /* TELA DO TUTOR IA */
     .tutor-top {
       height: 48px;
       padding: 0 10px;
@@ -953,9 +956,7 @@
       z-index: 50;
     }
 
-    .modal-bg.open {
-      display: flex;
-    }
+    .modal-bg.open { display: flex; }
 
     .modal {
       width: 100%;
@@ -991,10 +992,7 @@
       margin-top: 2px;
     }
 
-    .modal-btns {
-      display: flex;
-      gap: 8px;
-    }
+    .modal-btns { display: flex; gap: 8px; }
 
     .m-btn {
       flex: 1;
@@ -1068,6 +1066,7 @@
 </head>
 <body>
   <div class="app">
+    <audio id="satAudioPlayer" playsinline webkit-playsinline preload="auto" style="display:none"></audio>
     <audio id="tutorAudioPlayer" playsinline webkit-playsinline preload="none" style="display:none"></audio>
 
     <!-- ==================== VIEW 1: SATURAÇÃO ==================== -->
@@ -1094,7 +1093,7 @@
           <button class="tutor-go">Falar ▸</button>
         </div>
 
-        <!-- 4 UTILITÁRIOS HOMOGÊNEOS -->
+        <!-- 4 UTILITÁRIOS -->
         <div class="util-row">
           <button class="util-btn" id="btnAudioStatus" onclick="document.getElementById('localMp3').click()">☁️ Drive</button>
           <input type="file" id="localMp3" accept="audio/*" style="display:none" onchange="handleLocalMp3(event)" />
@@ -1149,12 +1148,6 @@
             </div>
           </div>
 
-          <div id="repRow" class="rep-row">
-            <div class="rep-pill">1</div><div class="rep-pill">2</div><div class="rep-pill">3</div>
-            <div class="rep-pill">4</div><div class="rep-pill">5</div>
-            <div class="rep-pill">6⏸</div><div class="rep-pill">7⏸</div>
-          </div>
-
           <div class="nav-row">
             <button class="nav-btn" onclick="movePhrase(-1)">◀ Anterior</button>
             <button id="btnRiscar" class="nav-btn" onclick="toggleDoneCurrent()">✓ Riscar</button>
@@ -1170,11 +1163,15 @@
           </div>
         </div>
 
-        <!-- MAPA RÁPIDO + PULSO DA SESSÃO (PREENCHE A BASE) -->
+        <!-- MAPA RÁPIDO + CONTADOR DE LOOPING + PULSO -->
         <div class="lower-box">
           <div class="map-head">
             <span>MAPA RÁPIDO DA LIÇÃO</span>
             <span id="audioHint">Áudio pronto</span>
+          </div>
+          <div id="loopBanner" class="loop-banner">
+            <span id="loopLabel" class="loop-label">🔁 Looping da Frase</span>
+            <span id="loopCount" class="loop-count">Pronto</span>
           </div>
           <div id="mapGrid" class="map-grid"></div>
           <div class="pulse-row">
@@ -1189,7 +1186,7 @@
       <div class="dock">
         <button class="dock-btn" onclick="restartPhrase()">⏮</button>
         <button id="btnPlay" class="dock-btn dock-play" onclick="togglePlay()">▶ Play</button>
-        <button id="btnMode" class="dock-btn dock-mode hot" onclick="togglePlayMode()">🔥 5x+2x</button>
+        <button id="btnMode" class="dock-btn dock-mode hot" onclick="togglePlayMode()">🔁 Looping Frase</button>
         <button id="btnSpeed" class="dock-btn" onclick="cycleSpeed()">1.0x</button>
       </div>
     </div>
@@ -1259,7 +1256,7 @@
   </div>
 
   <script>
-    /* ===== PONTE GITHUB PAGES → GOOGLE APPS SCRIPT ===== */
+    /* ===== PONTE GITHUB PAGES → GOOGLE APPS SCRIPT (FRANCÊS) ===== */
     const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbxQVj8hkPQlH8voX-bH_vEC66v8u3Me1-DuWcdr5iwTKASf3n9l1y7uf3z-dZOcsJgHJg/exec';
 
     if (typeof google === 'undefined' || !google.script || !google.script.run) {
@@ -1268,12 +1265,8 @@
 
       function makeGasRunner(onSuccess, onFailure) {
         const base = {
-          withSuccessHandler: function(fn) {
-            return makeGasRunner(fn, onFailure);
-          },
-          withFailureHandler: function(fn) {
-            return makeGasRunner(onSuccess, fn);
-          }
+          withSuccessHandler: function(fn) { return makeGasRunner(fn, onFailure); },
+          withFailureHandler: function(fn) { return makeGasRunner(onSuccess, fn); }
         };
         return new Proxy(base, {
           get: function(target, prop) {
@@ -1330,31 +1323,36 @@
       srsOnly: false,
       doneSet: new Set(),
       cyclesCount: 0,
-      playMode: '5x2x',
+      playMode: 'phrase', // 'phrase' = Looping Frase | 'dialogue' = Looping Diálogo
       speeds: [1.0, 0.85, 0.75, 1.15],
       speedIdx: 0,
       isPlaying: false,
       fullPlaying: false,
       fullStartFromZero: true,
-      fullStartSec: 0,
-      fullSpeed: 1.0,
-      repStep: 0,
+      fullLoopCount: 0,
+      phraseLoopCount: 0,
+      inPauseGap: false,
       totalSeconds: 0,
       sessionStartTime: '',
       isRecording: false,
       timerActive: false,
 
-      // Audio Web API (Saturação)
-      audioCtx: null,
-      audioBuffer: null,
+      // Player HTML5 com preservesPitch=true (sem distorção de voz)
+      satAudioEl: null,
+      satAudioUrl: '',
+      audioReady: false,
+      audioDuration: 0,
       audioLessonCode: '',
-      sourceNode: null,
+      clipStartSec: 0,
+      clipEndSec: 0,
       pauseTimeout: null,
       rafId: null,
-      clipStartWall: 0,
-      clipDur: 0,
+      playToken: 0,
 
-      // Tutor IA + Voz API + Microfone Híbrido
+      // AudioContext (usado para o Tutor IA)
+      audioCtx: null,
+
+      // Tutor IA + Voz Neural + Microfone Híbrido
       tutorRemaining: 420,
       tutorRunning: false,
       tutorHistory: [],
@@ -1371,8 +1369,13 @@
       isRec: false
     };
 
+    function getTargetText(p) {
+      return (p && (p.fr || p.de || p.text)) || '';
+    }
+
     /* ===== INICIALIZAÇÃO ===== */
     window.addEventListener('DOMContentLoaded', () => {
+      STATE.satAudioEl = document.getElementById('satAudioPlayer');
       STATE.tutorAudioEl = document.getElementById('tutorAudioPlayer');
       if (localStorage.getItem('am_theme_fr') === 'light') {
         document.body.classList.add('light');
@@ -1426,16 +1429,34 @@
       return list[STATE.phraseIdx] || null;
     }
 
+    function clearSatAudio() {
+      if (STATE.satAudioEl) {
+        try {
+          STATE.satAudioEl.pause();
+          STATE.satAudioEl.removeAttribute('src');
+          STATE.satAudioEl.load();
+        } catch (e) {}
+      }
+      if (STATE.satAudioUrl) {
+        try { URL.revokeObjectURL(STATE.satAudioUrl); } catch (e) {}
+        STATE.satAudioUrl = '';
+      }
+      STATE.audioReady = false;
+      STATE.audioDuration = 0;
+      STATE.audioLessonCode = '';
+    }
+
     function selectLesson(idx) {
       stopAudio();
       stopTutorSpeech();
       stopMicRecording(true);
+      clearSatAudio();
       STATE.lessonIdx = idx;
       STATE.phraseIdx = 0;
       STATE.fullStartFromZero = true;
+      STATE.fullLoopCount = 0;
+      STATE.phraseLoopCount = 0;
       STATE.doneSet = new Set();
-      STATE.audioBuffer = null;
-      STATE.audioLessonCode = '';
       STATE.tutorHistory = [];
       STATE.tutorRemaining = 420;
       STATE.tutorTargetIdx = 0;
@@ -1485,7 +1506,34 @@
       }
     }
 
-    /* ===== CARREGAR MP3 DO GOOGLE DRIVE ===== */
+    /* ===== CARREGAR MP3 (DRIVE OU LOCAL) COM PRESERVAÇÃO DE TOM ===== */
+    function setSatAudioBlob(blob, lessonCode, sourceLabel) {
+      clearSatAudio();
+      const url = URL.createObjectURL(blob);
+      const el = STATE.satAudioEl || document.getElementById('satAudioPlayer');
+      STATE.satAudioEl = el;
+      STATE.satAudioUrl = url;
+
+      el.onloadedmetadata = () => {
+        if (currentLesson() && currentLesson().code === lessonCode) {
+          STATE.audioReady = true;
+          STATE.audioDuration = el.duration || 0;
+          STATE.audioLessonCode = lessonCode;
+          document.getElementById('btnAudioStatus').textContent = sourceLabel === 'local' ? '🎵 Local' : '☁️ Drive';
+          document.getElementById('audioHint').textContent = 'MP3 pronto (' + Math.round(STATE.audioDuration) + 's)';
+          showToast(sourceLabel === 'local' ? 'MP3 local carregado!' : ('Áudio ' + lessonCode + ' carregado do Drive!'));
+        }
+      };
+
+      el.onerror = () => {
+        document.getElementById('btnAudioStatus').textContent = '📂 MP3';
+        document.getElementById('audioHint').textContent = 'Use 📂 MP3 local';
+      };
+
+      el.src = url;
+      el.load();
+    }
+
     function preloadDriveAudio() {
       const l = currentLesson();
       const btn = document.getElementById('btnAudioStatus');
@@ -1506,13 +1554,22 @@
             showToast(res ? res.error : 'Falha no áudio do Drive');
             return;
           }
-          decodeBase64Audio(res.base64, targetCode);
+          const bytes = base64ToBytes(res.base64);
+          const blob = new Blob([bytes], { type: res.mime || 'audio/mpeg' });
+          setSatAudioBlob(blob, targetCode, 'drive');
         })
         .withFailureHandler(() => {
           btn.textContent = '📂 MP3';
           hint.textContent = 'Falha Drive → use 📂 MP3';
         })
         .am_getAudioBase64(l.audioFileId);
+    }
+
+    function handleLocalMp3(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const code = currentLesson() ? currentLesson().code : '';
+      setSatAudioBlob(file, code, 'local');
     }
 
     function ensureAudioCtx() {
@@ -1523,41 +1580,14 @@
       if (STATE.audioCtx.state === 'suspended') STATE.audioCtx.resume();
     }
 
-    function decodeBase64Audio(b64, lessonCode) {
-      ensureAudioCtx();
-      const bin = atob(b64);
-      const len = bin.length;
-      const bytes = new Uint8Array(len);
-      for (let i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
-      STATE.audioCtx.decodeAudioData(bytes.buffer.slice(0), buf => {
-        if (currentLesson() && currentLesson().code === lessonCode) {
-          STATE.audioBuffer = buf;
-          STATE.audioLessonCode = lessonCode;
-          document.getElementById('btnAudioStatus').textContent = '☁️ Drive';
-          document.getElementById('audioHint').textContent = 'MP3 pronto (' + Math.round(buf.duration) + 's)';
-          showToast('Áudio ' + lessonCode + ' carregado do Drive!');
-        }
-      }, () => {
-        document.getElementById('btnAudioStatus').textContent = '📂 MP3';
-        document.getElementById('audioHint').textContent = 'Use 📂 MP3 local';
-      });
-    }
-
-    function handleLocalMp3(ev) {
-      const file = ev.target.files[0];
-      if (!file) return;
-      ensureAudioCtx();
-      const reader = new FileReader();
-      reader.onload = e => {
-        STATE.audioCtx.decodeAudioData(e.target.result, buf => {
-          STATE.audioBuffer = buf;
-          STATE.audioLessonCode = currentLesson() ? currentLesson().code : '';
-          document.getElementById('btnAudioStatus').textContent = '🎵 Local';
-          document.getElementById('audioHint').textContent = 'MP3 local (' + Math.round(buf.duration) + 's)';
-          showToast('MP3 carregado!');
-        });
-      };
-      reader.readAsArrayBuffer(file);
+    function applyPlaybackSpeed(el, speed) {
+      if (!el) return;
+      try {
+        el.preservesPitch = true;
+        el.mozPreservesPitch = true;
+        el.webkitPreservesPitch = true;
+        el.playbackRate = speed;
+      } catch (e) {}
     }
 
     function getMapDotHtml(srsGrade) {
@@ -1565,6 +1595,42 @@
       if (srsGrade === 2) return '<span class="map-dot d2"></span>';
       if (srsGrade === 3) return '<span class="map-dot d3"></span>';
       return '';
+    }
+
+    /* ===== CONTADOR VISUAL DE LOOPING (1ª vez, 2ª vez, 3ª vez, 4ª vez...) ===== */
+    function renderLoopBanner() {
+      const banner = document.getElementById('loopBanner');
+      const label = document.getElementById('loopLabel');
+      const count = document.getElementById('loopCount');
+      if (!banner || !label || !count) return;
+
+      banner.className = 'loop-banner';
+
+      if (STATE.playMode === 'dialogue') {
+        label.textContent = '🔁 Looping do Diálogo';
+        if (STATE.isPlaying && STATE.fullPlaying) {
+          banner.classList.add('full');
+          count.textContent = STATE.fullLoopCount + 'ª vez';
+        } else {
+          count.textContent = STATE.fullLoopCount > 0 ? ('Último: ' + STATE.fullLoopCount + 'ª vez') : 'Pronto';
+        }
+      } else {
+        if (STATE.isPlaying) {
+          const vez = Math.max(1, STATE.phraseLoopCount);
+          if (STATE.inPauseGap) {
+            banner.classList.add('pausing');
+            label.textContent = '⏸️ Intervalo • Looping da Frase';
+            count.textContent = vez + 'ª vez';
+          } else {
+            banner.classList.add('active');
+            label.textContent = '🔁 Looping da Frase';
+            count.textContent = vez + 'ª vez';
+          }
+        } else {
+          label.textContent = '🔁 Looping da Frase';
+          count.textContent = STATE.phraseLoopCount > 0 ? ('Último: ' + STATE.phraseLoopCount + 'ª vez') : 'Pronto';
+        }
+      }
     }
 
     /* ===== RENDERIZAÇÃO DO CARTÃO ÚNICO ===== */
@@ -1615,7 +1681,7 @@
           '<div id="eqBars" class="eq-bars"><span></span><span></span><span></span><span></span></div>' +
           '<div class="audio-prog"><div id="audioProgFill" class="audio-prog-fill"></div></div>' +
           '</div>';
-        document.getElementById('frText').textContent = p.fr;
+        document.getElementById('frText').textContent = getTargetText(p);
         document.getElementById('ptText').textContent = p.pt;
       }
 
@@ -1631,7 +1697,7 @@
       document.getElementById('cutStartVal').textContent = p.start.toFixed(2);
       document.getElementById('cutEndVal').textContent = p.end.toFixed(2);
 
-      renderRepPills();
+      renderLoopBanner();
 
       const mapGrid = document.getElementById('mapGrid');
       mapGrid.innerHTML = list.map((item, i) => {
@@ -1656,7 +1722,7 @@
       const frEl = document.getElementById('frText');
       const ptEl = document.getElementById('ptText');
       if (frEl) {
-        frEl.textContent = p.fr;
+        frEl.textContent = getTargetText(p);
         frEl.className = 'fr-text' + (STATE.doneSet.has(p.row) ? ' crossed' : '');
       }
       if (ptEl) ptEl.textContent = p.pt;
@@ -1693,18 +1759,7 @@
       });
     }
 
-    function renderRepPills() {
-      const pills = document.querySelectorAll('#repRow .rep-pill');
-      pills.forEach((el, i) => {
-        el.className = 'rep-pill';
-        if (STATE.isPlaying && STATE.playMode === '5x2x') {
-          if (i < STATE.repStep) el.classList.add('done');
-          else if (i === STATE.repStep) el.classList.add(i >= 5 ? 'active-p' : 'active-a');
-        }
-      });
-    }
-
-    /* ===== MOTOR DE ÁUDIO (5x+2x POR FRASE OU DIÁLOGO COMPLETO SEM CORTES) ===== */
+    /* ===== MOTOR DE ÁUDIO SEM DISTORÇÃO (LOOPING FRASE OU LOOPING DIÁLOGO CONTÍNUO) ===== */
     function togglePlay() {
       if (STATE.isPlaying) {
         stopAudio();
@@ -1713,29 +1768,31 @@
       const l = currentLesson();
       const p = currentPhrase();
       if (!l || !p) return;
-      if (!STATE.audioBuffer) {
+      if (!STATE.audioReady || !STATE.satAudioEl) {
         showToast('Aguarde o MP3 do Drive carregar ou escolha em 📂 MP3');
         return;
       }
-      ensureAudioCtx();
       startSessionRec(false);
       STATE.isPlaying = true;
-      STATE.repStep = 0;
+      STATE.inPauseGap = false;
       document.getElementById('btnPlay').textContent = '⏸ Pausar';
-      if (STATE.playMode === '1x') {
-        playFullDialogue();
+      if (STATE.playMode === 'dialogue') {
+        STATE.fullLoopCount = 1;
+        playFullDialogue(true);
       } else {
+        STATE.phraseLoopCount = 1;
         if (!document.getElementById('frText')) renderAll();
-        playCurrentStep();
+        playPhraseLoopStep();
       }
     }
 
-    function playFullDialogue() {
+    function playFullDialogue(firstRun) {
       const l = currentLesson();
-      if (!l || !l.phrases.length || !STATE.audioBuffer) return stopAudio();
+      const el = STATE.satAudioEl;
+      if (!l || !l.phrases.length || !STATE.audioReady || !el) return stopAudio();
       if (STATE.srsOnly) STATE.srsOnly = false;
       const list = l.phrases;
-      if (STATE.fullStartFromZero) {
+      if (STATE.fullStartFromZero || !firstRun) {
         STATE.phraseIdx = 0;
       }
       STATE.fullStartFromZero = false;
@@ -1743,129 +1800,77 @@
       renderAll();
 
       const speed = STATE.speeds[STATE.speedIdx];
-      const start = Math.max(0, Math.min(list[STATE.phraseIdx].start, STATE.audioBuffer.duration - 0.1));
+      const dur = STATE.audioDuration || el.duration || 9999;
+      const start = Math.max(0, Math.min(list[STATE.phraseIdx].start, dur - 0.1));
       const maxEnd = Math.max.apply(null, list.map(x => x.end));
-      const end = Math.max(start + 0.15, Math.min(maxEnd, STATE.audioBuffer.duration));
-      const rawDur = end - start;
-      const playDur = rawDur / speed;
+      const end = Math.max(start + 0.15, Math.min(maxEnd, dur));
 
-      const src = STATE.audioCtx.createBufferSource();
-      src.buffer = STATE.audioBuffer;
-      src.playbackRate.value = speed;
-
-      const gain = STATE.audioCtx.createGain();
-      const now = STATE.audioCtx.currentTime;
-      const fade = Math.min(0.015, playDur / 4);
-      gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(1.0, now + fade);
-      gain.gain.setValueAtTime(1.0, Math.max(now + fade, now + playDur - fade));
-      gain.gain.linearRampToValueAtTime(0.001, now + playDur);
-
-      src.connect(gain);
-      gain.connect(STATE.audioCtx.destination);
-      STATE.sourceNode = src;
+      STATE.clipStartSec = start;
+      STATE.clipEndSec = end;
+      const token = ++STATE.playToken;
 
       const eq = document.getElementById('eqBars');
       const fill = document.getElementById('audioProgFill');
       if (eq) eq.className = 'eq-bars playing';
       if (fill) fill.className = 'audio-prog-fill';
 
-      STATE.clipStartWall = performance.now();
-      STATE.clipDur = playDur * 1000;
-      STATE.fullStartSec = start;
-      STATE.fullSpeed = speed;
-      animateBar();
-
-      src.onended = () => {
-        cancelAnimationFrame(STATE.rafId);
-        if (!STATE.isPlaying) return;
-        STATE.fullStartFromZero = true;
-        stopAudio();
-        renderAll();
-        showToast('Diálogo completo concluído!');
-      };
-      src.start(now, start, rawDur);
+      applyPlaybackSpeed(el, speed);
+      el.currentTime = start;
+      const p = el.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+      renderLoopBanner();
+      monitorPlayback(token);
     }
 
-    function playCurrentStep() {
+    function playPhraseLoopStep() {
       if (!STATE.isPlaying) return;
       const p = currentPhrase();
-      if (!p || !STATE.audioBuffer) return stopAudio();
+      const el = STATE.satAudioEl;
+      if (!p || !STATE.audioReady || !el) return stopAudio();
 
-      if (STATE.repStep >= 7) {
-        STATE.doneSet.add(p.row);
-        STATE.cyclesCount++;
-        stopAudio();
-        renderAll();
-        return;
-      }
+      STATE.inPauseGap = false;
+      renderLoopBanner();
 
-      renderRepPills();
       const speed = STATE.speeds[STATE.speedIdx];
-      const start = Math.max(0, Math.min(p.start, STATE.audioBuffer.duration - 0.1));
-      const end = Math.max(start + 0.15, Math.min(p.end, STATE.audioBuffer.duration));
-      const rawDur = end - start;
-      const playDur = rawDur / speed;
+      const dur = STATE.audioDuration || el.duration || 9999;
+      const start = Math.max(0, Math.min(p.start, dur - 0.1));
+      const end = Math.max(start + 0.15, Math.min(p.end, dur));
 
-      const src = STATE.audioCtx.createBufferSource();
-      src.buffer = STATE.audioBuffer;
-      src.playbackRate.value = speed;
-
-      const gain = STATE.audioCtx.createGain();
-      const now = STATE.audioCtx.currentTime;
-      const fade = Math.min(0.012, playDur / 4);
-      gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(1.0, now + fade);
-      gain.gain.setValueAtTime(1.0, Math.max(now + fade, now + playDur - fade));
-      gain.gain.linearRampToValueAtTime(0.001, now + playDur);
-
-      src.connect(gain);
-      gain.connect(STATE.audioCtx.destination);
-      STATE.sourceNode = src;
+      STATE.clipStartSec = start;
+      STATE.clipEndSec = end;
+      const token = ++STATE.playToken;
 
       const eq = document.getElementById('eqBars');
       const fill = document.getElementById('audioProgFill');
       if (eq) eq.className = 'eq-bars playing';
       if (fill) fill.className = 'audio-prog-fill';
 
-      STATE.clipStartWall = performance.now();
-      STATE.clipDur = playDur * 1000;
-      animateBar();
-
-      src.onended = () => {
-        cancelAnimationFrame(STATE.rafId);
-        if (!STATE.isPlaying) return;
-        const needsPause = STATE.repStep >= 5;
-        STATE.repStep++;
-        if (needsPause) {
-          if (eq) eq.className = 'eq-bars pausing';
-          if (fill) {
-            fill.className = 'audio-prog-fill pausing';
-            fill.style.width = '100%';
-          }
-          STATE.pauseTimeout = setTimeout(() => playCurrentStep(), 2000);
-        } else {
-          STATE.pauseTimeout = setTimeout(() => playCurrentStep(), 120);
-        }
-      };
-      src.start(now, start, rawDur);
+      applyPlaybackSpeed(el, speed);
+      el.currentTime = start;
+      const playProm = el.play();
+      if (playProm && typeof playProm.catch === 'function') playProm.catch(() => {});
+      monitorPlayback(token);
     }
 
-    function animateBar() {
-      if (!STATE.isPlaying) return;
-      const elapsedMs = performance.now() - STATE.clipStartWall;
+    function monitorPlayback(token) {
+      if (!STATE.isPlaying || token !== STATE.playToken) return;
+      const el = STATE.satAudioEl;
+      if (!el) return;
+
+      const curr = el.currentTime || 0;
+      const span = Math.max(0.1, STATE.clipEndSec - STATE.clipStartSec);
       const fill = document.getElementById('audioProgFill');
       if (fill) {
-        const pct = Math.min(100, (elapsedMs / STATE.clipDur) * 100);
+        const pct = Math.max(0, Math.min(100, ((curr - STATE.clipStartSec) / span) * 100));
         fill.style.width = pct + '%';
       }
+
       if (STATE.fullPlaying) {
         const l = currentLesson();
         if (l && l.phrases.length) {
-          const currSec = STATE.fullStartSec + (elapsedMs / 1000) * STATE.fullSpeed;
           let foundIdx = STATE.phraseIdx;
           for (let i = 0; i < l.phrases.length; i++) {
-            if (currSec >= l.phrases[i].start - 0.05) foundIdx = i;
+            if (curr >= l.phrases[i].start - 0.05) foundIdx = i;
           }
           if (foundIdx !== STATE.phraseIdx) {
             STATE.phraseIdx = foundIdx;
@@ -1873,68 +1878,117 @@
           }
         }
       }
-      STATE.rafId = requestAnimationFrame(animateBar);
+
+      if (curr >= STATE.clipEndSec - 0.02 || el.ended) {
+        el.pause();
+        cancelAnimationFrame(STATE.rafId);
+        if (!STATE.isPlaying || token !== STATE.playToken) return;
+
+        // MODO LOOPING DIÁLOGO (contínuo sem parar)
+        if (STATE.fullPlaying) {
+          STATE.fullLoopCount++;
+          STATE.pauseTimeout = setTimeout(() => {
+            if (STATE.isPlaying && token === STATE.playToken) {
+              playFullDialogue(false);
+            }
+          }, 400);
+          return;
+        }
+
+        // MODO LOOPING FRASE (contínuo sem parar na 7ª vez)
+        const p = currentPhrase();
+        if (STATE.phraseLoopCount === 7 && p) {
+          STATE.doneSet.add(p.row);
+          STATE.cyclesCount++;
+          document.getElementById('pulseDone').textContent = STATE.doneSet.size + '/' + activePhrases().length;
+          document.getElementById('pulseCycles').textContent = STATE.cyclesCount;
+          syncActiveCardText();
+        }
+
+        STATE.inPauseGap = true;
+        renderLoopBanner();
+        const eq = document.getElementById('eqBars');
+        if (eq) eq.className = 'eq-bars pausing';
+        if (fill) {
+          fill.className = 'audio-prog-fill pausing';
+          fill.style.width = '100%';
+        }
+
+        const gapMs = STATE.phraseLoopCount >= 5 ? 1600 : 650;
+        STATE.pauseTimeout = setTimeout(() => {
+          if (!STATE.isPlaying || token !== STATE.playToken) return;
+          STATE.phraseLoopCount++;
+          playPhraseLoopStep();
+        }, gapMs);
+        return;
+      }
+
+      STATE.rafId = requestAnimationFrame(() => monitorPlayback(token));
     }
 
     function stopAudio() {
       STATE.isPlaying = false;
       STATE.fullPlaying = false;
+      STATE.inPauseGap = false;
+      STATE.playToken++;
       clearTimeout(STATE.pauseTimeout);
       cancelAnimationFrame(STATE.rafId);
-      try {
-        if (STATE.sourceNode) {
-          STATE.sourceNode.onended = null;
-          STATE.sourceNode.stop();
-        }
-      } catch (e) {}
-      STATE.sourceNode = null;
+      if (STATE.satAudioEl) {
+        try { STATE.satAudioEl.pause(); } catch (e) {}
+      }
       document.getElementById('btnPlay').textContent = '▶ Play';
       const eq = document.getElementById('eqBars');
       const fill = document.getElementById('audioProgFill');
       if (eq) eq.className = 'eq-bars';
       if (fill) fill.style.width = '0%';
-      renderRepPills();
+      renderLoopBanner();
     }
 
     function restartPhrase() {
       const wasPlaying = STATE.isPlaying;
       stopAudio();
-      if (STATE.playMode === '1x') {
+      STATE.phraseLoopCount = 0;
+      if (STATE.playMode === 'dialogue') {
         STATE.fullStartFromZero = true;
+        STATE.fullLoopCount = 0;
       }
-      if (wasPlaying || STATE.audioBuffer) togglePlay();
+      renderLoopBanner();
+      if (wasPlaying || STATE.audioReady) togglePlay();
     }
 
     function togglePlayMode() {
       stopAudio();
-      STATE.playMode = STATE.playMode === '5x2x' ? '1x' : '5x2x';
+      STATE.playMode = STATE.playMode === 'phrase' ? 'dialogue' : 'phrase';
       const b = document.getElementById('btnMode');
-      const repRow = document.getElementById('repRow');
-      if (STATE.playMode === '5x2x') {
-        b.textContent = '🔥 5x+2x';
+      if (STATE.playMode === 'phrase') {
+        b.textContent = '🔁 Looping Frase';
         b.classList.add('hot');
         b.classList.remove('full');
-        repRow.style.opacity = '1';
+        STATE.phraseLoopCount = 0;
+        showToast('Modo Looping da Frase: repete a frase selecionada continuamente!');
       } else {
-        b.textContent = '▶ 1x Tudo';
+        b.textContent = '🔁 Looping Diálogo';
         b.classList.remove('hot');
         b.classList.add('full');
-        repRow.style.opacity = '0.35';
         STATE.fullStartFromZero = true;
+        STATE.fullLoopCount = 0;
         if (STATE.srsOnly) {
           STATE.srsOnly = false;
           renderAll();
         }
-        showToast('Modo Diálogo Completo: aperte ▶ Play para ouvir do início ao fim sem cortes!');
+        showToast('Modo Looping do Diálogo: toca a lição inteira em repetição contínua!');
       }
+      renderLoopBanner();
     }
 
     function cycleSpeed() {
       STATE.speedIdx = (STATE.speedIdx + 1) % STATE.speeds.length;
-      document.getElementById('btnSpeed').textContent = STATE.speeds[STATE.speedIdx].toFixed(2).replace(/0$/, '') + 'x';
+      const spd = STATE.speeds[STATE.speedIdx];
+      document.getElementById('btnSpeed').textContent = spd.toFixed(2).replace(/0$/, '') + 'x';
+      if (STATE.satAudioEl) applyPlaybackSpeed(STATE.satAudioEl, spd);
     }
 
-    /* ===== NAVEGAÇÃO COM AUTO-PLAY, RISCAR, SRS E CORTE ===== */
+    /* ===== NAVEGAÇÃO, RISCAR, SRS E CORTE ===== */
     function movePhrase(delta) {
       stopAudio();
       const list = activePhrases();
@@ -1942,9 +1996,10 @@
       const targetIdx = Math.max(0, Math.min(list.length - 1, STATE.phraseIdx + delta));
       const changed = targetIdx !== STATE.phraseIdx;
       STATE.phraseIdx = targetIdx;
+      STATE.phraseLoopCount = 0;
       STATE.fullStartFromZero = false;
       renderAll();
-      if (changed && STATE.audioBuffer) {
+      if (changed && STATE.audioReady) {
         togglePlay();
       }
     }
@@ -1952,9 +2007,10 @@
     function jumpToPhrase(i) {
       stopAudio();
       STATE.phraseIdx = i;
+      STATE.phraseLoopCount = 0;
       STATE.fullStartFromZero = false;
       renderAll();
-      if (STATE.audioBuffer) {
+      if (STATE.audioReady) {
         togglePlay();
       }
     }
@@ -1971,7 +2027,9 @@
       stopAudio();
       STATE.doneSet = new Set();
       STATE.phraseIdx = 0;
+      STATE.phraseLoopCount = 0;
       STATE.fullStartFromZero = true;
+      STATE.fullLoopCount = 0;
       renderAll();
       if (autoPlay) togglePlay();
     }
@@ -1980,6 +2038,7 @@
       stopAudio();
       STATE.srsOnly = !STATE.srsOnly;
       STATE.phraseIdx = 0;
+      STATE.phraseLoopCount = 0;
       renderAll();
     }
 
@@ -1996,7 +2055,7 @@
           showToast(res.syncedSheet ? labelText + ' gravado na Col. K (' + l.code + ')!' : labelText + ' registrado no app!');
         })
         .withFailureHandler(err => showToast('Erro SRS: ' + err.message))
-        .am_saveSrsGrade(l.code, p.fr, g, Math.max(0, (p.idx || 1) - 1));
+        .am_saveSrsGrade(l.code, getTargetText(p), g, Math.max(0, (p.idx || 1) - 1));
     }
 
     function toggleCutDrawer() {
@@ -2202,7 +2261,7 @@
       document.getElementById('targetTag').textContent =
         '🎯 Frase-Alvo ' + ((STATE.tutorTargetIdx % l.phrases.length) + 1) + '/' + l.phrases.length +
         ((p.srs === 1 || p.srs === 2 || p.srs === 3) ? ' 🔥' : '');
-      document.getElementById('targetFr').textContent = p.fr;
+      document.getElementById('targetFr').textContent = getTargetText(p);
       document.getElementById('targetPt').textContent = p.pt;
     }
 
@@ -2248,8 +2307,8 @@
         })
         .am_tutorChat({
           lessonCode: l.code,
-          phrases: l.phrases.map(p => ({ fr: p.fr, pt: p.pt })),
-          priorityPhrases: prio.map(p => ({ fr: p.fr })),
+          phrases: l.phrases.map(p => ({ fr: getTargetText(p), pt: p.pt })),
+          priorityPhrases: prio.map(p => ({ fr: getTargetText(p) })),
           history: STATE.tutorHistory,
           userMessage: userMsg,
           remainingSec: STATE.tutorRemaining
@@ -2442,7 +2501,7 @@
         .am_synthesizeFrenchAudio(clean);
     }
 
-    /* ===== MICROFONE HÍBRIDO (GRAVAÇÃO + GEMINI COM FALLBACK NATIVO) ===== */
+    /* ===== MICROFONE HÍBRIDO ===== */
     function resetMicUi() {
       const btn = document.getElementById('micBtn');
       const inp = document.getElementById('chatInput');
@@ -2463,12 +2522,8 @@
       }
       if (STATE.mediaRecorder) {
         try {
-          if (discard) {
-            STATE.mediaRecorder.onstop = null;
-          }
-          if (STATE.mediaRecorder.state !== 'inactive') {
-            STATE.mediaRecorder.stop();
-          }
+          if (discard) STATE.mediaRecorder.onstop = null;
+          if (STATE.mediaRecorder.state !== 'inactive') STATE.mediaRecorder.stop();
         } catch (e) {}
         STATE.mediaRecorder = null;
       }
@@ -2598,9 +2653,7 @@
         STATE.isRec = true;
         btn.classList.add('rec');
       };
-      rec.onend = () => {
-        resetMicUi();
-      };
+      rec.onend = () => { resetMicUi(); };
       rec.onresult = e => {
         const transcript = e.results[0][0].transcript;
         document.getElementById('chatInput').value = transcript;
@@ -2640,7 +2693,7 @@
         })
         .am_tutorEvaluate({
           lessonCode: l ? l.code : 'L001',
-          phrases: l ? l.phrases.map(p => ({ fr: p.fr })) : [],
+          phrases: l ? l.phrases.map(p => ({ fr: getTargetText(p) })) : [],
           history: STATE.tutorHistory
         });
     }

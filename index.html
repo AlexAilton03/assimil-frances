@@ -33,6 +33,8 @@
       --red-soft: rgba(244, 63, 94, 0.16);
       --sky: #38bdf8;
       --sky-soft: rgba(56, 189, 248, 0.16);
+      --purple: #a855f7;
+      --purple-soft: rgba(168, 85, 247, 0.16);
     }
 
     body.light {
@@ -56,6 +58,8 @@
       --red-soft: rgba(225, 29, 72, 0.10);
       --sky: #0284c7;
       --sky-soft: rgba(2, 132, 199, 0.10);
+      --purple: #9333ea;
+      --purple-soft: rgba(147, 51, 234, 0.10);
     }
 
     * {
@@ -185,62 +189,91 @@
       overflow-y: auto;
     }
 
-    /* CARD TUTOR IA */
+    /* DUPLA DE ATALHOS NO TOPO: TUTOR IA + LADO B */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
     .tutor-banner {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 9px;
+      gap: 7px;
       background: linear-gradient(135deg, var(--accent-soft), var(--surface));
       border: 1px solid var(--accent);
-      border-radius: 14px;
-      padding: 11px 12px;
-      min-height: 58px;
-      flex-shrink: 0;
+      border-radius: 13px;
+      padding: 9px 10px;
+      min-height: 54px;
       cursor: pointer;
+      min-width: 0;
+    }
+
+    .ladob-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 7px;
+      background: linear-gradient(135deg, var(--amber-soft), var(--surface));
+      border: 1px solid var(--amber);
+      border-radius: 13px;
+      padding: 9px 10px;
+      min-height: 54px;
+      cursor: pointer;
+      min-width: 0;
     }
 
     .tutor-banner-left {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       min-width: 0;
     }
 
     .tutor-ico {
-      width: 38px;
-      height: 38px;
-      border-radius: 11px;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
       background: var(--accent);
       color: #fff;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 18px;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .ladob-ico {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--amber);
+      color: #111;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
       flex-shrink: 0;
     }
 
     .tutor-title {
-      font-size: 13px;
-      font-weight: 700;
-      line-height: 1.25;
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .tutor-sub {
-      font-size: 11px;
+      font-size: 10px;
       color: var(--muted);
       margin-top: 2px;
-    }
-
-    .tutor-go {
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      border-radius: 9px;
-      padding: 8px 12px;
-      font-size: 12px;
-      font-weight: 700;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     /* 4 UTILITÁRIOS */
@@ -629,7 +662,6 @@
       color: var(--muted);
     }
 
-    /* FAIXA VISUAL CLEAN E CENTRALIZADA (1ª vez, 2ª vez, 3ª vez...) */
     .loop-banner {
       display: flex;
       align-items: center;
@@ -786,13 +818,13 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
+      gap: 5px;
       flex-shrink: 0;
     }
 
     .t-back {
       height: 34px;
-      padding: 0 10px;
+      padding: 0 9px;
       border-radius: 9px;
       border: 1px solid var(--border);
       background: var(--surface-2);
@@ -800,17 +832,31 @@
       font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .t-voice.fast {
+      background: var(--amber-soft);
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+
+    .t-voice.neural {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
     }
 
     .t-clock {
-      padding: 5px 11px;
+      padding: 5px 10px;
       border-radius: 99px;
       background: var(--accent-soft);
       border: 1px solid var(--accent);
       color: var(--accent);
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
 
     .t-clock.warn {
@@ -821,7 +867,7 @@
 
     .t-eval-btn {
       height: 34px;
-      padding: 0 10px;
+      padding: 0 9px;
       border-radius: 9px;
       border: none;
       background: var(--green);
@@ -829,6 +875,7 @@
       font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
     }
 
     .target-strip {
@@ -886,21 +933,60 @@
       border: 1px solid var(--border);
     }
 
+    .bubble.ai.typing {
+      color: var(--muted);
+      font-style: italic;
+      opacity: 0.88;
+    }
+
     .bubble.me {
       align-self: flex-end;
       background: var(--accent);
       color: #fff;
     }
 
-    .speak-btn {
-      margin-top: 5px;
+    .bubble-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .speak-btn,
+    .trans-btn {
       background: var(--surface-2);
       border: 1px solid var(--border);
       color: var(--text);
       border-radius: 7px;
-      padding: 2px 7px;
+      padding: 3px 8px;
       font-size: 10.5px;
+      font-weight: 600;
       cursor: pointer;
+    }
+
+    .trans-btn {
+      color: var(--muted);
+    }
+
+    .trans-btn.open {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .bubble-trans {
+      display: none;
+      margin-top: 7px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border);
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.38;
+    }
+
+    .bubble-trans.show {
+      display: block;
     }
 
     .chat-dock {
@@ -962,6 +1048,312 @@
       font-size: 16px;
       cursor: pointer;
       flex-shrink: 0;
+    }
+
+    /* ==================== VIEW 3: LADO B (PODCASTS & CANÇÕES) ==================== */
+    .lb-head-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--amber);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .lb-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      padding: 8px 10px 0;
+      flex-shrink: 0;
+    }
+
+    .lb-stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .lb-stat-card b {
+      font-size: 13px;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .lb-controls {
+      padding: 8px 10px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .lb-filters {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+    }
+
+    .lb-filter-btn {
+      height: 31px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .lb-filter-btn.active {
+      background: var(--amber-soft);
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+
+    .lb-search {
+      height: 34px;
+      width: 100%;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 0 10px;
+      font-size: 12px;
+      outline: none;
+    }
+
+    .lb-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 4px 10px 12px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      align-content: start;
+    }
+
+    .lb-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .lb-card.playing {
+      border-color: var(--amber);
+      box-shadow: 0 0 0 1px var(--amber);
+    }
+
+    .lb-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .lb-code {
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--amber);
+      flex-shrink: 0;
+    }
+
+    .lb-title {
+      flex: 1;
+      min-width: 0;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .lb-status {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .lb-tracks {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .lb-track-slot {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .lb-play-btn {
+      flex: 1;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .lb-play-btn.pod { border-color: rgba(245, 158, 11, 0.35); }
+    .lb-play-btn.mus { border-color: rgba(168, 85, 247, 0.35); }
+
+    .lb-play-btn.active {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: #111;
+    }
+
+    .lb-play-btn.mus.active {
+      background: var(--purple);
+      border-color: var(--purple);
+      color: #fff;
+    }
+
+    .lb-play-btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+
+    .lb-chk-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .lb-chk-btn.heard {
+      background: var(--green-soft);
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    .lb-empty {
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 13px;
+      padding: 18px 14px;
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .lb-setup-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .lb-player-dock {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 8px 10px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .lb-now-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+    }
+
+    .lb-now-title {
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+    }
+
+    .lb-now-time {
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .lb-seek {
+      width: 100%;
+      accent-color: var(--amber);
+      height: 6px;
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .lb-dock-btns {
+      display: grid;
+      grid-template-columns: 44px 1fr 44px 48px 40px 44px;
+      gap: 5px;
+    }
+
+    .lb-dbtn {
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .lb-dbtn.primary {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: #111;
+      font-size: 13px;
+    }
+
+    .lb-dbtn.on {
+      background: var(--sky-soft);
+      border-color: var(--sky);
+      color: var(--sky);
+    }
+
+    .lb-dbtn.heard {
+      background: var(--green-soft);
+      border-color: var(--green);
+      color: var(--green);
     }
 
     /* MODAIS E TOAST */
@@ -1106,21 +1498,22 @@
         gap: 12px;
       }
 
-      .tutor-banner {
-        padding: 14px 18px;
-        min-height: 68px;
+      .hero-grid { gap: 12px; }
+
+      .tutor-banner, .ladob-banner {
+        padding: 13px 16px;
+        min-height: 66px;
         border-radius: 16px;
       }
 
-      .tutor-ico {
-        width: 46px;
-        height: 46px;
-        font-size: 22px;
+      .tutor-ico, .ladob-ico {
+        width: 44px;
+        height: 44px;
+        font-size: 20px;
       }
 
-      .tutor-title { font-size: 15.5px; }
-      .tutor-sub { font-size: 13px; }
-      .tutor-go { padding: 10px 16px; font-size: 13.5px; }
+      .tutor-title { font-size: 15px; }
+      .tutor-sub { font-size: 12.5px; }
 
       .util-row { gap: 10px; }
       .util-btn { height: 42px; font-size: 13px; border-radius: 11px; }
@@ -1190,7 +1583,7 @@
 
       /* Tutor IA no Tablet */
       .tutor-top { height: 56px; padding: 0 18px; }
-      .t-back, .t-eval-btn { height: 40px; font-size: 13.5px; }
+      .t-back, .t-eval-btn { height: 40px; font-size: 13.5px; padding: 0 12px; }
       .t-clock { font-size: 14.5px; padding: 6px 14px; }
       .target-strip { margin: 12px 18px 0; padding: 12px 16px; }
       .target-tag { font-size: 12px; }
@@ -1199,10 +1592,36 @@
       .mini-b { height: 38px; padding: 0 14px; font-size: 13px; }
       .chat-box { padding: 14px 18px; gap: 10px; }
       .bubble { font-size: 15px; padding: 12px 15px; }
-      .speak-btn { font-size: 12px; padding: 4px 10px; }
+      .speak-btn, .trans-btn { font-size: 12px; padding: 4px 10px; }
+      .bubble-trans { font-size: 13.5px; }
       .chat-dock { padding: 12px 18px; gap: 10px; }
       .mic-btn, .chat-input, .send-btn { height: 48px; font-size: 15px; }
       .mic-btn, .send-btn { width: 52px; font-size: 20px; }
+
+      /* Lado B no Tablet (2 colunas) */
+      .lb-head-title { font-size: 16px; }
+      .lb-stats { padding: 12px 18px 0; gap: 12px; }
+      .lb-stat-card { padding: 12px 16px; font-size: 14px; }
+      .lb-stat-card b { font-size: 16px; }
+      .lb-controls { padding: 12px 18px 8px; gap: 10px; }
+      .lb-filter-btn { height: 38px; font-size: 13px; }
+      .lb-search { height: 42px; font-size: 14px; }
+      .lb-list {
+        padding: 6px 18px 16px;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .lb-card { padding: 14px; gap: 10px; border-radius: 15px; }
+      .lb-code { font-size: 12.5px; padding: 3px 10px; }
+      .lb-title { font-size: 14px; }
+      .lb-play-btn { height: 42px; font-size: 13px; }
+      .lb-chk-btn { width: 42px; height: 42px; font-size: 15px; }
+      .lb-player-dock { padding: 12px 18px 14px; gap: 9px; }
+      .lb-now-row { font-size: 14px; }
+      .lb-now-time { font-size: 13px; }
+      .lb-dock-btns { grid-template-columns: 60px 1fr 60px 66px 56px 60px; gap: 8px; }
+      .lb-dbtn { height: 46px; font-size: 13.5px; }
+      .lb-dbtn.primary { font-size: 15px; }
     }
   </style>
 </head>
@@ -1210,6 +1629,7 @@
   <div class="app">
     <audio id="satAudioPlayer" playsinline webkit-playsinline preload="auto" style="display:none"></audio>
     <audio id="tutorAudioPlayer" playsinline webkit-playsinline preload="none" style="display:none"></audio>
+    <audio id="ladoBAudioPlayer" playsinline webkit-playsinline preload="auto" style="display:none"></audio>
 
     <!-- ==================== VIEW 1: SATURAÇÃO ==================== -->
     <div id="viewSat" class="view active">
@@ -1223,16 +1643,27 @@
       </div>
 
       <div class="sat-body">
-        <!-- ATALHO TUTOR IA NO TOPO -->
-        <div class="tutor-banner" onclick="openTutorView()">
-          <div class="tutor-banner-left">
-            <div class="tutor-ico">🎙️</div>
-            <div>
-              <div class="tutor-title">Tutor IA • Conversação (07:00)</div>
-              <div class="tutor-sub" id="tutorBannerSub">Pratique o diálogo + frases difíceis do SRS</div>
+        <!-- ATALHOS NO TOPO: TUTOR IA + LADO B -->
+        <div class="hero-grid">
+          <div class="tutor-banner" onclick="openTutorView()">
+            <div class="tutor-banner-left">
+              <div class="tutor-ico">🎙️</div>
+              <div style="min-width:0;">
+                <div class="tutor-title">Tutor IA (07:00)</div>
+                <div class="tutor-sub" id="tutorBannerSub">Bate-bola Turbo</div>
+              </div>
             </div>
           </div>
-          <button class="tutor-go">Falar ▸</button>
+
+          <div class="ladob-banner" onclick="openLadoBView()">
+            <div class="tutor-banner-left">
+              <div class="ladob-ico">🎧</div>
+              <div style="min-width:0;">
+                <div class="tutor-title">Lado B (L01–L50)</div>
+                <div class="tutor-sub" id="ladoBBannerSub">Podcasts &amp; Canções</div>
+              </div>
+            </div>
+          </div>
         </div>
 
         <!-- 4 UTILITÁRIOS -->
@@ -1335,12 +1766,13 @@
       </div>
     </div>
 
-    <!-- ==================== VIEW 2: TUTOR IA ==================== -->
+    <!-- ==================== VIEW 2: TUTOR IA (MODO TURBO) ==================== -->
     <div id="viewTutor" class="view">
       <div class="tutor-top">
-        <button class="t-back" onclick="closeTutorView()">← Saturação</button>
+        <button class="t-back" onclick="closeTutorView()">← Voltar</button>
         <div id="tutorClock" class="t-clock">07:00</div>
         <div style="display:flex;gap:5px;">
+          <button class="t-back t-voice fast" id="btnTutorVoice" onclick="toggleTutorVoiceMode()" title="Alternar voz rápida (instantânea) ou voz neural (Gemini)">⚡ Voz</button>
           <button class="t-eval-btn" onclick="finishTutorSession()">🏁 Avaliar</button>
           <button class="t-back" id="btnTheme2" onclick="toggleTheme()">☀️</button>
         </div>
@@ -1364,6 +1796,53 @@
         <button id="micBtn" class="mic-btn" onclick="toggleMic()">🎤</button>
         <input id="chatInput" class="chat-input" placeholder="Toque no 🎤 para falar ou digite em francês..." onkeydown="if(event.key==='Enter')sendTutorMsg()" />
         <button class="send-btn" onclick="sendTutorMsg()">➤</button>
+      </div>
+    </div>
+
+    <!-- ==================== VIEW 3: LADO B (PODCASTS & CANÇÕES) ==================== -->
+    <div id="viewLadoB" class="view">
+      <div class="tutor-top">
+        <button class="t-back" onclick="closeLadoBView()">← Saturação</button>
+        <div class="lb-head-title">🎧 Lado B • Francês</div>
+        <div style="display:flex;gap:5px;">
+          <button class="t-back" id="btnLbRefresh" onclick="loadLadoBFromSheet(true)">🔄</button>
+          <button class="t-back" id="btnTheme3" onclick="toggleTheme()">☀️</button>
+        </div>
+      </div>
+
+      <div class="lb-stats">
+        <div class="lb-stat-card"><span>🎙️ Podcasts</span><b id="lbPodCount">0/0</b></div>
+        <div class="lb-stat-card"><span>🎵 Canções</span><b id="lbMusCount">0/0</b></div>
+      </div>
+
+      <div class="lb-controls">
+        <div class="lb-filters">
+          <button class="lb-filter-btn active" id="lbFiltAll" onclick="setLadoBFilter('all')">Todas</button>
+          <button class="lb-filter-btn" id="lbFiltReady" onclick="setLadoBFilter('ready')">Com Áudio</button>
+          <button class="lb-filter-btn" id="lbFiltPending" onclick="setLadoBFilter('pending')">Pendentes</button>
+          <button class="lb-filter-btn" id="lbFiltDone" onclick="setLadoBFilter('done')">Ouvidas</button>
+        </div>
+        <input id="lbSearch" class="lb-search" placeholder="🔍 Filtrar lição (ex.: L005, Café, Hôtel)..." oninput="renderLadoBList()" />
+      </div>
+
+      <div id="lbList" class="lb-list">
+        <div class="lb-empty">Carregando catálogo Lado B (L001–L050)...</div>
+      </div>
+
+      <div class="lb-player-dock">
+        <div class="lb-now-row">
+          <div id="lbNowTitle" class="lb-now-title">Escolha um Podcast ou Canção acima</div>
+          <div id="lbNowTime" class="lb-now-time">00:00 / 00:00</div>
+        </div>
+        <input id="lbSeek" class="lb-seek" type="range" min="0" max="100" value="0" oninput="seekLadoB(this.value)" />
+        <div class="lb-dock-btns">
+          <button class="lb-dbtn" onclick="skipLadoB(-15)">-15s</button>
+          <button id="lbBtnPlay" class="lb-dbtn primary" onclick="toggleLadoBPlay()">▶ Play</button>
+          <button class="lb-dbtn" onclick="skipLadoB(15)">+15s</button>
+          <button id="lbBtnSpeed" class="lb-dbtn" onclick="cycleLadoBSpeed()">1.0x</button>
+          <button id="lbBtnLoop" class="lb-dbtn" onclick="toggleLadoBLoop()">🔁</button>
+          <button id="lbBtnHeard" class="lb-dbtn" onclick="toggleCurrentLadoBHeard()" title="Marcar faixa atual como ouvida">✓</button>
+        </div>
       </div>
     </div>
 
@@ -1467,7 +1946,7 @@
       srsOnly: false,
       hidePt: false,
       doneSet: new Set(),
-      playMode: 'phrase', // 'phrase' = Looping Frase | 'dialogue' = Looping Diálogo
+      playMode: 'phrase',
       speeds: [1.0, 1.15, 1.3, 1.5, 1.65, 2.0, 0.85, 0.75],
       speedIdx: 0,
       isPlaying: false,
@@ -1481,7 +1960,6 @@
       isRecording: false,
       timerActive: false,
 
-      // Player HTML5 com preservesPitch=true (sem distorção de voz)
       satAudioEl: null,
       satAudioUrl: '',
       audioReady: false,
@@ -1493,15 +1971,14 @@
       rafId: null,
       playToken: 0,
 
-      // AudioContext (usado para o Tutor IA e sininho de metas)
       audioCtx: null,
 
-      // Tutor IA + Voz Neural + Microfone Híbrido
       tutorRemaining: 420,
       tutorRunning: false,
       tutorHistory: [],
       tutorTargetIdx: 0,
       tutorLoading: false,
+      tutorVoiceMode: 'fast', // 'fast' = voz instantânea do aparelho | 'neural' = voz Gemini
       tutorAudioEl: null,
       tutorAudioUrl: '',
       tutorSourceNode: null,
@@ -1510,7 +1987,21 @@
       mediaRecorder: null,
       mediaStream: null,
       audioChunks: [],
-      isRec: false
+      isRec: false,
+
+      // Lado B (Podcasts & Canções)
+      lbLoaded: false,
+      lbConfigured: true,
+      lbItems: [],
+      lbFilter: 'all',
+      lbAudioEl: null,
+      lbAudioCache: {},
+      lbCurrent: null,
+      lbLoadingKey: '',
+      lbPlaying: false,
+      lbLoop: false,
+      lbSpeeds: [1.0, 1.15, 1.25, 1.5, 0.85],
+      lbSpeedIdx: 0
     };
 
     function getTargetText(p) {
@@ -1521,6 +2012,9 @@
     window.addEventListener('DOMContentLoaded', () => {
       STATE.satAudioEl = document.getElementById('satAudioPlayer');
       STATE.tutorAudioEl = document.getElementById('tutorAudioPlayer');
+      STATE.lbAudioEl = document.getElementById('ladoBAudioPlayer');
+      bindLadoBAudioEvents();
+
       if (localStorage.getItem('am_theme_fr') === 'light') {
         document.body.classList.add('light');
         syncThemeIcons();
@@ -1528,6 +2022,17 @@
       if (localStorage.getItem('am_hide_pt_fr') === '1') {
         STATE.hidePt = true;
       }
+      const savedVoice = localStorage.getItem('am_tutor_voice_fr');
+      if (savedVoice === 'neural' || savedVoice === 'fast') {
+        STATE.tutorVoiceMode = savedVoice;
+      }
+      syncTutorVoiceBtn();
+
+      // Pré-carrega lista de vozes francesas do dispositivo (para fala instantânea)
+      if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.getVoices(); } catch (e) {}
+      }
+
       syncPtToggleBtn();
       syncRecButton();
       setInterval(tickClocks, 1000);
@@ -1567,7 +2072,13 @@
             sel.appendChild(opt);
           });
           sel.onchange = () => selectLesson(Number(sel.value));
-          selectLesson(0);
+
+          // Restaura automaticamente a última lição estudada neste aparelho
+          const savedCode = localStorage.getItem('am_last_lesson_fr') || '';
+          const foundIdx = savedCode ? STATE.lessons.findIndex(l => l.code === savedCode) : -1;
+          const startIdx = foundIdx >= 0 ? foundIdx : 0;
+          sel.value = String(startIdx);
+          selectLesson(startIdx);
         })
         .withFailureHandler(err => {
           showToast('Erro ao ler planilha: ' + err.message);
@@ -1623,6 +2134,17 @@
       STATE.tutorHistory = [];
       STATE.tutorRemaining = 420;
       STATE.tutorTargetIdx = 0;
+
+      const chatBox = document.getElementById('chatBox');
+      if (chatBox) chatBox.innerHTML = '';
+
+      const curr = STATE.lessons[idx];
+      if (curr && curr.code) {
+        localStorage.setItem('am_last_lesson_fr', curr.code);
+        const sel = document.getElementById('lessonSelect');
+        if (sel) sel.value = String(idx);
+      }
+
       renderAll();
       preloadDriveAudio();
     }
@@ -1965,6 +2487,7 @@
         stopAudio();
         return;
       }
+      pauseLadoBAudio();
       const l = currentLesson();
       const p = currentPhrase();
       if (!l || !p) return;
@@ -2085,7 +2608,6 @@
         cancelAnimationFrame(STATE.rafId);
         if (!STATE.isPlaying || token !== STATE.playToken) return;
 
-        // MODO LOOPING DIÁLOGO (contínuo sem parar)
         if (STATE.fullPlaying) {
           const chimed = checkLoopMilestone(STATE.fullLoopCount);
           STATE.fullLoopCount++;
@@ -2097,7 +2619,6 @@
           return;
         }
 
-        // MODO LOOPING FRASE (contínuo sem parar)
         const p = currentPhrase();
         if (STATE.phraseLoopCount === 7 && p) {
           STATE.doneSet.add(p.row);
@@ -2343,8 +2864,9 @@
     }
 
     function fmtTime(sec) {
-      const m = Math.floor(sec / 60);
-      const s = sec % 60;
+      const sTotal = Math.max(0, Math.floor(Number(sec) || 0));
+      const m = Math.floor(sTotal / 60);
+      const s = sTotal % 60;
       return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
     }
 
@@ -2352,6 +2874,7 @@
       stopAudio();
       stopTutorSpeech();
       stopMicRecording(true);
+      pauseLadoBAudio();
       STATE.tutorRunning = false;
       STATE.timerActive = false;
       const mins = (STATE.totalSeconds / 60).toFixed(2).replace('.', ',');
@@ -2410,7 +2933,415 @@
         .am_logExposureTime(l ? l.code : 'L001', Math.max(15, STATE.totalSeconds), startTime);
     }
 
-    /* ===== TUTOR IA (7 MINUTOS + VOZ NEURAL GEMINI + MICROFONE HÍBRIDO) ===== */
+    /* ===== LADO B (PODCASTS & CANÇÕES — L001 A L050) ===== */
+    function openLadoBView() {
+      stopAudio();
+      stopTutorSpeech();
+      stopMicRecording(true);
+      document.getElementById('viewSat').classList.remove('active');
+      document.getElementById('viewTutor').classList.remove('active');
+      document.getElementById('viewLadoB').classList.add('active');
+      if (!STATE.lbLoaded) {
+        loadLadoBFromSheet(false);
+      } else {
+        renderLadoBList();
+      }
+    }
+
+    function closeLadoBView() {
+      document.getElementById('viewLadoB').classList.remove('active');
+      document.getElementById('viewSat').classList.add('active');
+      syncRecButton();
+      renderAll();
+    }
+
+    function loadLadoBFromSheet(forceToast) {
+      const listEl = document.getElementById('lbList');
+      const refBtn = document.getElementById('btnLbRefresh');
+      if (refBtn) refBtn.textContent = '⏳';
+      if (!STATE.lbLoaded) {
+        listEl.innerHTML = '<div class="lb-empty">Carregando Podcasts e Canções da aba 3_Lado_B_Midia...</div>';
+      }
+      google.script.run
+        .withSuccessHandler(res => {
+          if (refBtn) refBtn.textContent = '🔄';
+          STATE.lbLoaded = true;
+          STATE.lbConfigured = Boolean(res && res.configured);
+          STATE.lbItems = (res && Array.isArray(res.items)) ? res.items : [];
+          updateLadoBStats();
+          renderLadoBList();
+          if (forceToast) showToast('Catálogo Lado B atualizado!');
+        })
+        .withFailureHandler(err => {
+          if (refBtn) refBtn.textContent = '🔄';
+          listEl.innerHTML = '<div class="lb-empty">⚠️ Não foi possível carregar o Lado B:<br>' + escapeHtml(err.message) + '</div>';
+        })
+        .am_getLadoBData();
+    }
+
+    function linkExerciciosSheetFromApp() {
+      const inp = document.getElementById('lbSheetLinkInput');
+      const val = inp ? inp.value.trim() : '';
+      if (!val) {
+        showToast('Cole o link completo da planilha de Exercícios de Francês.');
+        return;
+      }
+      google.script.run
+        .withSuccessHandler(res => {
+          showToast('Planilha vinculada: ' + (res.sheetName || 'OK') + '!');
+          STATE.lbLoaded = false;
+          loadLadoBFromSheet(false);
+        })
+        .withFailureHandler(err => showToast('Erro ao vincular: ' + err.message))
+        .am_setExerciciosSheetId(val);
+    }
+
+    function updateLadoBStats() {
+      const podReady = STATE.lbItems.filter(x => x.podcastFileId).length;
+      const podHeard = STATE.lbItems.filter(x => x.podcastHeard).length;
+      const musReady = STATE.lbItems.filter(x => x.musicFileId).length;
+      const musHeard = STATE.lbItems.filter(x => x.musicHeard).length;
+
+      document.getElementById('lbPodCount').textContent = podHeard + '/' + (podReady || 50);
+      document.getElementById('lbMusCount').textContent = musHeard + '/' + (musReady || 50);
+      document.getElementById('ladoBBannerSub').textContent = '🎙️ ' + podReady + ' • 🎵 ' + musReady;
+    }
+
+    function setLadoBFilter(f) {
+      STATE.lbFilter = f;
+      ['all', 'ready', 'pending', 'done'].forEach(key => {
+        const id = 'lbFilt' + key.charAt(0).toUpperCase() + key.slice(1);
+        const btn = document.getElementById(id);
+        if (btn) btn.classList.toggle('active', key === f);
+      });
+      renderLadoBList();
+    }
+
+    function renderLadoBList() {
+      const listEl = document.getElementById('lbList');
+      if (!STATE.lbConfigured) {
+        listEl.innerHTML =
+          '<div class="lb-empty">' +
+          '<b>🔗 Planilha de Exercícios ainda não vinculada</b><br>' +
+          'Cole abaixo o link da sua planilha de Exercícios de Francês (onde está a aba <b>3_Lado_B_Midia</b>) para conectar agora mesmo:' +
+          '<div class="lb-setup-box">' +
+          '<input id="lbSheetLinkInput" class="lb-search" placeholder="https://docs.google.com/spreadsheets/d/..." />' +
+          '<button class="m-btn primary" onclick="linkExerciciosSheetFromApp()">🔗 Conectar Planilha Lado B</button>' +
+          '</div>' +
+          '</div>';
+        return;
+      }
+
+      const q = String((document.getElementById('lbSearch') && document.getElementById('lbSearch').value) || '').trim().toLowerCase();
+      const filtered = STATE.lbItems.filter(it => {
+        if (q) {
+          const hay = (it.code + ' ' + it.title).toLowerCase();
+          if (hay.indexOf(q) === -1) return false;
+        }
+        const hasAudio = Boolean(it.podcastFileId || it.musicFileId);
+        const allHeard = (it.podcastFileId ? it.podcastHeard : true) && (it.musicFileId ? it.musicHeard : true) && hasAudio;
+        if (STATE.lbFilter === 'ready') return hasAudio;
+        if (STATE.lbFilter === 'pending') return hasAudio && !allHeard;
+        if (STATE.lbFilter === 'done') return allHeard;
+        return true;
+      });
+
+      if (!filtered.length) {
+        listEl.innerHTML = '<div class="lb-empty">Nenhuma lição encontrada com este filtro.</div>';
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(it => {
+        const isPodCurr = STATE.lbCurrent && STATE.lbCurrent.code === it.code && STATE.lbCurrent.type === 'podcast';
+        const isMusCurr = STATE.lbCurrent && STATE.lbCurrent.code === it.code && STATE.lbCurrent.type === 'music';
+        const isCardCurr = isPodCurr || isMusCurr;
+        const podKey = it.code + '|podcast';
+        const musKey = it.code + '|music';
+
+        const podLabel = STATE.lbLoadingKey === podKey
+          ? '⏳ Carregando'
+          : (isPodCurr && STATE.lbPlaying ? '⏸ Podcast' : (it.podcastFileId ? '▶ Podcast 15m' : '— Sem Podcast'));
+
+        const musLabel = STATE.lbLoadingKey === musKey
+          ? '⏳ Carregando'
+          : (isMusCurr && STATE.lbPlaying ? '⏸ Canção' : (it.musicFileId ? '▶ Canção 3m' : '— Sem Canção'));
+
+        return (
+          '<div class="lb-card' + (isCardCurr ? ' playing' : '') + '">' +
+            '<div class="lb-card-top">' +
+              '<span class="lb-code">' + escapeHtml(it.code) + '</span>' +
+              '<span class="lb-title">' + escapeHtml(it.title || 'Assimil Francês') + '</span>' +
+              '<span class="lb-status">' + escapeHtml(it.status || '') + '</span>' +
+            '</div>' +
+            '<div class="lb-tracks">' +
+              '<div class="lb-track-slot">' +
+                '<button class="lb-play-btn pod' + (isPodCurr ? ' active' : '') + '" ' + (it.podcastFileId ? '' : 'disabled') +
+                  ' onclick="playLadoBTrack(\'' + it.code + '\',\'podcast\')">' + podLabel + '</button>' +
+                '<button class="lb-chk-btn' + (it.podcastHeard ? ' heard' : '') + '" ' +
+                  'onclick="toggleLadoBHeard(\'' + it.code + '\',\'podcast\')" title="Marcar Podcast como ouvido">' +
+                  (it.podcastHeard ? '✓' : '○') + '</button>' +
+              '</div>' +
+              '<div class="lb-track-slot">' +
+                '<button class="lb-play-btn mus' + (isMusCurr ? ' active' : '') + '" ' + (it.musicFileId ? '' : 'disabled') +
+                  ' onclick="playLadoBTrack(\'' + it.code + '\',\'music\')">' + musLabel + '</button>' +
+                '<button class="lb-chk-btn' + (it.musicHeard ? ' heard' : '') + '" ' +
+                  'onclick="toggleLadoBHeard(\'' + it.code + '\',\'music\')" title="Marcar Canção como ouvida">' +
+                  (it.musicHeard ? '✓' : '○') + '</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join('');
+    }
+
+    function playLadoBTrack(code, type) {
+      const item = STATE.lbItems.find(x => x.code === code);
+      if (!item) return;
+      const fileId = type === 'music' ? item.musicFileId : item.podcastFileId;
+      if (!fileId) {
+        showToast('Áudio ainda não sincronizado no Drive para ' + code + '.');
+        return;
+      }
+
+      if (STATE.lbCurrent && STATE.lbCurrent.code === code && STATE.lbCurrent.type === type) {
+        toggleLadoBPlay();
+        return;
+      }
+
+      stopAudio();
+      stopTutorSpeech();
+      const el = STATE.lbAudioEl;
+      if (el) { try { el.pause(); } catch (e) {} }
+
+      const key = code + '|' + type;
+      STATE.lbCurrent = { code: code, type: type, title: item.title, fileId: fileId };
+      STATE.lbPlaying = false;
+      syncLadoBMiniPlayer();
+
+      if (STATE.lbAudioCache[fileId]) {
+        startLadoBUrl(STATE.lbAudioCache[fileId]);
+        return;
+      }
+
+      STATE.lbLoadingKey = key;
+      renderLadoBList();
+      document.getElementById('lbNowTitle').textContent = '⏳ Baixando ' + code + ' (' + (type === 'music' ? 'Canção' : 'Podcast') + ')...';
+
+      google.script.run
+        .withSuccessHandler(res => {
+          STATE.lbLoadingKey = '';
+          if (!res || !res.ok || !res.base64) {
+            showToast((res && res.error) ? res.error : 'Falha ao baixar áudio do Drive.');
+            renderLadoBList();
+            syncLadoBMiniPlayer();
+            return;
+          }
+          const bytes = base64ToBytes(res.base64);
+          const blob = new Blob([bytes], { type: res.mime || 'audio/mpeg' });
+          const blobUrl = URL.createObjectURL(blob);
+          STATE.lbAudioCache[fileId] = blobUrl;
+
+          if (STATE.lbCurrent && STATE.lbCurrent.fileId === fileId) {
+            startLadoBUrl(blobUrl);
+          } else {
+            renderLadoBList();
+          }
+        })
+        .withFailureHandler(err => {
+          STATE.lbLoadingKey = '';
+          showToast('Erro Drive Lado B: ' + err.message);
+          renderLadoBList();
+          syncLadoBMiniPlayer();
+        })
+        .am_getAudioBase64(fileId);
+    }
+
+    function startLadoBUrl(url) {
+      const el = STATE.lbAudioEl;
+      if (!el) return;
+      el.src = url;
+      el.loop = STATE.lbLoop;
+      applyPlaybackSpeed(el, STATE.lbSpeeds[STATE.lbSpeedIdx]);
+      el.load();
+      const prom = el.play();
+      if (prom && typeof prom.catch === 'function') {
+        prom.catch(() => {
+          STATE.lbPlaying = false;
+          syncLadoBMiniPlayer();
+          renderLadoBList();
+        });
+      }
+      startSessionRec(false);
+      STATE.lbPlaying = true;
+      syncLadoBMiniPlayer();
+      renderLadoBList();
+    }
+
+    function bindLadoBAudioEvents() {
+      const el = STATE.lbAudioEl;
+      if (!el) return;
+      el.addEventListener('timeupdate', () => {
+        const dur = el.duration || 0;
+        const curr = el.currentTime || 0;
+        const seek = document.getElementById('lbSeek');
+        const tEl = document.getElementById('lbNowTime');
+        if (dur > 0 && seek) seek.value = Math.round((curr / dur) * 100);
+        if (tEl) tEl.textContent = fmtTime(curr) + ' / ' + fmtTime(dur);
+      });
+      el.addEventListener('play', () => {
+        STATE.lbPlaying = true;
+        syncLadoBMiniPlayer();
+        renderLadoBList();
+      });
+      el.addEventListener('pause', () => {
+        STATE.lbPlaying = false;
+        syncLadoBMiniPlayer();
+        renderLadoBList();
+      });
+      el.addEventListener('ended', () => {
+        if (!STATE.lbLoop) {
+          STATE.lbPlaying = false;
+          syncLadoBMiniPlayer();
+          renderLadoBList();
+          showToast('Faixa concluída! Toque em ✓ para marcar como ouvida na planilha.');
+        }
+      });
+    }
+
+    function toggleLadoBPlay() {
+      const el = STATE.lbAudioEl;
+      if (!STATE.lbCurrent || !el || !el.src) {
+        showToast('Selecione um Podcast ou Canção na lista.');
+        return;
+      }
+      if (el.paused) {
+        stopAudio();
+        stopTutorSpeech();
+        applyPlaybackSpeed(el, STATE.lbSpeeds[STATE.lbSpeedIdx]);
+        const p = el.play();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+        startSessionRec(false);
+      } else {
+        el.pause();
+      }
+    }
+
+    function pauseLadoBAudio() {
+      if (STATE.lbAudioEl && !STATE.lbAudioEl.paused) {
+        try { STATE.lbAudioEl.pause(); } catch (e) {}
+      }
+      STATE.lbPlaying = false;
+    }
+
+    function skipLadoB(deltaSec) {
+      const el = STATE.lbAudioEl;
+      if (!el || !el.duration) return;
+      el.currentTime = Math.max(0, Math.min(el.duration, (el.currentTime || 0) + deltaSec));
+    }
+
+    function seekLadoB(pct) {
+      const el = STATE.lbAudioEl;
+      if (!el || !el.duration) return;
+      el.currentTime = (Number(pct) / 100) * el.duration;
+    }
+
+    function cycleLadoBSpeed() {
+      STATE.lbSpeedIdx = (STATE.lbSpeedIdx + 1) % STATE.lbSpeeds.length;
+      const spd = STATE.lbSpeeds[STATE.lbSpeedIdx];
+      document.getElementById('lbBtnSpeed').textContent = spd.toFixed(2).replace(/0$/, '') + 'x';
+      if (STATE.lbAudioEl) applyPlaybackSpeed(STATE.lbAudioEl, spd);
+    }
+
+    function toggleLadoBLoop() {
+      STATE.lbLoop = !STATE.lbLoop;
+      if (STATE.lbAudioEl) STATE.lbAudioEl.loop = STATE.lbLoop;
+      document.getElementById('lbBtnLoop').classList.toggle('on', STATE.lbLoop);
+      showToast(STATE.lbLoop ? 'Loop da faixa Lado B ativado!' : 'Loop da faixa Lado B desativado.');
+    }
+
+    function toggleCurrentLadoBHeard() {
+      if (!STATE.lbCurrent) return;
+      toggleLadoBHeard(STATE.lbCurrent.code, STATE.lbCurrent.type);
+    }
+
+    function toggleLadoBHeard(code, type) {
+      const item = STATE.lbItems.find(x => x.code === code);
+      if (!item) return;
+      const prop = type === 'music' ? 'musicHeard' : 'podcastHeard';
+      const newVal = !item[prop];
+      item[prop] = newVal;
+      updateLadoBStats();
+      renderLadoBList();
+      syncLadoBMiniPlayer();
+
+      google.script.run
+        .withSuccessHandler(() => {
+          showToast((type === 'music' ? '🎵 Canção ' : '🎙️ Podcast ') + code + (newVal ? ' marcado como ✓ Ouvido!' : ' desmarcado.'));
+        })
+        .withFailureHandler(err => {
+          item[prop] = !newVal;
+          updateLadoBStats();
+          renderLadoBList();
+          syncLadoBMiniPlayer();
+          showToast('Erro ao salvar na planilha: ' + err.message);
+        })
+        .am_toggleLadoBHeard(code, type, newVal);
+    }
+
+    function syncLadoBMiniPlayer() {
+      const titleEl = document.getElementById('lbNowTitle');
+      const playBtn = document.getElementById('lbBtnPlay');
+      const heardBtn = document.getElementById('lbBtnHeard');
+      if (!STATE.lbCurrent) {
+        if (titleEl) titleEl.textContent = 'Escolha um Podcast ou Canção acima';
+        if (playBtn) playBtn.textContent = '▶ Play';
+        if (heardBtn) heardBtn.classList.remove('heard');
+        return;
+      }
+      const icon = STATE.lbCurrent.type === 'music' ? '🎵 Canção' : '🎙️ Podcast';
+      if (titleEl) titleEl.textContent = STATE.lbCurrent.code + ' • ' + icon + ' — ' + (STATE.lbCurrent.title || '');
+      if (playBtn) playBtn.textContent = STATE.lbPlaying ? '⏸ Pausar' : '▶ Play';
+
+      const item = STATE.lbItems.find(x => x.code === STATE.lbCurrent.code);
+      const isHeard = item ? (STATE.lbCurrent.type === 'music' ? item.musicHeard : item.podcastHeard) : false;
+      if (heardBtn) heardBtn.classList.toggle('heard', Boolean(isHeard));
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /* ===== TUTOR IA — MODO TURBO (VOZ INSTANTÂNEA OU NEURAL + MIC NATIVO) ===== */
+    function toggleTutorVoiceMode() {
+      stopTutorSpeech();
+      STATE.tutorVoiceMode = STATE.tutorVoiceMode === 'fast' ? 'neural' : 'fast';
+      localStorage.setItem('am_tutor_voice_fr', STATE.tutorVoiceMode);
+      syncTutorVoiceBtn();
+      showToast(
+        STATE.tutorVoiceMode === 'fast'
+          ? '⚡ Voz Rápida ativada: fala instantânea para bate-bola em tempo real!'
+          : '✨ Voz Neural ativada: áudio Gemini (mais natural, alguns segundos de espera).'
+      );
+    }
+
+    function syncTutorVoiceBtn() {
+      const btn = document.getElementById('btnTutorVoice');
+      if (!btn) return;
+      if (STATE.tutorVoiceMode === 'fast') {
+        btn.textContent = '⚡ Voz';
+        btn.classList.add('fast');
+        btn.classList.remove('neural');
+      } else {
+        btn.textContent = '✨ Neural';
+        btn.classList.add('neural');
+        btn.classList.remove('fast');
+      }
+    }
+
     function unlockTutorAudioOnGesture() {
       try {
         ensureAudioCtx();
@@ -2435,10 +3366,13 @@
     function openTutorView() {
       unlockTutorAudioOnGesture();
       stopAudio();
+      pauseLadoBAudio();
       startSessionRec(false);
       document.getElementById('viewSat').classList.remove('active');
+      document.getElementById('viewLadoB').classList.remove('active');
       document.getElementById('viewTutor').classList.add('active');
       STATE.tutorRunning = true;
+      syncTutorVoiceBtn();
       renderTargetStrip();
       if (!STATE.tutorHistory.length) {
         callTutorBackend('');
@@ -2478,6 +3412,20 @@
       showToast('Frase-alvo avançada!');
     }
 
+    function showTutorTyping(show) {
+      const existing = document.getElementById('tutorTypingBubble');
+      if (existing) existing.remove();
+      if (!show) return;
+      const box = document.getElementById('chatBox');
+      if (!box) return;
+      const div = document.createElement('div');
+      div.id = 'tutorTypingBubble';
+      div.className = 'bubble ai typing';
+      div.textContent = '⏳ Respondendo...';
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
     function sendTutorMsg() {
       const inp = document.getElementById('chatInput');
       const txt = inp.value.trim();
@@ -2493,18 +3441,22 @@
       const l = currentLesson();
       if (!l) return;
       STATE.tutorLoading = true;
+      showTutorTyping(true);
       const prio = l.phrases.filter(p => p.srs === 1 || p.srs === 2 || p.srs === 3);
       google.script.run
         .withSuccessHandler(res => {
           STATE.tutorLoading = false;
+          showTutorTyping(false);
           const reply = res.reply || 'Bonjour ! Comment ça va ?';
-          STATE.tutorHistory.push({ role: 'ai', text: reply });
-          appendBubble('ai', reply);
+          const translation = res.translation || '';
+          STATE.tutorHistory.push({ role: 'ai', text: reply, translation: translation });
+          appendBubble('ai', reply, translation);
           speakFrench(reply);
         })
         .withFailureHandler(err => {
           STATE.tutorLoading = false;
-          appendBubble('ai', '⚠️ ' + err.message);
+          showTutorTyping(false);
+          appendBubble('ai', '⚠️ ' + err.message, '');
         })
         .am_tutorChat({
           lessonCode: l.code,
@@ -2516,22 +3468,51 @@
         });
     }
 
-    function appendBubble(who, text) {
+    function appendBubble(who, text, translation) {
       const box = document.getElementById('chatBox');
       const div = document.createElement('div');
       div.className = 'bubble ' + who;
-      div.textContent = text;
+
+      const textNode = document.createElement('div');
+      textNode.textContent = text;
+      div.appendChild(textNode);
+
       if (who === 'ai') {
-        const b = document.createElement('button');
-        b.className = 'speak-btn';
-        b.textContent = '🔊 Ouvir';
-        b.onclick = () => {
+        const actions = document.createElement('div');
+        actions.className = 'bubble-actions';
+
+        const bSpeak = document.createElement('button');
+        bSpeak.className = 'speak-btn';
+        bSpeak.textContent = '🔊 Ouvir';
+        bSpeak.onclick = () => {
           unlockTutorAudioOnGesture();
           speakFrench(text);
         };
-        div.appendChild(document.createElement('br'));
-        div.appendChild(b);
+        actions.appendChild(bSpeak);
+
+        if (translation && String(translation).trim()) {
+          const transBox = document.createElement('div');
+          transBox.className = 'bubble-trans';
+          transBox.textContent = translation;
+
+          const bTrans = document.createElement('button');
+          bTrans.className = 'trans-btn';
+          bTrans.textContent = '🌐 Tradução';
+          bTrans.onclick = () => {
+            const isOpen = transBox.classList.toggle('show');
+            bTrans.classList.toggle('open', isOpen);
+            bTrans.textContent = isOpen ? '🙈 Ocultar' : '🌐 Tradução';
+            box.scrollTop = box.scrollHeight;
+          };
+
+          actions.appendChild(bTrans);
+          div.appendChild(actions);
+          div.appendChild(transBox);
+        } else {
+          div.appendChild(actions);
+        }
       }
+
       box.appendChild(div);
       box.scrollTop = box.scrollHeight;
     }
@@ -2564,6 +3545,18 @@
       }
     }
 
+    function pickBestFrenchVoice() {
+      if (!('speechSynthesis' in window)) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      const frVoices = voices.filter(v => /^fr(-|_|$)/i.test(v.lang || ''));
+      if (!frVoices.length) return null;
+      return (
+        frVoices.find(v => /google|natural|enhanced|premium|thomas|amelie|audrey|aurelie/i.test(v.name || '')) ||
+        frVoices.find(v => /fr-fr/i.test(v.lang || '')) ||
+        frVoices[0]
+      );
+    }
+
     function speakNativeFallback(text) {
       if (!('speechSynthesis' in window)) return;
       try {
@@ -2572,7 +3565,9 @@
         if (!clean) return;
         const u = new SpeechSynthesisUtterance(clean);
         u.lang = 'fr-FR';
-        u.rate = 0.92;
+        u.rate = 0.94;
+        const v = pickBestFrenchVoice();
+        if (v) u.voice = v;
         window.speechSynthesis.speak(u);
       } catch (e) {}
     }
@@ -2661,8 +3656,14 @@
       const clean = String(text || '').replace(/\([^)]*\)/g, '').trim();
       if (!clean) return;
       stopTutorSpeech();
-      const seq = ++STATE.tutorSpeechSeq;
 
+      // MODO TURBO (⚡ Voz): fala instantânea sem viagem extra à API
+      if (STATE.tutorVoiceMode === 'fast' && 'speechSynthesis' in window) {
+        speakNativeFallback(clean);
+        return;
+      }
+
+      const seq = ++STATE.tutorSpeechSeq;
       google.script.run
         .withSuccessHandler(res => {
           if (seq !== STATE.tutorSpeechSeq) return;
@@ -2702,7 +3703,7 @@
         .am_synthesizeFrenchAudio(clean);
     }
 
-    /* ===== MICROFONE HÍBRIDO ===== */
+    /* ===== MICROFONE TURBO (NATIVO INSTANTÂNEO COM FALLBACK GEMINI) ===== */
     function resetMicUi() {
       const btn = document.getElementById('micBtn');
       const inp = document.getElementById('chatInput');
@@ -2718,7 +3719,10 @@
 
     function stopMicRecording(discard) {
       if (STATE.recognition) {
-        try { STATE.recognition.stop(); } catch (e) {}
+        try {
+          if (discard) STATE.recognition.onresult = null;
+          STATE.recognition.stop();
+        } catch (e) {}
         STATE.recognition = null;
       }
       if (STATE.mediaRecorder) {
@@ -2744,10 +3748,69 @@
         return;
       }
 
-      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && typeof MediaRecorder !== 'undefined') {
+      // Prioriza reconhecimento nativo de voz (0s de upload) para bate-bola em tempo real
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (SR) {
+        startNativeSpeechRecognition();
+      } else if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && typeof MediaRecorder !== 'undefined') {
         startMediaRecorderMic();
       } else {
-        startSpeechRecognitionFallback();
+        showToast('Microfone não suportado neste navegador — use o teclado.');
+      }
+    }
+
+    function startNativeSpeechRecognition() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const btn = document.getElementById('micBtn');
+      const inp = document.getElementById('chatInput');
+      try {
+        const rec = new SR();
+        rec.lang = 'fr-FR';
+        rec.interimResults = false;
+        rec.maxAlternatives = 1;
+
+        rec.onstart = () => {
+          STATE.isRec = true;
+          btn.classList.add('rec');
+          btn.textContent = '⏹️';
+          inp.placeholder = 'Ouvindo em francês (instantâneo)...';
+        };
+
+        rec.onend = () => {
+          STATE.recognition = null;
+          resetMicUi();
+        };
+
+        rec.onresult = e => {
+          const transcript = e.results && e.results[0] && e.results[0][0] ? e.results[0][0].transcript : '';
+          if (transcript && transcript.trim()) {
+            inp.value = transcript.trim();
+            sendTutorMsg();
+          }
+        };
+
+        rec.onerror = e => {
+          const code = e && e.error ? e.error : '';
+          STATE.recognition = null;
+          resetMicUi();
+          if (code === 'not-allowed' || code === 'service-not-allowed') {
+            showToast('Permissão de microfone bloqueada. Libere no cadeado da barra do navegador.');
+          } else if (code === 'no-speech') {
+            showToast('Nenhuma fala detectada. Toque no 🎤 e fale mais perto.');
+          } else if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && typeof MediaRecorder !== 'undefined') {
+            startMediaRecorderMic();
+          } else {
+            showToast('Não foi possível captar a voz (' + (code || 'tente novamente') + ').');
+          }
+        };
+
+        STATE.recognition = rec;
+        rec.start();
+      } catch (err) {
+        resetMicUi();
+        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && typeof MediaRecorder !== 'undefined') {
+          startMediaRecorderMic();
+        }
       }
     }
 
@@ -2835,41 +3898,9 @@
           if (err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError')) {
             showToast('Permissão de microfone bloqueada. Libere o microfone no cadeado da barra de endereço do navegador.');
           } else {
-            startSpeechRecognitionFallback();
+            showToast('Não foi possível acessar o microfone.');
           }
         });
-    }
-
-    function startSpeechRecognitionFallback() {
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) {
-        showToast('Microfone não suportado neste navegador — use o teclado.');
-        return;
-      }
-      const btn = document.getElementById('micBtn');
-      const rec = new SR();
-      rec.lang = 'fr-FR';
-      rec.interimResults = false;
-      rec.onstart = () => {
-        STATE.isRec = true;
-        btn.classList.add('rec');
-      };
-      rec.onend = () => { resetMicUi(); };
-      rec.onresult = e => {
-        const transcript = e.results[0][0].transcript;
-        document.getElementById('chatInput').value = transcript;
-        sendTutorMsg();
-      };
-      rec.onerror = e => {
-        resetMicUi();
-        if (e && e.error === 'not-allowed') {
-          showToast('Permissão de microfone bloqueada pelo navegador.');
-        } else {
-          showToast('Não foi possível captar a voz (' + (e && e.error ? e.error : 'tente novamente') + ').');
-        }
-      };
-      STATE.recognition = rec;
-      rec.start();
     }
 
     function finishTutorSession() {
@@ -2910,6 +3941,8 @@
       const isLight = document.body.classList.contains('light');
       document.getElementById('btnTheme').textContent = isLight ? '🌙 Escuro' : '☀️ Claro';
       document.getElementById('btnTheme2').textContent = isLight ? '🌙' : '☀️';
+      const t3 = document.getElementById('btnTheme3');
+      if (t3) t3.textContent = isLight ? '🌙' : '☀️';
     }
 
     function closeModal(id) {

@@ -35,6 +35,8 @@
       --sky-soft: rgba(56, 189, 248, 0.16);
       --purple: #a855f7;
       --purple-soft: rgba(168, 85, 247, 0.16);
+      --rose: #ec4899;
+      --rose-soft: rgba(236, 72, 153, 0.16);
     }
 
     body.light {
@@ -60,6 +62,8 @@
       --sky-soft: rgba(2, 132, 199, 0.10);
       --purple: #9333ea;
       --purple-soft: rgba(147, 51, 234, 0.10);
+      --rose: #db2777;
+      --rose-soft: rgba(219, 39, 119, 0.11);
     }
 
     * {
@@ -197,98 +201,91 @@
       flex-shrink: 0;
     }
 
-    .tutor-banner {
+    .hero-card {
       display: flex;
-      align-items: center;
+      flex-direction: column;
+      align-items: flex-start;
       justify-content: space-between;
-      gap: 6px;
-      background: linear-gradient(135deg, var(--accent-soft), var(--surface));
-      border: 1px solid var(--accent);
-      border-radius: 13px;
+      gap: 5px;
+      border-radius: 12px;
       padding: 8px 8px;
-      min-height: 54px;
+      min-height: 58px;
       cursor: pointer;
       min-width: 0;
+      text-align: left;
+      transition: transform 0.12s ease;
+    }
+
+    .hero-card:active {
+      transform: scale(0.98);
+    }
+
+    .tutor-banner {
+      background: linear-gradient(135deg, var(--accent-soft), var(--surface));
+      border: 1px solid var(--accent);
     }
 
     .ladob-banner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
       background: linear-gradient(135deg, var(--amber-soft), var(--surface));
       border: 1px solid var(--amber);
-      border-radius: 13px;
-      padding: 8px 8px;
-      min-height: 54px;
-      cursor: pointer;
-      min-width: 0;
     }
 
     .cinema-banner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      background: linear-gradient(135deg, var(--purple-soft), var(--surface));
-      border: 1px solid var(--purple);
-      border-radius: 13px;
-      padding: 8px 8px;
-      min-height: 54px;
-      cursor: pointer;
-      min-width: 0;
+      background: linear-gradient(135deg, var(--rose-soft), var(--surface));
+      border: 1px solid var(--rose);
     }
 
-    .tutor-banner-left {
+    .hero-head {
       display: flex;
       align-items: center;
       gap: 6px;
+      width: 100%;
       min-width: 0;
     }
 
     .tutor-ico {
-      width: 30px;
-      height: 30px;
-      border-radius: 9px;
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
       background: var(--accent);
       color: #fff;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 14px;
+      font-size: 13px;
       flex-shrink: 0;
     }
 
     .ladob-ico {
-      width: 30px;
-      height: 30px;
-      border-radius: 9px;
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
       background: var(--amber);
       color: #111;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 14px;
+      font-size: 13px;
       flex-shrink: 0;
     }
 
     .cinema-ico {
-      width: 30px;
-      height: 30px;
-      border-radius: 9px;
-      background: var(--purple);
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: var(--rose);
       color: #fff;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 14px;
+      font-size: 13px;
       flex-shrink: 0;
     }
 
     .tutor-title {
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 800;
-      line-height: 1.2;
+      line-height: 1.15;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -297,10 +294,11 @@
     .tutor-sub {
       font-size: 9.5px;
       color: var(--muted);
-      margin-top: 2px;
+      line-height: 1.15;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      width: 100%;
     }
 
     /* 4 UTILITÁRIOS */
@@ -1077,20 +1075,11 @@
       flex-shrink: 0;
     }
 
-    /* ==================== VIEW 3: LADO B & VIEW 4: CINEMA ==================== */
+    /* ==================== VIEW 3: LADO B (PODCASTS & CANÇÕES) ==================== */
     .lb-head-title {
       font-size: 13.5px;
       font-weight: 800;
       color: var(--amber);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .cinema-head-title {
-      font-size: 13.5px;
-      font-weight: 800;
-      color: var(--purple);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -1153,12 +1142,6 @@
       color: var(--amber);
     }
 
-    .lb-filter-btn.cinema-filt.active {
-      background: var(--purple-soft);
-      border-color: var(--purple);
-      color: var(--purple);
-    }
-
     .lb-search {
       height: 34px;
       width: 100%;
@@ -1196,11 +1179,6 @@
       box-shadow: 0 0 0 1px var(--amber);
     }
 
-    .lb-card.cinema-card.playing {
-      border-color: var(--purple);
-      box-shadow: 0 0 0 1px var(--purple);
-    }
-
     .lb-card-top {
       display: flex;
       align-items: center;
@@ -1217,10 +1195,6 @@
       font-weight: 800;
       color: var(--amber);
       flex-shrink: 0;
-    }
-
-    .cinema-card .lb-code {
-      color: var(--purple);
     }
 
     .lb-title {
@@ -1407,69 +1381,167 @@
       color: var(--green);
     }
 
-    /* PLAYER DE VÍDEO DO CINEMA */
-    .cinema-stage {
-      margin: 8px 10px 0;
-      background: #050811;
-      border: 1px solid var(--purple);
-      border-radius: 13px;
-      overflow: hidden;
-      flex-shrink: 0;
-    }
-
-    .cinema-frame-wrap {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      background: #050811;
-    }
-
-    .cinema-frame-wrap iframe {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      border: 0;
-    }
-
-    .cinema-placeholder {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
-      text-align: center;
-      color: var(--muted);
-      font-size: 12px;
-      gap: 4px;
-    }
-
-    .cinema-bar {
-      padding: 8px 10px;
-      background: var(--surface);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      border-top: 1px solid var(--border);
-    }
-
-    .cinema-bar-title {
-      flex: 1;
-      min-width: 0;
-      font-size: 12px;
-      font-weight: 700;
+    /* ==================== VIEW 4: MODO CINEMA (YOUTUBE) ==================== */
+    .cin-head-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--rose);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .cinema-bar-btns {
+    .cin-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .cin-bar {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .cin-select {
+      flex: 1;
+      min-width: 0;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 0 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .cin-ext-btn {
+      height: 38px;
+      padding: 0 11px;
+      border-radius: 10px;
+      border: 1px solid var(--rose);
+      background: var(--rose-soft);
+      color: var(--rose);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .cin-player-wrap {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #050811;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .cin-player-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+
+    .cin-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      text-align: center;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+
+    .cin-meta-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .cin-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .cin-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .cin-toggles {
       display: flex;
       gap: 6px;
       flex-shrink: 0;
+    }
+
+    .cin-script-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .cin-script-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .cin-line {
+      padding: 7px 9px;
+      border-radius: 9px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .cin-line-fr {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .cin-line-pt {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .cin-line-fr.hidden-txt,
+    .cin-line-pt.hidden-txt {
+      display: none;
     }
 
     /* MODAIS E TOAST */
@@ -1614,22 +1686,23 @@
         gap: 12px;
       }
 
-      .hero-grid { gap: 10px; }
+      .hero-grid { gap: 12px; }
 
-      .tutor-banner, .ladob-banner, .cinema-banner {
+      .hero-card {
         padding: 12px 14px;
-        min-height: 64px;
-        border-radius: 16px;
+        min-height: 70px;
+        border-radius: 15px;
       }
 
       .tutor-ico, .ladob-ico, .cinema-ico {
-        width: 40px;
-        height: 40px;
-        font-size: 18px;
+        width: 36px;
+        height: 36px;
+        font-size: 17px;
+        border-radius: 10px;
       }
 
       .tutor-title { font-size: 14px; }
-      .tutor-sub { font-size: 12px; }
+      .tutor-sub { font-size: 11.5px; }
 
       .util-row { gap: 10px; }
       .util-btn { height: 42px; font-size: 13px; border-radius: 11px; }
@@ -1714,8 +1787,8 @@
       .mic-btn, .chat-input, .send-btn { height: 48px; font-size: 15px; }
       .mic-btn, .send-btn { width: 52px; font-size: 20px; }
 
-      /* Lado B e Cinema no Tablet (2 colunas) */
-      .lb-head-title, .cinema-head-title { font-size: 16px; }
+      /* Lado B no Tablet (2 colunas) */
+      .lb-head-title, .cin-head-title { font-size: 16px; }
       .lb-stats { padding: 12px 18px 0; gap: 12px; }
       .lb-stat-card { padding: 12px 16px; font-size: 14px; }
       .lb-stat-card b { font-size: 16px; }
@@ -1738,7 +1811,15 @@
       .lb-dock-btns { grid-template-columns: 60px 1fr 60px 66px 56px 60px; gap: 8px; }
       .lb-dbtn { height: 46px; font-size: 13.5px; }
       .lb-dbtn.primary { font-size: 15px; }
-      .cinema-stage { margin: 12px 18px 0; }
+
+      /* Cinema no Tablet */
+      .cin-body { padding: 16px 22px; gap: 14px; }
+      .cin-select, .cin-ext-btn { height: 44px; font-size: 14px; }
+      .cin-player-wrap { max-width: 860px; width: 100%; align-self: center; border-radius: 16px; }
+      .cin-title { font-size: 16px; }
+      .cin-sub { font-size: 13px; }
+      .cin-line-fr { font-size: 15px; }
+      .cin-line-pt { font-size: 13px; }
     }
   </style>
 </head>
@@ -1760,36 +1841,30 @@
       </div>
 
       <div class="sat-body">
-        <!-- TRIO DE ATALHOS NO TOPO: TUTOR IA + LADO B + CINEMA -->
+        <!-- 3 CARDS NO TOPO: TUTOR IA + LADO B + CINEMA -->
         <div class="hero-grid">
-          <div class="tutor-banner" onclick="openTutorView()">
-            <div class="tutor-banner-left">
+          <div class="hero-card tutor-banner" onclick="openTutorView()">
+            <div class="hero-head">
               <div class="tutor-ico">🎙️</div>
-              <div style="min-width:0;">
-                <div class="tutor-title">Tutor IA (07:00)</div>
-                <div class="tutor-sub" id="tutorBannerSub">Bate-bola Turbo</div>
-              </div>
+              <div class="tutor-title">Tutor IA</div>
             </div>
+            <div class="tutor-sub" id="tutorBannerSub">07:00 • Turbo</div>
           </div>
 
-          <div class="ladob-banner" onclick="openLadoBView()">
-            <div class="tutor-banner-left">
+          <div class="hero-card ladob-banner" onclick="openLadoBView()">
+            <div class="hero-head">
               <div class="ladob-ico">🎧</div>
-              <div style="min-width:0;">
-                <div class="tutor-title">Lado B (L01–L50)</div>
-                <div class="tutor-sub" id="ladoBBannerSub">Podcasts &amp; Canções</div>
-              </div>
+              <div class="tutor-title">Lado B</div>
             </div>
+            <div class="tutor-sub" id="ladoBBannerSub">Podcasts &amp; Canções</div>
           </div>
 
-          <div class="cinema-banner" onclick="openCinemaView()">
-            <div class="tutor-banner-left">
+          <div class="hero-card cinema-banner" onclick="openCinemaView()">
+            <div class="hero-head">
               <div class="cinema-ico">🎬</div>
-              <div style="min-width:0;">
-                <div class="tutor-title">Cinema</div>
-                <div class="tutor-sub" id="cinemaBannerSub">0 vídeo(s) YouTube</div>
-              </div>
+              <div class="tutor-title">Cinema</div>
             </div>
+            <div class="tutor-sub" id="cinemaBannerSub">Vídeos YouTube</div>
           </div>
         </div>
 
@@ -1973,50 +2048,47 @@
       </div>
     </div>
 
-    <!-- ==================== VIEW 4: CINEMA (VÍDEOS YOUTUBE K10:M...) ==================== -->
+    <!-- ==================== VIEW 4: MODO CINEMA (YOUTUBE) ==================== -->
     <div id="viewCinema" class="view">
       <div class="tutor-top">
         <button class="t-back" onclick="closeCinemaView()">← Saturação</button>
-        <div class="cinema-head-title">🎬 Cinema FR • YouTube</div>
+        <div class="cin-head-title">🎬 Cinema • YouTube</div>
         <div style="display:flex;gap:5px;">
-          <button class="t-back" id="btnCinemaRefresh" onclick="loadCinemaFromSheet(true)">🔄</button>
+          <button class="t-back" id="btnCinRefresh" onclick="loadLadoBFromSheet(true)">🔄</button>
           <button class="t-back" id="btnTheme4" onclick="toggleTheme()">☀️</button>
         </div>
       </div>
 
-      <div class="lb-stats">
-        <div class="lb-stat-card"><span>🎬 Vídeos</span><b id="cinemaTotalCount">0</b></div>
-        <div class="lb-stat-card"><span>✅ Assistidos</span><b id="cinemaWatchedCount">0</b></div>
-      </div>
-
-      <div class="cinema-stage">
-        <div class="cinema-frame-wrap">
-          <div id="cinemaPlaceholder" class="cinema-placeholder">
-            <b>🎬 Player Cinema FR</b>
-            <span>Selecione um vídeo da lista abaixo para assistir aqui.</span>
-          </div>
-          <iframe id="cinemaIframe" src="" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="display:none;"></iframe>
+      <div class="cin-body">
+        <div class="cin-bar">
+          <select id="cinemaLessonSelect" class="cin-select" onchange="selectCinemaLesson(this.value)"></select>
+          <a id="cinemaExtLink" class="cin-ext-btn" href="#" target="_blank" rel="noopener" style="display:none;">↗ YouTube</a>
         </div>
-        <div class="cinema-bar">
-          <div id="cinemaNowTitle" class="cinema-bar-title">Nenhum vídeo selecionado</div>
-          <div class="cinema-bar-btns">
-            <button id="cinemaBtnWatched" class="mini-b" onclick="toggleCurrentCinemaWatched()">✓ Assistido</button>
-            <button class="mini-b" onclick="openCurrentCinemaExternal()">↗ YT</button>
+
+        <div id="cinemaPlayerWrap" class="cin-player-wrap">
+          <div class="cin-placeholder">
+            <div>🎬 Carregando vídeo da lição...</div>
           </div>
         </div>
-      </div>
 
-      <div class="lb-controls">
-        <div class="lb-filters" style="grid-template-columns: repeat(3, 1fr);">
-          <button class="lb-filter-btn cinema-filt active" id="cinFiltAll" onclick="setCinemaFilter('all')">Todos</button>
-          <button class="lb-filter-btn cinema-filt" id="cinFiltPending" onclick="setCinemaFilter('pending')">Pendentes</button>
-          <button class="lb-filter-btn cinema-filt" id="cinFiltDone" onclick="setCinemaFilter('done')">Assistidos</button>
+        <div class="cin-meta-card">
+          <div>
+            <div id="cinemaTitle" class="cin-title">Selecione uma lição</div>
+            <div id="cinemaSub" class="cin-sub">Vídeo vinculado na aba 3_Lado_B_Midia (Coluna K/L)</div>
+          </div>
+          <div class="cin-toggles">
+            <button id="btnCinFr" class="pt-toggle-btn" onclick="toggleCinemaFr()">👁️ FR</button>
+            <button id="btnCinPt" class="pt-toggle-btn" onclick="toggleCinemaPt()">👁️ PT</button>
+          </div>
         </div>
-        <input id="cinemaSearch" class="lb-search" placeholder="🔍 Filtrar vídeo (ex.: L001, Café, Métro)..." oninput="renderCinemaList()" />
-      </div>
 
-      <div id="cinemaList" class="lb-list">
-        <div class="lb-empty">Carregando vídeos da aba 3_Lado_B_Midia (K10:M)...</div>
+        <div class="cin-script-box">
+          <div class="cin-script-head">
+            <span>ROTEIRO DA LIÇÃO (ESCUTA ATIVA)</span>
+            <span id="cinemaLineCount">0 falas</span>
+          </div>
+          <div id="cinemaScriptList"></div>
+        </div>
       </div>
     </div>
 
@@ -2053,7 +2125,7 @@
   </div>
 
   <script>
-    /* ===== PONTE GITHUB PAGES → GOOGLE APPS SCRIPT (PLANILHA PRINCIPAL FRANCÊS) ===== */
+    /* ===== PONTE GITHUB PAGES → GOOGLE APPS SCRIPT (FRANCÊS) ===== */
     const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbxQVj8hkPQlH8voX-bH_vEC66v8u3Me1-DuWcdr5iwTKASf3n9l1y7uf3z-dZOcsJgHJg/exec';
 
     if (typeof google === 'undefined' || !google.script || !google.script.run) {
@@ -2163,7 +2235,7 @@
       audioChunks: [],
       isRec: false,
 
-      // Lado B (Podcasts & Canções)
+      // Lado B (Podcasts & Canções) + Cinema (YouTube)
       lbLoaded: false,
       lbConfigured: true,
       lbItems: [],
@@ -2177,15 +2249,22 @@
       lbSpeeds: [1.0, 1.15, 1.25, 1.5, 0.85],
       lbSpeedIdx: 0,
 
-      // Cinema (Vídeos YouTube K10:M...)
-      cinemaLoaded: false,
-      cinemaVideos: [],
-      cinemaFilter: 'all',
-      cinemaCurrentId: ''
+      // Cinema
+      cinemaCode: '',
+      cinemaHideFr: false,
+      cinemaHidePt: false
     };
 
     function getTargetText(p) {
       return (p && (p.fr || p.de || p.text)) || '';
+    }
+
+    function extractYouTubeIdClient(raw) {
+      if (!raw) return '';
+      const str = String(raw).trim();
+      if (/^[a-zA-Z0-9_-]{11}$/.test(str)) return str;
+      const m = str.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?.*v=|embed\/|shorts\/|live\/))([a-zA-Z0-9_-]{11})/);
+      return m ? m[1] : '';
     }
 
     /* ===== INICIALIZAÇÃO ===== */
@@ -2216,7 +2295,8 @@
       syncRecButton();
       setInterval(tickClocks, 1000);
       loadFromSheet();
-      loadCinemaFromSheet(false);
+      // Pré-carrega catálogo Lado B / Cinema em segundo plano sem travar a tela principal
+      setTimeout(() => loadLadoBFromSheet(false), 600);
     });
 
     function togglePtVisibility() {
@@ -2237,12 +2317,7 @@
     function loadFromSheet() {
       google.script.run
         .withSuccessHandler(data => {
-          STATE.lessons = (data && data.lessons) || [];
-          if (data && Array.isArray(data.cinemaVideos) && data.cinemaVideos.length) {
-            STATE.cinemaLoaded = true;
-            STATE.cinemaVideos = normalizeCinemaList(data.cinemaVideos);
-            updateCinemaStats();
-          }
+          STATE.lessons = data.lessons || [];
           const sel = document.getElementById('lessonSelect');
           sel.innerHTML = '';
           if (!STATE.lessons.length) {
@@ -2325,6 +2400,7 @@
       const curr = STATE.lessons[idx];
       if (curr && curr.code) {
         localStorage.setItem('am_last_lesson_fr', curr.code);
+        STATE.cinemaCode = curr.code;
         const sel = document.getElementById('lessonSelect');
         if (sel) sel.value = String(idx);
       }
@@ -2449,6 +2525,7 @@
       if (STATE.audioCtx.state === 'suspended') STATE.audioCtx.resume();
     }
 
+    /* ===== SININHO DE METAS (30x = 1x | 45, 60, 75... = 2x) ===== */
     function playMilestoneChime(times) {
       try {
         ensureAudioCtx();
@@ -2502,6 +2579,7 @@
       return '';
     }
 
+    /* ===== CONTADOR VISUAL CLEAN E CENTRALIZADO + REFORÇO NO RODAPÉ ===== */
     function renderLoopBanner() {
       const banner = document.getElementById('loopBanner');
       const count = document.getElementById('loopCount');
@@ -2533,6 +2611,7 @@
       }
     }
 
+    /* ===== RENDERIZAÇÃO DO CARTÃO ÚNICO ===== */
     function renderAll() {
       const list = activePhrases();
       const l = currentLesson();
@@ -2662,7 +2741,7 @@
       });
     }
 
-    /* ===== MOTOR DE ÁUDIO ===== */
+    /* ===== MOTOR DE ÁUDIO SEM DISTORÇÃO (LOOPING FRASE OU LOOPING DIÁLOGO CONTÍNUO) ===== */
     function togglePlay() {
       if (STATE.isPlaying) {
         stopAudio();
@@ -3114,14 +3193,20 @@
         .am_logExposureTime(l ? l.code : 'L001', Math.max(15, STATE.totalSeconds), startTime);
     }
 
-    /* ===== LADO B (PODCASTS & CANÇÕES) ===== */
+    /* ===== LADO B (PODCASTS & CANÇÕES — L001 A L050) ===== */
+    function hideAllViews() {
+      ['viewSat', 'viewTutor', 'viewLadoB', 'viewCinema'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('active');
+      });
+    }
+
     function openLadoBView() {
       stopAudio();
       stopTutorSpeech();
       stopMicRecording(true);
-      document.getElementById('viewSat').classList.remove('active');
-      document.getElementById('viewTutor').classList.remove('active');
-      document.getElementById('viewCinema').classList.remove('active');
+      clearCinemaPlayer();
+      hideAllViews();
       document.getElementById('viewLadoB').classList.add('active');
       if (!STATE.lbLoaded) {
         loadLadoBFromSheet(false);
@@ -3131,7 +3216,7 @@
     }
 
     function closeLadoBView() {
-      document.getElementById('viewLadoB').classList.remove('active');
+      hideAllViews();
       document.getElementById('viewSat').classList.add('active');
       syncRecButton();
       renderAll();
@@ -3140,28 +3225,33 @@
     function loadLadoBFromSheet(forceToast) {
       const listEl = document.getElementById('lbList');
       const refBtn = document.getElementById('btnLbRefresh');
+      const cinRef = document.getElementById('btnCinRefresh');
       if (refBtn) refBtn.textContent = '⏳';
-      if (!STATE.lbLoaded) {
+      if (cinRef) cinRef.textContent = '⏳';
+      if (!STATE.lbLoaded && listEl) {
         listEl.innerHTML = '<div class="lb-empty">Carregando Podcasts e Canções da aba 3_Lado_B_Midia...</div>';
       }
       google.script.run
         .withSuccessHandler(res => {
           if (refBtn) refBtn.textContent = '🔄';
+          if (cinRef) cinRef.textContent = '🔄';
           STATE.lbLoaded = true;
-          STATE.lbConfigured = Boolean(res && res.configured !== false);
+          STATE.lbConfigured = Boolean(res && res.configured);
           STATE.lbItems = (res && Array.isArray(res.items)) ? res.items : [];
-          if (res && Array.isArray(res.cinemaVideos) && res.cinemaVideos.length) {
-            STATE.cinemaLoaded = true;
-            STATE.cinemaVideos = normalizeCinemaList(res.cinemaVideos);
-            updateCinemaStats();
-          }
           updateLadoBStats();
           renderLadoBList();
-          if (forceToast) showToast('Catálogo Lado B atualizado!');
+          renderCinemaSelector();
+          if (document.getElementById('viewCinema').classList.contains('active')) {
+            renderCinemaStage();
+          }
+          if (forceToast) showToast('Catálogo Lado B & Cinema atualizado!');
         })
         .withFailureHandler(err => {
           if (refBtn) refBtn.textContent = '🔄';
-          listEl.innerHTML = '<div class="lb-empty">⚠️ Não foi possível carregar o Lado B:<br>' + escapeHtml(err.message) + '</div>';
+          if (cinRef) cinRef.textContent = '🔄';
+          if (listEl) {
+            listEl.innerHTML = '<div class="lb-empty">⚠️ Não foi possível carregar o Lado B:<br>' + escapeHtml(err.message) + '</div>';
+          }
         })
         .am_getLadoBData();
     }
@@ -3178,7 +3268,6 @@
           showToast('Planilha vinculada: ' + (res.sheetName || 'OK') + '!');
           STATE.lbLoaded = false;
           loadLadoBFromSheet(false);
-          loadCinemaFromSheet(false);
         })
         .withFailureHandler(err => showToast('Erro ao vincular: ' + err.message))
         .am_setExerciciosSheetId(val);
@@ -3189,10 +3278,13 @@
       const podHeard = STATE.lbItems.filter(x => x.podcastHeard).length;
       const musReady = STATE.lbItems.filter(x => x.musicFileId).length;
       const musHeard = STATE.lbItems.filter(x => x.musicHeard).length;
+      const vidReady = STATE.lbItems.filter(x => x.videoId || extractYouTubeIdClient(x.videoUrl)).length;
 
       document.getElementById('lbPodCount').textContent = podHeard + '/' + (podReady || 50);
       document.getElementById('lbMusCount').textContent = musHeard + '/' + (musReady || 50);
       document.getElementById('ladoBBannerSub').textContent = '🎙️ ' + podReady + ' • 🎵 ' + musReady;
+      const cinSub = document.getElementById('cinemaBannerSub');
+      if (cinSub) cinSub.textContent = vidReady > 0 ? (vidReady + ' vídeo(s) YouTube') : 'Vídeos YouTube';
     }
 
     function setLadoBFilter(f) {
@@ -3495,246 +3587,198 @@
       if (heardBtn) heardBtn.classList.toggle('heard', Boolean(isHeard));
     }
 
-    /* ===== CINEMA FR (3_Lado_B_Midia — Coluna K: Link, Coluna L: ID, Coluna M: Assistido) ===== */
-    function extractYoutubeId(raw) {
-      const s = String(raw || '').trim();
-      if (!s) return '';
-      if (/^[a-zA-Z0-9_-]{11}$/.test(s)) return s;
-      const m = s.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([a-zA-Z0-9_-]{11})/);
-      return m ? m[1] : s;
-    }
-
-    function normalizeCinemaList(arr) {
-      return (arr || []).map((v, idx) => {
-        const ytId = extractYoutubeId(v.videoId || v.id || v.url || v.link || '');
-        const url = String(v.url || v.link || (ytId ? 'https://www.youtube.com/watch?v=' + ytId : '')).trim();
-        const code = String(v.code || ('V' + String(idx + 1).padStart(2, '0'))).trim();
-        const title = String(v.title || v.label || v.name || ('Vídeo ' + (idx + 1))).trim();
-        return {
-          row: v.row || (10 + idx),
-          code: code,
-          title: title,
-          videoId: ytId,
-          url: url,
-          watched: Boolean(v.watched || v.assistido)
-        };
-      }).filter(v => Boolean(v.videoId || v.url));
-    }
-
+    /* ===== MODO CINEMA (PLAYER YOUTUBE NÃO LISTADO + ROTEIRO) ===== */
     function openCinemaView() {
       stopAudio();
       stopTutorSpeech();
       stopMicRecording(true);
       pauseLadoBAudio();
-      document.getElementById('viewSat').classList.remove('active');
-      document.getElementById('viewTutor').classList.remove('active');
-      document.getElementById('viewLadoB').classList.remove('active');
+      startSessionRec(false);
+      hideAllViews();
       document.getElementById('viewCinema').classList.add('active');
-      if (!STATE.cinemaLoaded) {
-        loadCinemaFromSheet(false);
+
+      const curr = currentLesson();
+      if (curr && curr.code) {
+        STATE.cinemaCode = curr.code;
+      }
+
+      if (!STATE.lbLoaded) {
+        renderCinemaPlaceholder('⏳ Carregando vídeos da aba 3_Lado_B_Midia...');
+        loadLadoBFromSheet(false);
       } else {
-        updateCinemaStats();
-        renderCinemaList();
+        renderCinemaSelector();
+        renderCinemaStage();
       }
     }
 
     function closeCinemaView() {
-      const iframe = document.getElementById('cinemaIframe');
-      if (iframe) {
-        iframe.src = '';
-        iframe.style.display = 'none';
-      }
-      const ph = document.getElementById('cinemaPlaceholder');
-      if (ph) ph.style.display = 'flex';
-      STATE.cinemaCurrentId = '';
-      document.getElementById('viewCinema').classList.remove('active');
+      clearCinemaPlayer();
+      hideAllViews();
       document.getElementById('viewSat').classList.add('active');
       syncRecButton();
       renderAll();
     }
 
-    function loadCinemaFromSheet(forceToast) {
-      const refBtn = document.getElementById('btnCinemaRefresh');
-      if (refBtn) refBtn.textContent = '⏳';
-
-      const handleSuccess = (res) => {
-        if (refBtn) refBtn.textContent = '🔄';
-        STATE.cinemaLoaded = true;
-        const rawList = Array.isArray(res) ? res : ((res && (res.videos || res.cinemaVideos || res.items)) || []);
-        STATE.cinemaVideos = normalizeCinemaList(rawList);
-        updateCinemaStats();
-        renderCinemaList();
-        if (forceToast) showToast('Vídeos Cinema FR atualizados!');
-      };
-
-      const handleFail = () => {
-        if (refBtn) refBtn.textContent = '🔄';
-        STATE.cinemaLoaded = true;
-        updateCinemaStats();
-        renderCinemaList();
-        if (forceToast) showToast('Não foi possível atualizar os vídeos da planilha.');
-      };
-
-      if (typeof google !== 'undefined' && google.script && google.script.run && typeof google.script.run.am_getCinemaData === 'function') {
-        google.script.run.withSuccessHandler(handleSuccess).withFailureHandler(handleFail).am_getCinemaData();
-      } else {
-        google.script.run
-          .withSuccessHandler(res => {
-            if (res && (Array.isArray(res.videos) || Array.isArray(res.cinemaVideos))) {
-              handleSuccess(res);
-            } else {
-              handleFail();
-            }
-          })
-          .withFailureHandler(handleFail)
-          .am_getLadoBData();
+    function clearCinemaPlayer() {
+      const wrap = document.getElementById('cinemaPlayerWrap');
+      if (wrap) {
+        wrap.innerHTML = '<div class="cin-placeholder"><div>🎬 Player pausado</div></div>';
       }
     }
 
-    function updateCinemaStats() {
-      const total = STATE.cinemaVideos.length;
-      const watched = STATE.cinemaVideos.filter(v => v.watched).length;
-      const tEl = document.getElementById('cinemaTotalCount');
-      const wEl = document.getElementById('cinemaWatchedCount');
-      const subEl = document.getElementById('cinemaBannerSub');
-      if (tEl) tEl.textContent = String(total);
-      if (wEl) wEl.textContent = watched + '/' + total;
-      if (subEl) subEl.textContent = total + ' vídeo(s) YouTube';
-    }
+    function renderCinemaSelector() {
+      const sel = document.getElementById('cinemaLessonSelect');
+      if (!sel) return;
 
-    function setCinemaFilter(f) {
-      STATE.cinemaFilter = f;
-      ['all', 'pending', 'done'].forEach(key => {
-        const id = 'cinFilt' + key.charAt(0).toUpperCase() + key.slice(1);
-        const btn = document.getElementById(id);
-        if (btn) btn.classList.toggle('active', key === f);
-      });
-      renderCinemaList();
-    }
+      const codesSet = new Set();
+      const orderedCodes = [];
 
-    function getCurrentCinemaVideo() {
-      return STATE.cinemaVideos.find(v => v.videoId === STATE.cinemaCurrentId) || null;
-    }
-
-    function playCinemaVideo(videoId) {
-      const vid = STATE.cinemaVideos.find(v => v.videoId === videoId);
-      if (!vid || !vid.videoId) {
-        showToast('ID do vídeo indisponível.');
-        return;
-      }
-      stopAudio();
-      pauseLadoBAudio();
-      stopTutorSpeech();
-      startSessionRec(false);
-
-      STATE.cinemaCurrentId = vid.videoId;
-      const iframe = document.getElementById('cinemaIframe');
-      const ph = document.getElementById('cinemaPlaceholder');
-      if (ph) ph.style.display = 'none';
-      if (iframe) {
-        iframe.style.display = 'block';
-        iframe.src = 'https://www.youtube.com/embed/' + encodeURIComponent(vid.videoId) + '?autoplay=1&rel=0';
-      }
-      syncCinemaBar();
-      renderCinemaList();
-    }
-
-    function syncCinemaBar() {
-      const vid = getCurrentCinemaVideo();
-      const titleEl = document.getElementById('cinemaNowTitle');
-      const btnWatched = document.getElementById('cinemaBtnWatched');
-      if (!vid) {
-        if (titleEl) titleEl.textContent = 'Nenhum vídeo selecionado';
-        if (btnWatched) btnWatched.textContent = '✓ Assistido';
-        return;
-      }
-      if (titleEl) titleEl.textContent = vid.code + ' • ' + vid.title;
-      if (btnWatched) btnWatched.textContent = vid.watched ? '✅ Assistido' : '✓ Assistido';
-    }
-
-    function toggleCurrentCinemaWatched() {
-      const vid = getCurrentCinemaVideo();
-      if (!vid) {
-        showToast('Selecione um vídeo primeiro.');
-        return;
-      }
-      toggleCinemaWatched(vid.videoId);
-    }
-
-    function toggleCinemaWatched(videoId) {
-      const vid = STATE.cinemaVideos.find(v => v.videoId === videoId);
-      if (!vid) return;
-      const nextVal = !vid.watched;
-      vid.watched = nextVal;
-      updateCinemaStats();
-      syncCinemaBar();
-      renderCinemaList();
-
-      if (typeof google !== 'undefined' && google.script && google.script.run && typeof google.script.run.am_toggleCinemaWatched === 'function') {
-        google.script.run
-          .withSuccessHandler(() => {
-            showToast(vid.code + (nextVal ? ' marcado como ✅ Assistido!' : ' desmarcado.'));
-          })
-          .withFailureHandler(err => {
-            vid.watched = !nextVal;
-            updateCinemaStats();
-            syncCinemaBar();
-            renderCinemaList();
-            showToast('Erro ao salvar na planilha: ' + err.message);
-          })
-          .am_toggleCinemaWatched(vid.videoId, nextVal, vid.row);
-      } else {
-        showToast(vid.code + (nextVal ? ' marcado como ✅ Assistido!' : ' desmarcado.'));
-      }
-    }
-
-    function openCurrentCinemaExternal() {
-      const vid = getCurrentCinemaVideo();
-      if (!vid) {
-        showToast('Selecione um vídeo primeiro.');
-        return;
-      }
-      const url = vid.url || ('https://www.youtube.com/watch?v=' + vid.videoId);
-      window.open(url, '_blank', 'noopener');
-    }
-
-    function renderCinemaList() {
-      const listEl = document.getElementById('cinemaList');
-      if (!listEl) return;
-      const q = String((document.getElementById('cinemaSearch') && document.getElementById('cinemaSearch').value) || '').trim().toLowerCase();
-
-      const filtered = STATE.cinemaVideos.filter(v => {
-        if (q) {
-          const hay = (v.code + ' ' + v.title + ' ' + v.videoId).toLowerCase();
-          if (hay.indexOf(q) === -1) return false;
+      STATE.lbItems.forEach(it => {
+        if (!codesSet.has(it.code)) {
+          codesSet.add(it.code);
+          orderedCodes.push({
+            code: it.code,
+            title: it.title || '',
+            hasVideo: Boolean(it.videoId || extractYouTubeIdClient(it.videoUrl))
+          });
         }
-        if (STATE.cinemaFilter === 'pending') return !v.watched;
-        if (STATE.cinemaFilter === 'done') return v.watched;
-        return true;
       });
 
-      if (!filtered.length) {
-        listEl.innerHTML = '<div class="lb-empty">Nenhum vídeo encontrado em 3_Lado_B_Midia (K10:M).</div>';
+      STATE.lessons.forEach(l => {
+        if (!codesSet.has(l.code)) {
+          codesSet.add(l.code);
+          orderedCodes.push({
+            code: l.code,
+            title: '',
+            hasVideo: false
+          });
+        }
+      });
+
+      if (!orderedCodes.length) {
+        sel.innerHTML = '<option value="L001">🎬 L001</option>';
         return;
       }
 
-      listEl.innerHTML = filtered.map(v => {
-        const isCurr = v.videoId === STATE.cinemaCurrentId;
+      if (!STATE.cinemaCode || !codesSet.has(STATE.cinemaCode)) {
+        const firstVid = orderedCodes.find(x => x.hasVideo);
+        STATE.cinemaCode = firstVid ? firstVid.code : orderedCodes[0].code;
+      }
+
+      sel.innerHTML = orderedCodes.map(item => {
+        const mark = item.hasVideo ? '🎬 ' : '○ ';
+        const label = mark + item.code + (item.title ? ' — ' + item.title : '');
+        return '<option value="' + item.code + '"' + (item.code === STATE.cinemaCode ? ' selected' : '') + '>' + escapeHtml(label) + '</option>';
+      }).join('');
+    }
+
+    function selectCinemaLesson(code) {
+      STATE.cinemaCode = String(code || '').trim().toUpperCase();
+      renderCinemaStage();
+    }
+
+    function renderCinemaPlaceholder(msg) {
+      const wrap = document.getElementById('cinemaPlayerWrap');
+      if (wrap) {
+        wrap.innerHTML = '<div class="cin-placeholder"><div>' + escapeHtml(msg) + '</div></div>';
+      }
+    }
+
+    function toggleCinemaFr() {
+      STATE.cinemaHideFr = !STATE.cinemaHideFr;
+      syncCinemaToggles();
+      renderCinemaScript();
+    }
+
+    function toggleCinemaPt() {
+      STATE.cinemaHidePt = !STATE.cinemaHidePt;
+      syncCinemaToggles();
+      renderCinemaScript();
+    }
+
+    function syncCinemaToggles() {
+      const bFr = document.getElementById('btnCinFr');
+      const bPt = document.getElementById('btnCinPt');
+      if (bFr) {
+        bFr.textContent = STATE.cinemaHideFr ? '🙈 FR' : '👁️ FR';
+        bFr.classList.toggle('hidden-pt', STATE.cinemaHideFr);
+      }
+      if (bPt) {
+        bPt.textContent = STATE.cinemaHidePt ? '🙈 PT' : '👁️ PT';
+        bPt.classList.toggle('hidden-pt', STATE.cinemaHidePt);
+      }
+    }
+
+    function renderCinemaStage() {
+      syncCinemaToggles();
+      const code = STATE.cinemaCode || 'L001';
+      const item = STATE.lbItems.find(x => x.code === code) || null;
+      const vidId = item ? (item.videoId || extractYouTubeIdClient(item.videoUrl)) : '';
+      const extLink = document.getElementById('cinemaExtLink');
+      const titleEl = document.getElementById('cinemaTitle');
+      const subEl = document.getElementById('cinemaSub');
+      const wrap = document.getElementById('cinemaPlayerWrap');
+
+      if (titleEl) {
+        titleEl.textContent = code + (item && item.title ? ' • ' + item.title : ' • Cena Assimil');
+      }
+
+      if (vidId) {
+        const watchUrl = (item && item.videoUrl && /^https?:\/\//i.test(item.videoUrl))
+          ? item.videoUrl
+          : ('https://www.youtube.com/watch?v=' + vidId);
+        if (extLink) {
+          extLink.href = watchUrl;
+          extLink.style.display = 'inline-flex';
+        }
+        if (subEl) {
+          subEl.textContent = 'YouTube Não Listado • ID: ' + vidId;
+        }
+        if (wrap) {
+          const embedSrc = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(vidId) + '?rel=0&modestbranding=1&playsinline=1';
+          wrap.innerHTML =
+            '<iframe src="' + embedSrc + '" title="Cinema ' + escapeHtml(code) + '" ' +
+            'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" ' +
+            'allowfullscreen></iframe>';
+        }
+      } else {
+        if (extLink) {
+          extLink.style.display = 'none';
+        }
+        if (subEl) {
+          subEl.textContent = 'Nenhum link de vídeo na Coluna K da aba 3_Lado_B_Midia para ' + code;
+        }
+        renderCinemaPlaceholder('🎬 Sem vídeo cadastrado para ' + code + ' na Coluna K da aba 3_Lado_B_Midia.');
+      }
+
+      renderCinemaScript();
+    }
+
+    function renderCinemaScript() {
+      const code = STATE.cinemaCode || 'L001';
+      const listEl = document.getElementById('cinemaScriptList');
+      const countEl = document.getElementById('cinemaLineCount');
+      if (!listEl) return;
+
+      const lessonObj = STATE.lessons.find(l => l.code === code);
+      const phrases = (lessonObj && Array.isArray(lessonObj.phrases)) ? lessonObj.phrases : [];
+
+      if (countEl) {
+        countEl.textContent = phrases.length + (phrases.length === 1 ? ' fala' : ' falas');
+      }
+
+      if (!phrases.length) {
+        listEl.innerHTML = '<div class="cin-line"><div class="cin-line-pt">Transcrição desta lição ainda não carregada na Aba 5.</div></div>';
+        return;
+      }
+
+      listEl.innerHTML = phrases.map((ph, idx) => {
+        const frStr = getTargetText(ph);
+        const ptStr = ph.pt || '';
         return (
-          '<div class="lb-card cinema-card' + (isCurr ? ' playing' : '') + '">' +
-            '<div class="lb-card-top">' +
-              '<span class="lb-code">' + escapeHtml(v.code) + '</span>' +
-              '<span class="lb-title">' + escapeHtml(v.title) + '</span>' +
-              '<span class="lb-status">' + (v.watched ? '✅ Visto' : '○ Novo') + '</span>' +
-            '</div>' +
-            '<div class="lb-tracks">' +
-              '<button class="lb-play-btn mus' + (isCurr ? ' active' : '') + '" onclick="playCinemaVideo(\'' + escapeHtml(v.videoId) + '\')">' +
-                (isCurr ? '🎬 Assistindo' : '▶ Assistir Vídeo') +
-              '</button>' +
-              '<button class="lb-chk-btn' + (v.watched ? ' heard' : '') + '" onclick="toggleCinemaWatched(\'' + escapeHtml(v.videoId) + '\')" title="Marcar como assistido">' +
-                (v.watched ? '✓ Assistido' : '○ Marcar') +
-              '</button>' +
-            '</div>' +
+          '<div class="cin-line">' +
+            '<div class="cin-line-fr' + (STATE.cinemaHideFr ? ' hidden-txt' : '') + '">' + (idx + 1) + '. ' + escapeHtml(frStr) + '</div>' +
+            (ptStr && ptStr !== '—' ? '<div class="cin-line-pt' + (STATE.cinemaHidePt ? ' hidden-txt' : '') + '">' + escapeHtml(ptStr) + '</div>' : '') +
           '</div>'
         );
       }).join('');
@@ -3748,7 +3792,7 @@
         .replace(/"/g, '&quot;');
     }
 
-    /* ===== TUTOR IA — MODO TURBO ===== */
+    /* ===== TUTOR IA — MODO TURBO NÍVEL 2 (VOZ INSTANTÂNEA OU NEURAL + MIC NATIVO) ===== */
     function toggleTutorVoiceMode() {
       stopTutorSpeech();
       STATE.tutorVoiceMode = STATE.tutorVoiceMode === 'fast' ? 'neural' : 'fast';
@@ -3800,10 +3844,9 @@
       unlockTutorAudioOnGesture();
       stopAudio();
       pauseLadoBAudio();
+      clearCinemaPlayer();
       startSessionRec(false);
-      document.getElementById('viewSat').classList.remove('active');
-      document.getElementById('viewLadoB').classList.remove('active');
-      document.getElementById('viewCinema').classList.remove('active');
+      hideAllViews();
       document.getElementById('viewTutor').classList.add('active');
       STATE.tutorRunning = true;
       syncTutorVoiceBtn();
@@ -3817,7 +3860,7 @@
       stopTutorSpeech();
       stopMicRecording(true);
       STATE.tutorRunning = false;
-      document.getElementById('viewTutor').classList.remove('active');
+      hideAllViews();
       document.getElementById('viewSat').classList.add('active');
       syncRecButton();
       renderAll();
@@ -3881,7 +3924,7 @@
         .withSuccessHandler(res => {
           STATE.tutorLoading = false;
           showTutorTyping(false);
-          const reply = res.reply || 'Bonjour ! Comment ça va ?';
+          const reply = res.reply || 'Bonjour !';
           const translation = res.translation || '';
           STATE.tutorHistory.push({ role: 'ai', text: reply, translation: translation });
           appendBubble('ai', reply, translation);
@@ -3985,7 +4028,7 @@
       const frVoices = voices.filter(v => /^fr(-|_|$)/i.test(v.lang || ''));
       if (!frVoices.length) return null;
       return (
-        frVoices.find(v => /google|natural|enhanced|premium|thomas|amelie|audrey|aurelie/i.test(v.name || '')) ||
+        frVoices.find(v => /google|natural|enhanced|premium|amelie|thomas|audrey|denise|henri/i.test(v.name || '')) ||
         frVoices.find(v => /fr-fr/i.test(v.lang || '')) ||
         frVoices[0]
       );
@@ -4101,6 +4144,7 @@
         .withSuccessHandler(res => {
           if (seq !== STATE.tutorSpeechSeq) return;
           if (!res || !res.ok || !res.base64) {
+            console.warn('TTS Gemini falhou, usando fallback nativo:', res && res.error);
             speakNativeFallback(clean);
             return;
           }
@@ -4135,7 +4179,7 @@
         .am_synthesizeFrenchAudio(clean);
     }
 
-    /* ===== MICROFONE TURBO ===== */
+    /* ===== MICROFONE TURBO (NATIVO INSTANTÂNEO COM FALLBACK GEMINI) ===== */
     function resetMicUi() {
       const btn = document.getElementById('micBtn');
       const inp = document.getElementById('chatInput');

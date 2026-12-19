@@ -1408,7 +1408,7 @@
       color: var(--green);
     }
 
-    /* ==================== VIEW 4: MODO CINEMA (YOUTUBE) ==================== */
+    /* ==================== VIEW 4: MODO CINEMA (YOUTUBE + CONTROLES HTML) ==================== */
     .cin-head-title {
       font-size: 13.5px;
       font-weight: 800;
@@ -1475,7 +1475,8 @@
       flex-shrink: 0;
     }
 
-    .cin-player-wrap iframe {
+    .cin-player-wrap iframe,
+    .cin-player-wrap #ytPlayerMount {
       width: 100%;
       height: 100%;
       border: 0;
@@ -1494,6 +1495,200 @@
       gap: 6px;
       color: var(--muted);
       font-size: 12.5px;
+    }
+
+    /* BARRA DE CONTROLES HTML DO CINEMA */
+    .cin-ctrl-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .cin-ctrl-card.hidden {
+      display: none;
+    }
+
+    .cin-timeline-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .cin-seek-wrap {
+      position: relative;
+      flex: 1;
+      height: 22px;
+      display: flex;
+      align-items: center;
+    }
+
+    .cin-seek-track {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 6px;
+      border-radius: 99px;
+      background: var(--surface-2);
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .cin-seek-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0%;
+      background: var(--rose);
+      border-radius: 99px;
+    }
+
+    .cin-ab-band {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0%;
+      width: 0%;
+      background: var(--amber);
+      opacity: 0.72;
+      display: none;
+    }
+
+    .cin-ab-band.show {
+      display: block;
+    }
+
+    .cin-seek-input {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      margin: 0;
+      height: 22px;
+      background: transparent;
+      accent-color: var(--rose);
+      cursor: pointer;
+    }
+
+    .cin-time-lbl {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      min-width: 78px;
+      text-align: right;
+    }
+
+    .cin-play-row {
+      display: grid;
+      grid-template-columns: 64px 1fr 64px 58px;
+      gap: 6px;
+    }
+
+    .cin-btn {
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+      transition: transform 0.1s ease, background 0.15s, border-color 0.15s;
+    }
+
+    .cin-btn:active {
+      transform: scale(0.97);
+    }
+
+    .cin-btn.primary {
+      background: var(--rose);
+      border-color: var(--rose);
+      color: #fff;
+      font-size: 13px;
+    }
+
+    .cin-btn.speed-hot {
+      background: var(--sky-soft);
+      border-color: var(--sky);
+      color: var(--sky);
+    }
+
+    .cin-ab-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto 38px;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .cin-ab-btn {
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      padding: 0 8px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cin-ab-btn.marked {
+      background: var(--amber-soft);
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+
+    .cin-loop-pill {
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cin-loop-pill.active {
+      background: var(--amber-soft);
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+
+    .cin-ab-clear {
+      height: 34px;
+      width: 38px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .cin-ab-clear.ready {
+      border-color: var(--red);
+      color: var(--red);
+      background: var(--red-soft);
     }
 
     .cin-meta-card {
@@ -1875,6 +2070,14 @@
       .cin-body { padding: 16px 22px; gap: 14px; }
       .cin-select, .cin-ext-btn { height: 44px; font-size: 14px; }
       .cin-player-wrap { max-width: 860px; width: 100%; align-self: center; border-radius: 16px; }
+      .cin-ctrl-card { max-width: 860px; width: 100%; align-self: center; padding: 13px 16px; gap: 10px; border-radius: 16px; }
+      .cin-time-lbl { font-size: 13px; min-width: 96px; }
+      .cin-play-row { grid-template-columns: 88px 1fr 88px 78px; gap: 9px; }
+      .cin-btn { height: 46px; font-size: 14px; border-radius: 12px; }
+      .cin-btn.primary { font-size: 15.5px; }
+      .cin-ab-row { grid-template-columns: 1fr 1fr auto 46px; gap: 9px; }
+      .cin-ab-btn, .cin-loop-pill, .cin-ab-clear { height: 40px; font-size: 13px; border-radius: 10px; }
+      .cin-ab-clear { width: 46px; font-size: 15px; }
       .cin-title { font-size: 16px; }
       .cin-sub { font-size: 13px; }
       .cin-watch-btn { padding: 5px 13px; font-size: 13px; }
@@ -2111,7 +2314,7 @@
       </div>
     </div>
 
-    <!-- ==================== VIEW 4: MODO CINEMA (YOUTUBE) ==================== -->
+    <!-- ==================== VIEW 4: MODO CINEMA (YOUTUBE + CONTROLES HTML) ==================== -->
     <div id="viewCinema" class="view">
       <div class="tutor-top">
         <button class="t-back" onclick="closeCinemaView()">← Saturação</button>
@@ -2131,6 +2334,34 @@
         <div id="cinemaPlayerWrap" class="cin-player-wrap">
           <div class="cin-placeholder">
             <div>🎬 Carregando vídeo da lição...</div>
+          </div>
+        </div>
+
+        <!-- BARRA DE CONTROLES HTML DO CINEMA (YOUTUBE IFRAME API) -->
+        <div id="cinControlsCard" class="cin-ctrl-card hidden">
+          <div class="cin-timeline-row">
+            <div class="cin-seek-wrap">
+              <div class="cin-seek-track">
+                <div id="cinProgFill" class="cin-seek-fill"></div>
+                <div id="cinAbBand" class="cin-ab-band"></div>
+              </div>
+              <input id="cinSeek" class="cin-seek-input" type="range" min="0" max="1000" value="0" oninput="seekCinema(this.value)" />
+            </div>
+            <div id="cinTimeText" class="cin-time-lbl">00:00 / 00:00</div>
+          </div>
+
+          <div class="cin-play-row">
+            <button class="cin-btn" onclick="skipCinema(-5)">⏪ -5s</button>
+            <button id="cinBtnPlay" class="cin-btn primary" onclick="toggleCinemaPlay()">▶ Play</button>
+            <button class="cin-btn" onclick="skipCinema(5)">+5s ⏩</button>
+            <button id="cinBtnSpeed" class="cin-btn" onclick="cycleCinemaSpeed()">1.0x</button>
+          </div>
+
+          <div class="cin-ab-row">
+            <button id="cinBtnA" class="cin-ab-btn" onclick="markCinemaA()">🅰️ Marcar A</button>
+            <button id="cinBtnB" class="cin-ab-btn" onclick="markCinemaB()">🅱️ Marcar B</button>
+            <div id="cinLoopPill" class="cin-loop-pill">🔁 Loop A–B</div>
+            <button id="cinBtnClearAB" class="cin-ab-clear" onclick="clearCinemaAB()" title="Limpar Loop A–B">✕</button>
           </div>
         </div>
 
@@ -2319,10 +2550,24 @@
       lbSpeeds: [1.0, 1.15, 1.25, 1.5, 0.85],
       lbSpeedIdx: 0,
 
-      // Cinema
+      // Cinema + YouTube IFrame API
       cinemaCode: '',
       cinemaHideFr: false,
-      cinemaHidePt: false
+      cinemaHidePt: false,
+      ytApiLoading: false,
+      ytApiReady: false,
+      ytPlayer: null,
+      ytPlayerReady: false,
+      ytPendingVidId: '',
+      cinPlaying: false,
+      cinDuration: 0,
+      cinCurrentTime: 0,
+      cinSpeeds: [1.0, 0.85, 0.75, 1.25],
+      cinSpeedIdx: 0,
+      cinLoopA: null,
+      cinLoopB: null,
+      cinLoopCount: 0,
+      cinPollTimer: null
     };
 
     function getTargetText(p) {
@@ -3024,7 +3269,6 @@
     function bindSatAudioEvents() {
       const el = STATE.satAudioEl;
       if (!el) return;
-      // Garante que o loop continue disparando mesmo com a tela bloqueada (quando requestAnimationFrame pausa)
       el.addEventListener('timeupdate', () => {
         if (STATE.isPlaying && !STATE.inPauseGap) {
           checkSatPlaybackBoundary(STATE.playToken);
@@ -3458,6 +3702,9 @@
       stopTutorSpeech();
       stopMicRecording(true);
       pauseLadoBAudio();
+      if (STATE.ytPlayer && STATE.ytPlayerReady) {
+        try { STATE.ytPlayer.pauseVideo(); } catch (e) {}
+      }
       STATE.tutorRunning = false;
       STATE.timerActive = false;
       const mins = (STATE.totalSeconds / 60).toFixed(2).replace('.', ',');
@@ -3919,7 +4166,33 @@
       if (heardBtn) heardBtn.classList.toggle('heard', Boolean(isHeard));
     }
 
-    /* ===== MODO CINEMA (PLAYER YOUTUBE NÃO LISTADO + CHECK ASSISTIDO + ROTEIRO) ===== */
+    /* ===== MODO CINEMA (YOUTUBE IFRAME API + CONTROLES HTML + LOOP A–B + CHECK ASSISTIDO) ===== */
+    function ensureYouTubeIframeAPI(onReadyCb) {
+      if (window.YT && typeof window.YT.Player === 'function') {
+        STATE.ytApiReady = true;
+        if (typeof onReadyCb === 'function') onReadyCb();
+        return;
+      }
+      if (!STATE.ytApiLoading) {
+        STATE.ytApiLoading = true;
+        const prev = window.onYouTubeIframeAPIReady;
+        window.onYouTubeIframeAPIReady = function() {
+          STATE.ytApiReady = true;
+          STATE.ytApiLoading = false;
+          if (typeof prev === 'function') { try { prev(); } catch (e) {} }
+          if (STATE.ytPendingVidId && document.getElementById('viewCinema').classList.contains('active')) {
+            const vid = STATE.ytPendingVidId;
+            STATE.ytPendingVidId = '';
+            mountYouTubePlayer(vid);
+          }
+        };
+        const tag = document.createElement('script');
+        tag.src = 'https://www.youtube.com/iframe_api';
+        tag.async = true;
+        document.head.appendChild(tag);
+      }
+    }
+
     function openCinemaView() {
       stopAudio();
       stopTutorSpeech();
@@ -3933,6 +4206,8 @@
       if (curr && curr.code) {
         STATE.cinemaCode = curr.code;
       }
+
+      ensureYouTubeIframeAPI();
 
       if (!STATE.lbLoaded) {
         renderCinemaPlaceholder('⏳ Carregando vídeos da aba 3_Lado_B_Midia...');
@@ -3951,11 +4226,299 @@
       renderAll();
     }
 
+    function stopCinemaPoll() {
+      if (STATE.cinPollTimer) {
+        clearInterval(STATE.cinPollTimer);
+        STATE.cinPollTimer = null;
+      }
+    }
+
     function clearCinemaPlayer() {
+      stopCinemaPoll();
+      STATE.ytPendingVidId = '';
+      STATE.ytPlayerReady = false;
+      STATE.cinPlaying = false;
+      STATE.cinDuration = 0;
+      STATE.cinCurrentTime = 0;
+      STATE.cinLoopA = null;
+      STATE.cinLoopB = null;
+      STATE.cinLoopCount = 0;
+      if (STATE.ytPlayer) {
+        try { STATE.ytPlayer.destroy(); } catch (e) {}
+        STATE.ytPlayer = null;
+      }
+      const ctrl = document.getElementById('cinControlsCard');
+      if (ctrl) ctrl.classList.add('hidden');
       const wrap = document.getElementById('cinemaPlayerWrap');
       if (wrap) {
         wrap.innerHTML = '<div class="cin-placeholder"><div>🎬 Player pausado</div></div>';
       }
+    }
+
+    function mountYouTubePlayer(vidId) {
+      stopCinemaPoll();
+      if (STATE.ytPlayer) {
+        try { STATE.ytPlayer.destroy(); } catch (e) {}
+        STATE.ytPlayer = null;
+      }
+      STATE.ytPlayerReady = false;
+      STATE.cinPlaying = false;
+      STATE.cinDuration = 0;
+      STATE.cinCurrentTime = 0;
+      STATE.cinSpeedIdx = 0;
+      STATE.cinLoopA = null;
+      STATE.cinLoopB = null;
+      STATE.cinLoopCount = 0;
+
+      const wrap = document.getElementById('cinemaPlayerWrap');
+      const ctrl = document.getElementById('cinControlsCard');
+      if (!wrap) return;
+
+      if (ctrl) ctrl.classList.remove('hidden');
+      syncCinemaControlsUI();
+
+      if (!(window.YT && typeof window.YT.Player === 'function')) {
+        STATE.ytPendingVidId = vidId;
+        wrap.innerHTML = '<div class="cin-placeholder"><div>⏳ Conectando controles do YouTube...</div></div>';
+        ensureYouTubeIframeAPI();
+        return;
+      }
+
+      wrap.innerHTML = '<div id="ytPlayerMount"></div>';
+      const playerVars = {
+        rel: 0,
+        modestbranding: 1,
+        playsinline: 1,
+        enablejsapi: 1
+      };
+      if (window.location && /^https?:/.test(window.location.origin || '')) {
+        playerVars.origin = window.location.origin;
+      }
+
+      STATE.ytPlayer = new window.YT.Player('ytPlayerMount', {
+        videoId: vidId,
+        playerVars: playerVars,
+        events: {
+          onReady: function(ev) {
+            STATE.ytPlayerReady = true;
+            try {
+              STATE.cinDuration = Number(ev.target.getDuration()) || 0;
+              ev.target.setPlaybackRate(STATE.cinSpeeds[STATE.cinSpeedIdx]);
+            } catch (e) {}
+            syncCinemaControlsUI();
+            startCinemaPoll();
+          },
+          onStateChange: function(ev) {
+            const YTS = window.YT && window.YT.PlayerState ? window.YT.PlayerState : {};
+            if (ev.data === YTS.PLAYING) {
+              STATE.cinPlaying = true;
+              startSessionRec(false);
+              try {
+                const d = Number(ev.target.getDuration()) || 0;
+                if (d > 0) STATE.cinDuration = d;
+              } catch (e) {}
+            } else if (ev.data === YTS.PAUSED || ev.data === YTS.ENDED) {
+              STATE.cinPlaying = false;
+              if (ev.data === YTS.ENDED && STATE.cinLoopA !== null && STATE.cinLoopB !== null) {
+                try {
+                  STATE.cinLoopCount++;
+                  ev.target.seekTo(STATE.cinLoopA, true);
+                  ev.target.playVideo();
+                } catch (e) {}
+              }
+            }
+            syncCinemaControlsUI();
+          },
+          onError: function() {
+            showToast('Não foi possível carregar este vídeo aqui. Use o botão ↗ YouTube.');
+          }
+        }
+      });
+    }
+
+    function startCinemaPoll() {
+      stopCinemaPoll();
+      STATE.cinPollTimer = setInterval(() => {
+        if (!STATE.ytPlayer || !STATE.ytPlayerReady) return;
+        try {
+          const curr = Number(STATE.ytPlayer.getCurrentTime()) || 0;
+          const dur = Number(STATE.ytPlayer.getDuration()) || STATE.cinDuration || 0;
+          STATE.cinCurrentTime = curr;
+          if (dur > 0) STATE.cinDuration = dur;
+
+          if (
+            STATE.cinLoopA !== null &&
+            STATE.cinLoopB !== null &&
+            STATE.cinLoopB > STATE.cinLoopA &&
+            STATE.cinPlaying &&
+            curr >= STATE.cinLoopB - 0.12
+          ) {
+            STATE.cinLoopCount++;
+            STATE.ytPlayer.seekTo(STATE.cinLoopA, true);
+            STATE.cinCurrentTime = STATE.cinLoopA;
+            syncCinemaABUI();
+          }
+          syncCinemaTimelineUI();
+        } catch (e) {}
+      }, 150);
+    }
+
+    function syncCinemaTimelineUI() {
+      const dur = STATE.cinDuration || 0;
+      const curr = STATE.cinCurrentTime || 0;
+      const pct = dur > 0 ? Math.max(0, Math.min(100, (curr / dur) * 100)) : 0;
+
+      const fill = document.getElementById('cinProgFill');
+      const seek = document.getElementById('cinSeek');
+      const timeTxt = document.getElementById('cinTimeText');
+      if (fill) fill.style.width = pct + '%';
+      if (seek) seek.value = Math.round(pct * 10);
+      if (timeTxt) timeTxt.textContent = fmtTime(curr) + ' / ' + fmtTime(dur);
+
+      const band = document.getElementById('cinAbBand');
+      if (band) {
+        if (dur > 0 && STATE.cinLoopA !== null && STATE.cinLoopB !== null && STATE.cinLoopB > STATE.cinLoopA) {
+          const leftPct = Math.max(0, Math.min(100, (STATE.cinLoopA / dur) * 100));
+          const rightPct = Math.max(leftPct, Math.min(100, (STATE.cinLoopB / dur) * 100));
+          band.style.left = leftPct + '%';
+          band.style.width = Math.max(1, rightPct - leftPct) + '%';
+          band.classList.add('show');
+        } else {
+          band.classList.remove('show');
+        }
+      }
+    }
+
+    function syncCinemaABUI() {
+      const btnA = document.getElementById('cinBtnA');
+      const btnB = document.getElementById('cinBtnB');
+      const pill = document.getElementById('cinLoopPill');
+      const btnClr = document.getElementById('cinBtnClearAB');
+      const hasA = STATE.cinLoopA !== null;
+      const hasB = STATE.cinLoopB !== null;
+      const loopOn = hasA && hasB && STATE.cinLoopB > STATE.cinLoopA;
+
+      if (btnA) {
+        btnA.textContent = hasA ? ('🅰️ ' + fmtTime(STATE.cinLoopA)) : '🅰️ Marcar A';
+        btnA.classList.toggle('marked', hasA);
+      }
+      if (btnB) {
+        btnB.textContent = hasB ? ('🅱️ ' + fmtTime(STATE.cinLoopB)) : '🅱️ Marcar B';
+        btnB.classList.toggle('marked', hasB);
+      }
+      if (pill) {
+        pill.classList.toggle('active', loopOn);
+        pill.textContent = loopOn
+          ? ('🔁 ' + Math.max(1, STATE.cinLoopCount) + 'ª')
+          : (hasA ? 'Marque B' : '🔁 Loop A–B');
+      }
+      if (btnClr) {
+        btnClr.classList.toggle('ready', hasA || hasB);
+      }
+    }
+
+    function syncCinemaControlsUI() {
+      const playBtn = document.getElementById('cinBtnPlay');
+      const spdBtn = document.getElementById('cinBtnSpeed');
+      if (playBtn) playBtn.textContent = STATE.cinPlaying ? '⏸ Pausar' : '▶ Play';
+      if (spdBtn) {
+        const spd = STATE.cinSpeeds[STATE.cinSpeedIdx];
+        spdBtn.textContent = spd.toFixed(2).replace(/0$/, '') + 'x';
+        spdBtn.classList.toggle('speed-hot', spd !== 1.0);
+      }
+      syncCinemaABUI();
+      syncCinemaTimelineUI();
+    }
+
+    function toggleCinemaPlay() {
+      if (!STATE.ytPlayer || !STATE.ytPlayerReady) {
+        showToast('Aguarde o player do YouTube carregar.');
+        return;
+      }
+      try {
+        if (STATE.cinPlaying) {
+          STATE.ytPlayer.pauseVideo();
+        } else {
+          STATE.ytPlayer.playVideo();
+        }
+      } catch (e) {}
+    }
+
+    function skipCinema(deltaSec) {
+      if (!STATE.ytPlayer || !STATE.ytPlayerReady) return;
+      try {
+        const curr = Number(STATE.ytPlayer.getCurrentTime()) || 0;
+        const dur = Number(STATE.ytPlayer.getDuration()) || STATE.cinDuration || 0;
+        const target = Math.max(0, dur > 0 ? Math.min(dur, curr + deltaSec) : Math.max(0, curr + deltaSec));
+        STATE.ytPlayer.seekTo(target, true);
+        STATE.cinCurrentTime = target;
+        syncCinemaTimelineUI();
+      } catch (e) {}
+    }
+
+    function seekCinema(val1000) {
+      if (!STATE.ytPlayer || !STATE.ytPlayerReady) return;
+      const dur = STATE.cinDuration || 0;
+      if (dur <= 0) return;
+      const target = (Number(val1000) / 1000) * dur;
+      try {
+        STATE.ytPlayer.seekTo(target, true);
+        STATE.cinCurrentTime = target;
+        syncCinemaTimelineUI();
+      } catch (e) {}
+    }
+
+    function cycleCinemaSpeed() {
+      STATE.cinSpeedIdx = (STATE.cinSpeedIdx + 1) % STATE.cinSpeeds.length;
+      const spd = STATE.cinSpeeds[STATE.cinSpeedIdx];
+      if (STATE.ytPlayer && STATE.ytPlayerReady) {
+        try { STATE.ytPlayer.setPlaybackRate(spd); } catch (e) {}
+      }
+      syncCinemaControlsUI();
+    }
+
+    function markCinemaA() {
+      if (!STATE.ytPlayer || !STATE.ytPlayerReady) return;
+      try {
+        const curr = Number(STATE.ytPlayer.getCurrentTime()) || 0;
+        STATE.cinLoopA = curr;
+        if (STATE.cinLoopB !== null && STATE.cinLoopB <= curr) {
+          STATE.cinLoopB = null;
+          STATE.cinLoopCount = 0;
+        }
+        syncCinemaControlsUI();
+        showToast('🅰️ Ponto A marcado em ' + fmtTime(curr) + '. Agora toque em 🅱️ no fim da fala!');
+      } catch (e) {}
+    }
+
+    function markCinemaB() {
+      if (!STATE.ytPlayer || !STATE.ytPlayerReady) return;
+      try {
+        const curr = Number(STATE.ytPlayer.getCurrentTime()) || 0;
+        if (STATE.cinLoopA === null) {
+          showToast('Marque o ponto 🅰️ primeiro no início da fala.');
+          return;
+        }
+        if (curr <= STATE.cinLoopA + 0.4) {
+          showToast('O ponto 🅱️ precisa estar depois do ponto 🅰️ (' + fmtTime(STATE.cinLoopA) + ').');
+          return;
+        }
+        STATE.cinLoopB = curr;
+        STATE.cinLoopCount = 1;
+        STATE.ytPlayer.seekTo(STATE.cinLoopA, true);
+        STATE.ytPlayer.playVideo();
+        syncCinemaControlsUI();
+        showToast('🔁 Loop A–B ativo: ' + fmtTime(STATE.cinLoopA) + ' → ' + fmtTime(STATE.cinLoopB));
+      } catch (e) {}
+    }
+
+    function clearCinemaAB() {
+      if (STATE.cinLoopA === null && STATE.cinLoopB === null) return;
+      STATE.cinLoopA = null;
+      STATE.cinLoopB = null;
+      STATE.cinLoopCount = 0;
+      syncCinemaControlsUI();
+      showToast('Loop A–B limpo.');
     }
 
     function renderCinemaSelector() {
@@ -4012,6 +4575,14 @@
     }
 
     function renderCinemaPlaceholder(msg) {
+      stopCinemaPoll();
+      if (STATE.ytPlayer) {
+        try { STATE.ytPlayer.destroy(); } catch (e) {}
+        STATE.ytPlayer = null;
+      }
+      STATE.ytPlayerReady = false;
+      const ctrl = document.getElementById('cinControlsCard');
+      if (ctrl) ctrl.classList.add('hidden');
       const wrap = document.getElementById('cinemaPlayerWrap');
       if (wrap) {
         wrap.innerHTML = '<div class="cin-placeholder"><div>' + escapeHtml(msg) + '</div></div>';
@@ -4094,7 +4665,6 @@
       const extLink = document.getElementById('cinemaExtLink');
       const titleEl = document.getElementById('cinemaTitle');
       const subEl = document.getElementById('cinemaSub');
-      const wrap = document.getElementById('cinemaPlayerWrap');
 
       if (titleEl) {
         titleEl.textContent = code + (item && item.title ? ' • ' + item.title : ' • Cena Assimil');
@@ -4111,13 +4681,7 @@
         if (subEl) {
           subEl.textContent = 'YouTube Não Listado • ID: ' + vidId;
         }
-        if (wrap) {
-          const embedSrc = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(vidId) + '?rel=0&modestbranding=1&playsinline=1';
-          wrap.innerHTML =
-            '<iframe src="' + embedSrc + '" title="Cinema ' + escapeHtml(code) + '" ' +
-            'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" ' +
-            'allowfullscreen></iframe>';
-        }
+        mountYouTubePlayer(vidId);
       } else {
         if (extLink) {
           extLink.style.display = 'none';

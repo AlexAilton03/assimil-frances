@@ -301,11 +301,11 @@
       width: 100%;
     }
 
-    /* 4 UTILITÁRIOS */
+    /* 5 UTILITÁRIOS (DRIVE, SRS, CORTE, TELA ATIVA, TEMA) */
     .util-row {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
       flex-shrink: 0;
     }
 
@@ -315,21 +315,34 @@
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 600;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 4px;
+      gap: 3px;
       white-space: nowrap;
       overflow: hidden;
+      padding: 0 3px;
     }
 
     .util-btn.on {
       border-color: var(--accent);
       background: var(--accent-soft);
       color: var(--accent);
+    }
+
+    .util-btn.srs-due {
+      border-color: var(--amber);
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .util-btn.wake-on {
+      border-color: var(--green);
+      background: var(--green-soft);
+      color: var(--green);
     }
 
     /* PAINEL DE CORTE INLINE */
@@ -462,7 +475,8 @@
     .meta-left, .meta-right {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
+      flex-wrap: wrap;
     }
 
     .chip {
@@ -509,6 +523,19 @@
       padding: 4px;
       gap: 5px;
       min-height: 64px;
+    }
+
+    .ipa-text {
+      font-size: 12px;
+      color: var(--muted);
+      opacity: 0.88;
+      font-style: italic;
+      line-height: 1.25;
+      letter-spacing: 0.2px;
+    }
+
+    .ipa-text.is-hidden {
+      display: none;
     }
 
     .fr-text {
@@ -1479,6 +1506,7 @@
       justify-content: space-between;
       gap: 8px;
       flex-shrink: 0;
+      flex-wrap: wrap;
     }
 
     .cin-title {
@@ -1495,8 +1523,34 @@
 
     .cin-toggles {
       display: flex;
+      align-items: center;
       gap: 6px;
       flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .cin-watch-btn {
+      padding: 4px 10px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+
+    .cin-watch-btn.watched {
+      background: var(--green-soft);
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    .cin-watch-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
     }
 
     .cin-script-box {
@@ -1717,6 +1771,11 @@
       .card-meta, .chip, .pt-toggle-btn { font-size: 12.5px; }
       .pt-toggle-btn { padding: 4px 11px; }
 
+      .ipa-text {
+        font-size: 15px;
+        line-height: 1.3;
+      }
+
       .fr-text {
         font-size: 26px;
         line-height: 1.32;
@@ -1818,6 +1877,7 @@
       .cin-player-wrap { max-width: 860px; width: 100%; align-self: center; border-radius: 16px; }
       .cin-title { font-size: 16px; }
       .cin-sub { font-size: 13px; }
+      .cin-watch-btn { padding: 5px 13px; font-size: 13px; }
       .cin-line-fr { font-size: 15px; }
       .cin-line-pt { font-size: 13px; }
     }
@@ -1868,12 +1928,13 @@
           </div>
         </div>
 
-        <!-- 4 UTILITÁRIOS -->
+        <!-- 5 UTILITÁRIOS -->
         <div class="util-row">
           <button class="util-btn" id="btnAudioStatus" onclick="document.getElementById('localMp3').click()">☁️ Drive</button>
           <input type="file" id="localMp3" accept="audio/*" style="display:none" onchange="handleLocalMp3(event)" />
           <button class="util-btn" id="btnSrsFilter" onclick="toggleSrsFilter()">🧠 SRS 0</button>
           <button class="util-btn" id="btnCutToggle" onclick="toggleCutDrawer()">✂️ Corte</button>
+          <button class="util-btn" id="btnWakeLock" onclick="toggleWakeLock()" title="Manter tela ativa durante o estudo">🔆 Tela</button>
           <button class="util-btn" id="btnTheme" onclick="toggleTheme()">☀️ Claro</button>
         </div>
 
@@ -1912,12 +1973,14 @@
               <span id="timeChip">0.0–0.0s</span>
             </div>
             <div class="meta-right">
+              <button id="btnToggleIpa" class="pt-toggle-btn" onclick="toggleIpaVisibility()">👁️ IPA</button>
               <button id="btnTogglePt" class="pt-toggle-btn" onclick="togglePtVisibility()">👁️ PT</button>
               <span id="srsChip" class="chip">Novo</span>
             </div>
           </div>
 
           <div id="phraseZone" class="phrase-zone">
+            <div id="ipaText" class="ipa-text is-hidden"></div>
             <div id="frText" class="fr-text">Carregando lições da planilha...</div>
             <div id="ptText" class="pt-text">Aguarde um instante</div>
             <div class="eq-wrap">
@@ -2074,9 +2137,10 @@
         <div class="cin-meta-card">
           <div>
             <div id="cinemaTitle" class="cin-title">Selecione uma lição</div>
-            <div id="cinemaSub" class="cin-sub">Vídeo vinculado na aba 3_Lado_B_Midia (Coluna K/L)</div>
+            <div id="cinemaSub" class="cin-sub">Vídeo vinculado na aba 3_Lado_B_Midia (Coluna K/L/M)</div>
           </div>
           <div class="cin-toggles">
+            <button id="btnCinWatched" class="cin-watch-btn" onclick="toggleCinemaWatched()" title="Marcar vídeo como assistido na planilha">○ Assistir</button>
             <button id="btnCinFr" class="pt-toggle-btn" onclick="toggleCinemaFr()">👁️ FR</button>
             <button id="btnCinPt" class="pt-toggle-btn" onclick="toggleCinemaPt()">👁️ PT</button>
           </div>
@@ -2189,8 +2253,11 @@
       lessons: [],
       lessonIdx: 0,
       phraseIdx: 0,
+      todayIso: '',
+      todayStr: '',
       srsOnly: false,
       hidePt: false,
+      showIpa: true,
       doneSet: new Set(),
       playMode: 'phrase',
       speeds: [1.0, 1.15, 1.3, 1.5, 1.65, 2.0, 0.85, 0.75],
@@ -2216,8 +2283,11 @@
       pauseTimeout: null,
       rafId: null,
       playToken: 0,
+      activeMediaSource: 'sat',
 
       audioCtx: null,
+      wakeLockSentinel: null,
+      keepScreenOn: false,
 
       tutorRemaining: 420,
       tutorRunning: false,
@@ -2259,6 +2329,27 @@
       return (p && (p.fr || p.de || p.text)) || '';
     }
 
+    function isPhraseSrsDue(p) {
+      if (!p) return false;
+      if (typeof p.srsDue === 'boolean') return p.srsDue;
+      return p.srs === 1 || p.srs === 2 || p.srs === 3;
+    }
+
+    function getNextSrsDate(lesson) {
+      if (!lesson || !lesson.phrases) return '';
+      let bestIso = '';
+      let bestBr = '';
+      lesson.phrases.forEach(p => {
+        if (p.srsNextIso && p.srsNextDate) {
+          if (!bestIso || p.srsNextIso < bestIso) {
+            bestIso = p.srsNextIso;
+            bestBr = p.srsNextDate;
+          }
+        }
+      });
+      return bestBr;
+    }
+
     function extractYouTubeIdClient(raw) {
       if (!raw) return '';
       const str = String(raw).trim();
@@ -2267,12 +2358,143 @@
       return m ? m[1] : '';
     }
 
+    /* ===== ÁUDIO EM SEGUNDO PLANO (MEDIA SESSION API + WAKE LOCK) ===== */
+    function initMediaSessionHandlers() {
+      if (!('mediaSession' in navigator)) return;
+      const safeSet = (action, handler) => {
+        try { navigator.mediaSession.setActionHandler(action, handler); } catch (e) {}
+      };
+      safeSet('play', () => {
+        if (STATE.activeMediaSource === 'ladob') {
+          if (!STATE.lbPlaying) toggleLadoBPlay();
+        } else {
+          if (!STATE.isPlaying) togglePlay();
+        }
+      });
+      safeSet('pause', () => {
+        if (STATE.activeMediaSource === 'ladob') {
+          if (STATE.lbPlaying) toggleLadoBPlay();
+        } else {
+          if (STATE.isPlaying) stopAudio();
+        }
+      });
+      safeSet('stop', () => {
+        stopAudio();
+        pauseLadoBAudio();
+      });
+      safeSet('previoustrack', () => {
+        if (STATE.activeMediaSource === 'ladob') skipLadoB(-15);
+        else movePhrase(-1);
+      });
+      safeSet('nexttrack', () => {
+        if (STATE.activeMediaSource === 'ladob') skipLadoB(15);
+        else movePhrase(1);
+      });
+      safeSet('seekbackward', () => {
+        if (STATE.activeMediaSource === 'ladob') skipLadoB(-15);
+        else restartPhrase();
+      });
+      safeSet('seekforward', () => {
+        if (STATE.activeMediaSource === 'ladob') skipLadoB(15);
+        else movePhrase(1);
+      });
+    }
+
+    function updateMediaSession(source, isPlaying) {
+      if (!('mediaSession' in navigator)) return;
+      STATE.activeMediaSource = source || STATE.activeMediaSource;
+      try {
+        let title = 'Assimil Francês';
+        let artist = '🇫🇷 Cockpit de Estudos';
+        let album = 'Saturação';
+
+        if (source === 'ladob' && STATE.lbCurrent) {
+          const ico = STATE.lbCurrent.type === 'music' ? '🎵 Canção' : '🎙️ Podcast';
+          title = STATE.lbCurrent.code + ' • ' + (STATE.lbCurrent.title || ico);
+          artist = ico + ' • Assimil Francês';
+          album = 'Lado B';
+        } else {
+          const l = currentLesson();
+          const p = currentPhrase();
+          title = p ? getTargetText(p) : (l ? l.code : 'Assimil Francês');
+          artist = '🇫🇷 Assimil Francês' + (l ? (' • ' + l.code) : '');
+          album = STATE.playMode === 'dialogue' ? 'Looping Diálogo' : 'Looping Frase';
+        }
+
+        if (typeof MediaMetadata !== 'undefined') {
+          navigator.mediaSession.metadata = new MediaMetadata({
+            title: title,
+            artist: artist,
+            album: album,
+            artwork: [
+              { src: 'icon.jpeg', sizes: '192x192', type: 'image/jpeg' },
+              { src: 'icon.jpeg', sizes: '512x512', type: 'image/jpeg' }
+            ]
+          });
+        }
+        navigator.mediaSession.playbackState = isPlaying ? 'playing' : 'paused';
+      } catch (e) {}
+    }
+
+    async function acquireWakeLock(silent) {
+      if (!('wakeLock' in navigator)) {
+        if (!silent) showToast('Este navegador não suporta bloqueio de tela ativa (Wake Lock).');
+        return false;
+      }
+      try {
+        if (STATE.wakeLockSentinel) {
+          try { await STATE.wakeLockSentinel.release(); } catch (e) {}
+        }
+        STATE.wakeLockSentinel = await navigator.wakeLock.request('screen');
+        STATE.wakeLockSentinel.addEventListener('release', () => {
+          STATE.wakeLockSentinel = null;
+        });
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function releaseWakeLock() {
+      if (STATE.wakeLockSentinel) {
+        try { await STATE.wakeLockSentinel.release(); } catch (e) {}
+        STATE.wakeLockSentinel = null;
+      }
+    }
+
+    async function toggleWakeLock() {
+      STATE.keepScreenOn = !STATE.keepScreenOn;
+      localStorage.setItem('am_wakelock_fr', STATE.keepScreenOn ? '1' : '0');
+      if (STATE.keepScreenOn) {
+        const ok = await acquireWakeLock(false);
+        if (!ok) {
+          STATE.keepScreenOn = false;
+          localStorage.setItem('am_wakelock_fr', '0');
+        } else {
+          showToast('🔆 Tela ativa ligada: o tablet não apaga durante o estudo.');
+        }
+      } else {
+        await releaseWakeLock();
+        showToast('🌙 Tela normal: pode apagar a tela que o áudio segue em segundo plano.');
+      }
+      syncWakeLockBtn();
+    }
+
+    function syncWakeLockBtn() {
+      const btn = document.getElementById('btnWakeLock');
+      if (!btn) return;
+      btn.classList.toggle('wake-on', STATE.keepScreenOn);
+      btn.textContent = STATE.keepScreenOn ? '🔆 Ativa' : '🔆 Tela';
+    }
+
     /* ===== INICIALIZAÇÃO ===== */
     window.addEventListener('DOMContentLoaded', () => {
       STATE.satAudioEl = document.getElementById('satAudioPlayer');
       STATE.tutorAudioEl = document.getElementById('tutorAudioPlayer');
       STATE.lbAudioEl = document.getElementById('ladoBAudioPlayer');
+      bindSatAudioEvents();
       bindLadoBAudioEvents();
+      initMediaSessionHandlers();
 
       if (localStorage.getItem('am_theme_fr') === 'light') {
         document.body.classList.add('light');
@@ -2281,16 +2503,31 @@
       if (localStorage.getItem('am_hide_pt_fr') === '1') {
         STATE.hidePt = true;
       }
+      if (localStorage.getItem('am_show_ipa_fr') === '0') {
+        STATE.showIpa = false;
+      }
+      if (localStorage.getItem('am_wakelock_fr') === '1') {
+        STATE.keepScreenOn = true;
+        acquireWakeLock(true);
+      }
       const savedVoice = localStorage.getItem('am_tutor_voice_fr');
       if (savedVoice === 'neural' || savedVoice === 'fast') {
         STATE.tutorVoiceMode = savedVoice;
       }
       syncTutorVoiceBtn();
+      syncWakeLockBtn();
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && STATE.keepScreenOn && !STATE.wakeLockSentinel) {
+          acquireWakeLock(true);
+        }
+      });
 
       if ('speechSynthesis' in window) {
         try { window.speechSynthesis.getVoices(); } catch (e) {}
       }
 
+      syncIpaToggleBtn();
       syncPtToggleBtn();
       syncRecButton();
       setInterval(tickClocks, 1000);
@@ -2298,6 +2535,25 @@
       // Pré-carrega catálogo Lado B / Cinema em segundo plano sem travar a tela principal
       setTimeout(() => loadLadoBFromSheet(false), 600);
     });
+
+    function toggleIpaVisibility() {
+      STATE.showIpa = !STATE.showIpa;
+      localStorage.setItem('am_show_ipa_fr', STATE.showIpa ? '1' : '0');
+      syncIpaToggleBtn();
+      const ipaEl = document.getElementById('ipaText');
+      const p = currentPhrase();
+      if (ipaEl) {
+        const hasIpa = Boolean(p && p.ipa);
+        ipaEl.classList.toggle('is-hidden', !STATE.showIpa || !hasIpa);
+      }
+    }
+
+    function syncIpaToggleBtn() {
+      const btn = document.getElementById('btnToggleIpa');
+      if (!btn) return;
+      btn.textContent = STATE.showIpa ? '👁️ IPA' : '🙈 IPA';
+      btn.classList.toggle('hidden-pt', !STATE.showIpa);
+    }
 
     function togglePtVisibility() {
       STATE.hidePt = !STATE.hidePt;
@@ -2318,6 +2574,8 @@
       google.script.run
         .withSuccessHandler(data => {
           STATE.lessons = data.lessons || [];
+          STATE.todayIso = data.todayIso || '';
+          STATE.todayStr = data.todayStr || '';
           const sel = document.getElementById('lessonSelect');
           sel.innerHTML = '';
           if (!STATE.lessons.length) {
@@ -2353,8 +2611,12 @@
       const l = currentLesson();
       if (!l) return [];
       if (!STATE.srsOnly) return l.phrases;
-      const filtered = l.phrases.filter(p => p.srs === 1 || p.srs === 2 || p.srs === 3 || p.srs === 0);
-      return filtered.length ? filtered : l.phrases;
+      const filtered = l.phrases.filter(p => isPhraseSrsDue(p));
+      if (!filtered.length) {
+        STATE.srsOnly = false;
+        return l.phrases;
+      }
+      return filtered;
     }
 
     function currentPhrase() {
@@ -2621,11 +2883,16 @@
 
       const p = list[STATE.phraseIdx];
       const allDone = list.every(item => STATE.doneSet.has(item.row));
-      const srsDue = l.phrases.filter(x => x.srs === 1 || x.srs === 2 || x.srs === 3).length;
+      const srsDue = l.phrases.filter(x => isPhraseSrsDue(x)).length;
+      const nextSrsDate = getNextSrsDate(l);
 
       const btnSrs = document.getElementById('btnSrsFilter');
       btnSrs.textContent = '🧠 SRS ' + srsDue;
       btnSrs.classList.toggle('on', STATE.srsOnly);
+      btnSrs.classList.toggle('srs-due', srsDue > 0 && !STATE.srsOnly);
+      btnSrs.title = srsDue > 0
+        ? (srsDue + ' revisão(ões) pendente(s) hoje')
+        : (nextSrsDate ? ('SRS em dia • Próxima: ' + nextSrsDate) : 'SRS em dia');
 
       const segBar = document.getElementById('segBar');
       segBar.innerHTML = list.map((item, i) => {
@@ -2639,7 +2906,9 @@
       const srsChip = document.getElementById('srsChip');
       srsChip.textContent = STATE.doneSet.has(p.row) ? '✅ Riscada' : (SRS_LABELS[p.srs] || 'Novo');
       srsChip.className = 'chip' + (STATE.doneSet.has(p.row) ? ' done-tag' : '');
+      srsChip.title = p.srsNextDate ? ('Próxima revisão: ' + p.srsNextDate) : '';
 
+      syncIpaToggleBtn();
       syncPtToggleBtn();
 
       const zone = document.getElementById('phraseZone');
@@ -2654,13 +2923,16 @@
           '</div>' +
           '</div>';
       } else {
+        const hideIpaCls = (!STATE.showIpa || !p.ipa) ? ' is-hidden' : '';
         zone.innerHTML =
+          '<div id="ipaText" class="ipa-text' + hideIpaCls + '"></div>' +
           '<div id="frText" class="fr-text' + (STATE.doneSet.has(p.row) ? ' crossed' : '') + '"></div>' +
           '<div id="ptText" class="pt-text' + (STATE.hidePt ? ' is-hidden' : '') + '"></div>' +
           '<div class="eq-wrap">' +
           '<div id="eqBars" class="eq-bars"><span></span><span></span><span></span><span></span></div>' +
           '<div class="audio-prog"><div id="audioProgFill" class="audio-prog-fill"></div></div>' +
           '</div>';
+        document.getElementById('ipaText').textContent = p.ipa || '';
         document.getElementById('frText').textContent = getTargetText(p);
         document.getElementById('ptText').textContent = p.pt;
       }
@@ -2698,8 +2970,13 @@
       const p = list[STATE.phraseIdx];
       if (!p) return;
 
+      const ipaEl = document.getElementById('ipaText');
       const frEl = document.getElementById('frText');
       const ptEl = document.getElementById('ptText');
+      if (ipaEl) {
+        ipaEl.textContent = p.ipa || '';
+        ipaEl.classList.toggle('is-hidden', !STATE.showIpa || !p.ipa);
+      }
       if (frEl) {
         frEl.textContent = getTargetText(p);
         frEl.className = 'fr-text' + (STATE.doneSet.has(p.row) ? ' crossed' : '');
@@ -2739,9 +3016,27 @@
         const btn = document.getElementById('srs' + g);
         if (btn) btn.classList.toggle('selected', p.srs === g);
       });
+
+      if (STATE.isPlaying) updateMediaSession('sat', true);
     }
 
-    /* ===== MOTOR DE ÁUDIO SEM DISTORÇÃO (LOOPING FRASE OU LOOPING DIÁLOGO CONTÍNUO) ===== */
+    /* ===== MOTOR DE ÁUDIO SEM DISTORÇÃO + SEGUNDO PLANO ===== */
+    function bindSatAudioEvents() {
+      const el = STATE.satAudioEl;
+      if (!el) return;
+      // Garante que o loop continue disparando mesmo com a tela bloqueada (quando requestAnimationFrame pausa)
+      el.addEventListener('timeupdate', () => {
+        if (STATE.isPlaying && !STATE.inPauseGap) {
+          checkSatPlaybackBoundary(STATE.playToken);
+        }
+      });
+      el.addEventListener('ended', () => {
+        if (STATE.isPlaying && !STATE.inPauseGap) {
+          checkSatPlaybackBoundary(STATE.playToken);
+        }
+      });
+    }
+
     function togglePlay() {
       if (STATE.isPlaying) {
         stopAudio();
@@ -2781,6 +3076,7 @@
       }
       STATE.fullStartFromZero = false;
       STATE.fullPlaying = true;
+      STATE.inPauseGap = false;
       renderAll();
 
       const speed = STATE.speeds[STATE.speedIdx];
@@ -2802,6 +3098,7 @@
       el.currentTime = start;
       const p = el.play();
       if (p && typeof p.catch === 'function') p.catch(() => {});
+      updateMediaSession('sat', true);
       renderLoopBanner();
       monitorPlayback(token);
     }
@@ -2833,13 +3130,14 @@
       el.currentTime = start;
       const playProm = el.play();
       if (playProm && typeof playProm.catch === 'function') playProm.catch(() => {});
+      updateMediaSession('sat', true);
       monitorPlayback(token);
     }
 
-    function monitorPlayback(token) {
-      if (!STATE.isPlaying || token !== STATE.playToken) return;
+    function checkSatPlaybackBoundary(token) {
+      if (!STATE.isPlaying || STATE.inPauseGap || token !== STATE.playToken) return false;
       const el = STATE.satAudioEl;
-      if (!el) return;
+      if (!el) return false;
 
       const curr = el.currentTime || 0;
       const span = Math.max(0.1, STATE.clipEndSec - STATE.clipStartSec);
@@ -2866,7 +3164,9 @@
       if (curr >= STATE.clipEndSec - 0.02 || el.ended) {
         el.pause();
         cancelAnimationFrame(STATE.rafId);
-        if (!STATE.isPlaying || token !== STATE.playToken) return;
+        if (!STATE.isPlaying || token !== STATE.playToken) return true;
+
+        STATE.inPauseGap = true;
 
         if (STATE.fullPlaying) {
           const chimed = checkLoopMilestone(STATE.fullLoopCount);
@@ -2876,7 +3176,7 @@
               playFullDialogue(false);
             }
           }, chimed ? 750 : 400);
-          return;
+          return true;
         }
 
         const p = currentPhrase();
@@ -2887,7 +3187,6 @@
         }
         checkLoopMilestone(STATE.phraseLoopCount);
 
-        STATE.inPauseGap = true;
         renderLoopBanner();
         const eq = document.getElementById('eqBars');
         if (eq) eq.className = 'eq-bars pausing';
@@ -2902,9 +3201,14 @@
           STATE.phraseLoopCount++;
           playPhraseLoopStep();
         }, gapMs);
-        return;
+        return true;
       }
+      return false;
+    }
 
+    function monitorPlayback(token) {
+      if (!STATE.isPlaying || token !== STATE.playToken) return;
+      if (checkSatPlaybackBoundary(token)) return;
       STATE.rafId = requestAnimationFrame(() => monitorPlayback(token));
     }
 
@@ -2923,6 +3227,7 @@
       const fill = document.getElementById('audioProgFill');
       if (eq) eq.className = 'eq-bars';
       if (fill) fill.style.width = '0%';
+      if (STATE.activeMediaSource === 'sat') updateMediaSession('sat', false);
       renderLoopBanner();
     }
 
@@ -3018,6 +3323,15 @@
 
     function toggleSrsFilter() {
       stopAudio();
+      const l = currentLesson();
+      const dueCount = l ? l.phrases.filter(x => isPhraseSrsDue(x)).length : 0;
+      if (!STATE.srsOnly && dueCount === 0) {
+        const nextDt = getNextSrsDate(l);
+        showToast(nextDt
+          ? ('✅ SRS em dia! Próxima revisão agendada para ' + nextDt + '.')
+          : '✅ SRS em dia! Nenhuma revisão pendente nesta lição.');
+        return;
+      }
       STATE.srsOnly = !STATE.srsOnly;
       STATE.phraseIdx = 0;
       STATE.phraseLoopCount = 0;
@@ -3034,7 +3348,16 @@
       const labelText = SRS_LABELS[g] || ('Nível ' + g);
       google.script.run
         .withSuccessHandler(res => {
-          showToast(res.syncedSheet ? labelText + ' gravado na Col. K (' + l.code + ')!' : labelText + ' registrado no app!');
+          if (res) {
+            p.srsNextDate = res.nextDate || '';
+            p.srsNextIso = res.nextIso || '';
+            p.srsDue = Boolean(res.srsDue);
+            renderAll();
+          }
+          const nextHint = (res && res.nextDate) ? (' • Próx. revisão: ' + res.nextDate) : '';
+          showToast(res && res.syncedSheet
+            ? (labelText + ' gravado na Col. K (' + l.code + ')' + nextHint + '!')
+            : (labelText + ' registrado no app!'));
         })
         .withFailureHandler(err => showToast('Erro SRS: ' + err.message))
         .am_saveSrsGrade(l.code, getTargetText(p), g, Math.max(0, (p.idx || 1) - 1));
@@ -3279,12 +3602,17 @@
       const musReady = STATE.lbItems.filter(x => x.musicFileId).length;
       const musHeard = STATE.lbItems.filter(x => x.musicHeard).length;
       const vidReady = STATE.lbItems.filter(x => x.videoId || extractYouTubeIdClient(x.videoUrl)).length;
+      const vidWatched = STATE.lbItems.filter(x => x.videoWatched).length;
 
       document.getElementById('lbPodCount').textContent = podHeard + '/' + (podReady || 50);
       document.getElementById('lbMusCount').textContent = musHeard + '/' + (musReady || 50);
       document.getElementById('ladoBBannerSub').textContent = '🎙️ ' + podReady + ' • 🎵 ' + musReady;
       const cinSub = document.getElementById('cinemaBannerSub');
-      if (cinSub) cinSub.textContent = vidReady > 0 ? (vidReady + ' vídeo(s) YouTube') : 'Vídeos YouTube';
+      if (cinSub) {
+        cinSub.textContent = vidReady > 0
+          ? (vidWatched + '/' + vidReady + ' assistido(s)')
+          : 'Vídeos YouTube';
+      }
     }
 
     function setLadoBFilter(f) {
@@ -3453,6 +3781,7 @@
       }
       startSessionRec(false);
       STATE.lbPlaying = true;
+      updateMediaSession('ladob', true);
       syncLadoBMiniPlayer();
       renderLadoBList();
     }
@@ -3470,17 +3799,20 @@
       });
       el.addEventListener('play', () => {
         STATE.lbPlaying = true;
+        updateMediaSession('ladob', true);
         syncLadoBMiniPlayer();
         renderLadoBList();
       });
       el.addEventListener('pause', () => {
         STATE.lbPlaying = false;
+        if (STATE.activeMediaSource === 'ladob') updateMediaSession('ladob', false);
         syncLadoBMiniPlayer();
         renderLadoBList();
       });
       el.addEventListener('ended', () => {
         if (!STATE.lbLoop) {
           STATE.lbPlaying = false;
+          if (STATE.activeMediaSource === 'ladob') updateMediaSession('ladob', false);
           syncLadoBMiniPlayer();
           renderLadoBList();
           showToast('Faixa concluída! Toque em ✓ para marcar como ouvida na planilha.');
@@ -3587,7 +3919,7 @@
       if (heardBtn) heardBtn.classList.toggle('heard', Boolean(isHeard));
     }
 
-    /* ===== MODO CINEMA (PLAYER YOUTUBE NÃO LISTADO + ROTEIRO) ===== */
+    /* ===== MODO CINEMA (PLAYER YOUTUBE NÃO LISTADO + CHECK ASSISTIDO + ROTEIRO) ===== */
     function openCinemaView() {
       stopAudio();
       stopTutorSpeech();
@@ -3639,7 +3971,8 @@
           orderedCodes.push({
             code: it.code,
             title: it.title || '',
-            hasVideo: Boolean(it.videoId || extractYouTubeIdClient(it.videoUrl))
+            hasVideo: Boolean(it.videoId || extractYouTubeIdClient(it.videoUrl)),
+            watched: Boolean(it.videoWatched)
           });
         }
       });
@@ -3650,7 +3983,8 @@
           orderedCodes.push({
             code: l.code,
             title: '',
-            hasVideo: false
+            hasVideo: false,
+            watched: false
           });
         }
       });
@@ -3666,7 +4000,7 @@
       }
 
       sel.innerHTML = orderedCodes.map(item => {
-        const mark = item.hasVideo ? '🎬 ' : '○ ';
+        const mark = item.watched ? '✅ ' : (item.hasVideo ? '🎬 ' : '○ ');
         const label = mark + item.code + (item.title ? ' — ' + item.title : '');
         return '<option value="' + item.code + '"' + (item.code === STATE.cinemaCode ? ' selected' : '') + '>' + escapeHtml(label) + '</option>';
       }).join('');
@@ -3696,6 +4030,48 @@
       renderCinemaScript();
     }
 
+    function syncCinemaWatchedBtn(item) {
+      const btn = document.getElementById('btnCinWatched');
+      if (!btn) return;
+      if (!item) {
+        btn.disabled = true;
+        btn.classList.remove('watched');
+        btn.textContent = '○ Assistir';
+        return;
+      }
+      btn.disabled = false;
+      const isW = Boolean(item.videoWatched);
+      btn.classList.toggle('watched', isW);
+      btn.textContent = isW ? '✓ Assistido' : '○ Assistir';
+    }
+
+    function toggleCinemaWatched() {
+      const code = STATE.cinemaCode || 'L001';
+      const item = STATE.lbItems.find(x => x.code === code);
+      if (!item) {
+        showToast('Lição ' + code + ' não encontrada na aba 3_Lado_B_Midia.');
+        return;
+      }
+      const newVal = !item.videoWatched;
+      item.videoWatched = newVal;
+      syncCinemaWatchedBtn(item);
+      updateLadoBStats();
+      renderCinemaSelector();
+
+      google.script.run
+        .withSuccessHandler(() => {
+          showToast('🎬 Cinema ' + code + (newVal ? ' marcado como ✓ Assistido na Col. M!' : ' desmarcado.'));
+        })
+        .withFailureHandler(err => {
+          item.videoWatched = !newVal;
+          syncCinemaWatchedBtn(item);
+          updateLadoBStats();
+          renderCinemaSelector();
+          showToast('Erro ao salvar Cinema na planilha: ' + err.message);
+        })
+        .am_toggleLadoBHeard(code, 'video', newVal);
+    }
+
     function syncCinemaToggles() {
       const bFr = document.getElementById('btnCinFr');
       const bPt = document.getElementById('btnCinPt');
@@ -3713,6 +4089,7 @@
       syncCinemaToggles();
       const code = STATE.cinemaCode || 'L001';
       const item = STATE.lbItems.find(x => x.code === code) || null;
+      syncCinemaWatchedBtn(item);
       const vidId = item ? (item.videoId || extractYouTubeIdClient(item.videoUrl)) : '';
       const extLink = document.getElementById('cinemaExtLink');
       const titleEl = document.getElementById('cinemaTitle');
@@ -3872,7 +4249,7 @@
       const p = l.phrases[STATE.tutorTargetIdx % l.phrases.length];
       document.getElementById('targetTag').textContent =
         '🎯 Frase-Alvo ' + ((STATE.tutorTargetIdx % l.phrases.length) + 1) + '/' + l.phrases.length +
-        ((p.srs === 1 || p.srs === 2 || p.srs === 3) ? ' 🔥' : '');
+        (isPhraseSrsDue(p) ? ' 🔥' : '');
       document.getElementById('targetFr').textContent = getTargetText(p);
       document.getElementById('targetPt').textContent = p.pt;
     }
@@ -3919,7 +4296,7 @@
       if (!l) return;
       STATE.tutorLoading = true;
       showTutorTyping(true);
-      const prio = l.phrases.filter(p => p.srs === 1 || p.srs === 2 || p.srs === 3);
+      const prio = l.phrases.filter(p => isPhraseSrsDue(p));
       google.script.run
         .withSuccessHandler(res => {
           STATE.tutorLoading = false;
@@ -3937,8 +4314,8 @@
         })
         .am_tutorChat({
           lessonCode: l.code,
-          phrases: l.phrases.map(p => ({ fr: getTargetText(p), pt: p.pt })),
-          priorityPhrases: prio.map(p => ({ fr: getTargetText(p) })),
+          phrases: l.phrases.map(p => ({ de: getTargetText(p), fr: getTargetText(p), pt: p.pt })),
+          priorityPhrases: prio.map(p => ({ de: getTargetText(p), fr: getTargetText(p) })),
           history: STATE.tutorHistory,
           userMessage: userMsg,
           remainingSec: STATE.tutorRemaining
@@ -4129,6 +4506,39 @@
       }
     }
 
+    function handleTtsResponse(res, clean, seq) {
+      if (seq !== STATE.tutorSpeechSeq) return;
+      if (!res || !res.ok || !res.base64) {
+        console.warn('TTS Gemini falhou, usando fallback nativo:', res && res.error);
+        speakNativeFallback(clean);
+        return;
+      }
+      try {
+        const built = buildAudioBufferFromGemini(res.mime, res.base64);
+        ensureAudioCtx();
+        STATE.audioCtx.decodeAudioData(
+          built.buffer.slice(0),
+          decoded => {
+            if (seq !== STATE.tutorSpeechSeq) return;
+            const src = STATE.audioCtx.createBufferSource();
+            src.buffer = decoded;
+            src.connect(STATE.audioCtx.destination);
+            src.onended = () => {
+              if (STATE.tutorSourceNode === src) STATE.tutorSourceNode = null;
+            };
+            STATE.tutorSourceNode = src;
+            src.start(0);
+          },
+          () => {
+            if (seq !== STATE.tutorSpeechSeq) return;
+            playTutorViaHtmlAudio(built.buffer, built.mime, clean, seq);
+          }
+        );
+      } catch (e) {
+        speakNativeFallback(clean);
+      }
+    }
+
     function speakFrench(text) {
       const clean = String(text || '').replace(/\([^)]*\)/g, '').trim();
       if (!clean) return;
@@ -4141,42 +4551,17 @@
 
       const seq = ++STATE.tutorSpeechSeq;
       google.script.run
-        .withSuccessHandler(res => {
-          if (seq !== STATE.tutorSpeechSeq) return;
-          if (!res || !res.ok || !res.base64) {
-            console.warn('TTS Gemini falhou, usando fallback nativo:', res && res.error);
-            speakNativeFallback(clean);
-            return;
-          }
-          try {
-            const built = buildAudioBufferFromGemini(res.mime, res.base64);
-            ensureAudioCtx();
-            STATE.audioCtx.decodeAudioData(
-              built.buffer.slice(0),
-              decoded => {
-                if (seq !== STATE.tutorSpeechSeq) return;
-                const src = STATE.audioCtx.createBufferSource();
-                src.buffer = decoded;
-                src.connect(STATE.audioCtx.destination);
-                src.onended = () => {
-                  if (STATE.tutorSourceNode === src) STATE.tutorSourceNode = null;
-                };
-                STATE.tutorSourceNode = src;
-                src.start(0);
-              },
-              () => {
-                if (seq !== STATE.tutorSpeechSeq) return;
-                playTutorViaHtmlAudio(built.buffer, built.mime, clean, seq);
-              }
-            );
-          } catch (e) {
-            speakNativeFallback(clean);
-          }
-        })
+        .withSuccessHandler(res => handleTtsResponse(res, clean, seq))
         .withFailureHandler(() => {
-          if (seq === STATE.tutorSpeechSeq) speakNativeFallback(clean);
+          if (seq !== STATE.tutorSpeechSeq) return;
+          google.script.run
+            .withSuccessHandler(res => handleTtsResponse(res, clean, seq))
+            .withFailureHandler(() => {
+              if (seq === STATE.tutorSpeechSeq) speakNativeFallback(clean);
+            })
+            .am_synthesizeFrenchAudio(clean);
         })
-        .am_synthesizeFrenchAudio(clean);
+        .am_synthesizeGermanAudio(clean);
     }
 
     /* ===== MICROFONE TURBO (NATIVO INSTANTÂNEO COM FALLBACK GEMINI) ===== */
@@ -4347,21 +4732,27 @@
             reader.onloadend = () => {
               const dataUrl = String(reader.result || '');
               const b64 = dataUrl.split(',')[1] || '';
+              const onTransOk = res => {
+                resetMicUi();
+                if (res && res.ok && res.text) {
+                  inp.value = res.text;
+                  sendTutorMsg();
+                } else {
+                  showToast((res && res.error) ? ('Microfone: ' + res.error) : 'Não consegui entender o áudio. Tente falar mais perto do microfone.');
+                }
+              };
               google.script.run
-                .withSuccessHandler(res => {
-                  resetMicUi();
-                  if (res && res.ok && res.text) {
-                    inp.value = res.text;
-                    sendTutorMsg();
-                  } else {
-                    showToast((res && res.error) ? ('Microfone: ' + res.error) : 'Não consegui entender o áudio. Tente falar mais perto do microfone.');
-                  }
+                .withSuccessHandler(onTransOk)
+                .withFailureHandler(() => {
+                  google.script.run
+                    .withSuccessHandler(onTransOk)
+                    .withFailureHandler(err => {
+                      resetMicUi();
+                      showToast('Erro ao transcrever fala: ' + err.message);
+                    })
+                    .am_transcribeFrenchAudio(b64, finalMime);
                 })
-                .withFailureHandler(err => {
-                  resetMicUi();
-                  showToast('Erro ao transcrever fala: ' + err.message);
-                })
-                .am_transcribeFrenchAudio(b64, finalMime);
+                .am_transcribeGermanAudio(b64, finalMime);
             };
             reader.readAsDataURL(blob);
           };
@@ -4400,7 +4791,7 @@
         })
         .am_tutorEvaluate({
           lessonCode: l ? l.code : 'L001',
-          phrases: l ? l.phrases.map(p => ({ fr: getTargetText(p) })) : [],
+          phrases: l ? l.phrases.map(p => ({ de: getTargetText(p), fr: getTargetText(p) })) : [],
           history: STATE.tutorHistory
         });
     }
@@ -4441,3 +4832,4 @@
   </script>
 </body>
 </html>
+<!-- === FIM DO ARQUIVO index.html === -->

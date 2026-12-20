@@ -11,6 +11,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="stylesheet" href="cockpit_modulos.css" />
   <style>
     :root {
       --bg: #0b1120;
@@ -538,7 +539,7 @@
       display: none;
     }
 
-    .fr-text {
+    .de-text {
       font-size: 18px;
       font-weight: 700;
       line-height: 1.25;
@@ -546,7 +547,7 @@
       transition: 0.2s;
     }
 
-    .fr-text.crossed {
+    .de-text.crossed {
       text-decoration: line-through;
       color: var(--green);
       opacity: 0.85;
@@ -945,7 +946,7 @@
 
     .target-text { min-width: 0; flex: 1; }
     .target-tag { font-size: 10px; font-weight: 700; color: var(--accent); }
-    .target-fr { font-size: 13.5px; font-weight: 700; margin-top: 2px; }
+    .target-de { font-size: 13.5px; font-weight: 700; margin-top: 2px; }
     .target-pt { font-size: 11px; color: var(--muted); }
     .target-btns { display: flex; gap: 5px; flex-shrink: 0; }
 
@@ -1777,7 +1778,7 @@
       gap: 2px;
     }
 
-    .cin-line-fr {
+    .cin-line-de {
       font-size: 13px;
       font-weight: 700;
       color: var(--text);
@@ -1788,7 +1789,7 @@
       color: var(--muted);
     }
 
-    .cin-line-fr.hidden-txt,
+    .cin-line-de.hidden-txt,
     .cin-line-pt.hidden-txt {
       display: none;
     }
@@ -1971,7 +1972,7 @@
         line-height: 1.3;
       }
 
-      .fr-text {
+      .de-text {
         font-size: 26px;
         line-height: 1.32;
       }
@@ -2030,7 +2031,7 @@
       .t-clock { font-size: 14.5px; padding: 6px 14px; }
       .target-strip { margin: 12px 18px 0; padding: 12px 16px; }
       .target-tag { font-size: 12px; }
-      .target-fr { font-size: 16px; }
+      .target-de { font-size: 16px; }
       .target-pt { font-size: 13px; }
       .mini-b { height: 38px; padding: 0 14px; font-size: 13px; }
       .chat-box { padding: 14px 18px; gap: 10px; }
@@ -2081,7 +2082,7 @@
       .cin-title { font-size: 16px; }
       .cin-sub { font-size: 13px; }
       .cin-watch-btn { padding: 5px 13px; font-size: 13px; }
-      .cin-line-fr { font-size: 15px; }
+      .cin-line-de { font-size: 15px; }
       .cin-line-pt { font-size: 13px; }
     }
   </style>
@@ -2184,7 +2185,7 @@
 
           <div id="phraseZone" class="phrase-zone">
             <div id="ipaText" class="ipa-text is-hidden"></div>
-            <div id="frText" class="fr-text">Carregando lições da planilha...</div>
+            <div id="deText" class="de-text">Carregando lições da planilha...</div>
             <div id="ptText" class="pt-text">Aguarde um instante</div>
             <div class="eq-wrap">
               <div id="eqBars" class="eq-bars"><span></span><span></span><span></span><span></span></div>
@@ -2249,7 +2250,7 @@
       <div class="target-strip">
         <div class="target-text">
           <div id="targetTag" class="target-tag">🎯 Frase-Alvo 1/1</div>
-          <div id="targetFr" class="target-fr">—</div>
+          <div id="targetDe" class="target-de">—</div>
           <div id="targetPt" class="target-pt">—</div>
         </div>
         <div class="target-btns">
@@ -2372,7 +2373,7 @@
           </div>
           <div class="cin-toggles">
             <button id="btnCinWatched" class="cin-watch-btn" onclick="toggleCinemaWatched()" title="Marcar vídeo como assistido na planilha">○ Assistir</button>
-            <button id="btnCinFr" class="pt-toggle-btn" onclick="toggleCinemaFr()">👁️ FR</button>
+            <button id="btnCinDe" class="pt-toggle-btn" onclick="toggleCinemaDe()">👁️ FR</button>
             <button id="btnCinPt" class="pt-toggle-btn" onclick="toggleCinemaPt()">👁️ PT</button>
           </div>
         </div>
@@ -2421,7 +2422,8 @@
 
   <script>
     /* ===== PONTE GITHUB PAGES → GOOGLE APPS SCRIPT (FRANCÊS) ===== */
-    const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbxQVj8hkPQlH8voX-bH_vEC66v8u3Me1-DuWcdr5iwTKASf3n9l1y7uf3z-dZOcsJgHJg/exec';
+    /* SUBSTITUA pela URL do Web App publicado do AppMobile.gs da planilha de Francês */
+    const GAS_API_URL = 'COLE_AQUI_A_URL_DO_WEB_APP_DE_FRANCES/exec';
 
     if (typeof google === 'undefined' || !google.script || !google.script.run) {
       window.google = window.google || {};
@@ -2552,7 +2554,7 @@
 
       // Cinema + YouTube IFrame API
       cinemaCode: '',
-      cinemaHideFr: false,
+      cinemaHideDe: false,
       cinemaHidePt: false,
       ytApiLoading: false,
       ytApiReady: false,
@@ -2571,7 +2573,7 @@
     };
 
     function getTargetText(p) {
-      return (p && (p.fr || p.de || p.text)) || '';
+      return (p && (p.de || p.fr || p.text)) || '';
     }
 
     function isPhraseSrsDue(p) {
@@ -2777,7 +2779,6 @@
       syncRecButton();
       setInterval(tickClocks, 1000);
       loadFromSheet();
-      // Pré-carrega catálogo Lado B / Cinema em segundo plano sem travar a tela principal
       setTimeout(() => loadLadoBFromSheet(false), 600);
     });
 
@@ -2824,7 +2825,7 @@
           const sel = document.getElementById('lessonSelect');
           sel.innerHTML = '';
           if (!STATE.lessons.length) {
-            document.getElementById('frText').textContent = 'Nenhuma lição encontrada na aba 5_Transcricao_Cobertura.';
+            document.getElementById('deText').textContent = 'Nenhuma lição encontrada na aba 5_Transcricao_Cobertura.';
             document.getElementById('ptText').textContent = 'Verifique se há dados a partir da linha 6.';
             return;
           }
@@ -3171,14 +3172,14 @@
         const hideIpaCls = (!STATE.showIpa || !p.ipa) ? ' is-hidden' : '';
         zone.innerHTML =
           '<div id="ipaText" class="ipa-text' + hideIpaCls + '"></div>' +
-          '<div id="frText" class="fr-text' + (STATE.doneSet.has(p.row) ? ' crossed' : '') + '"></div>' +
+          '<div id="deText" class="de-text' + (STATE.doneSet.has(p.row) ? ' crossed' : '') + '"></div>' +
           '<div id="ptText" class="pt-text' + (STATE.hidePt ? ' is-hidden' : '') + '"></div>' +
           '<div class="eq-wrap">' +
           '<div id="eqBars" class="eq-bars"><span></span><span></span><span></span><span></span></div>' +
           '<div class="audio-prog"><div id="audioProgFill" class="audio-prog-fill"></div></div>' +
           '</div>';
         document.getElementById('ipaText').textContent = p.ipa || '';
-        document.getElementById('frText').textContent = getTargetText(p);
+        document.getElementById('deText').textContent = getTargetText(p);
         document.getElementById('ptText').textContent = p.pt;
       }
 
@@ -3216,15 +3217,15 @@
       if (!p) return;
 
       const ipaEl = document.getElementById('ipaText');
-      const frEl = document.getElementById('frText');
+      const deEl = document.getElementById('deText');
       const ptEl = document.getElementById('ptText');
       if (ipaEl) {
         ipaEl.textContent = p.ipa || '';
         ipaEl.classList.toggle('is-hidden', !STATE.showIpa || !p.ipa);
       }
-      if (frEl) {
-        frEl.textContent = getTargetText(p);
-        frEl.className = 'fr-text' + (STATE.doneSet.has(p.row) ? ' crossed' : '');
+      if (deEl) {
+        deEl.textContent = getTargetText(p);
+        deEl.className = 'de-text' + (STATE.doneSet.has(p.row) ? ' crossed' : '');
       }
       if (ptEl) {
         ptEl.textContent = p.pt;
@@ -3304,7 +3305,7 @@
         playFullDialogue(true);
       } else {
         STATE.phraseLoopCount = 1;
-        if (!document.getElementById('frText')) renderAll();
+        if (!document.getElementById('deText')) renderAll();
         playPhraseLoopStep();
       }
     }
@@ -4589,8 +4590,8 @@
       }
     }
 
-    function toggleCinemaFr() {
-      STATE.cinemaHideFr = !STATE.cinemaHideFr;
+    function toggleCinemaDe() {
+      STATE.cinemaHideDe = !STATE.cinemaHideDe;
       syncCinemaToggles();
       renderCinemaScript();
     }
@@ -4644,11 +4645,11 @@
     }
 
     function syncCinemaToggles() {
-      const bFr = document.getElementById('btnCinFr');
+      const bDe = document.getElementById('btnCinDe');
       const bPt = document.getElementById('btnCinPt');
-      if (bFr) {
-        bFr.textContent = STATE.cinemaHideFr ? '🙈 FR' : '👁️ FR';
-        bFr.classList.toggle('hidden-pt', STATE.cinemaHideFr);
+      if (bDe) {
+        bDe.textContent = STATE.cinemaHideDe ? '🙈 FR' : '👁️ FR';
+        bDe.classList.toggle('hidden-pt', STATE.cinemaHideDe);
       }
       if (bPt) {
         bPt.textContent = STATE.cinemaHidePt ? '🙈 PT' : '👁️ PT';
@@ -4714,11 +4715,11 @@
       }
 
       listEl.innerHTML = phrases.map((ph, idx) => {
-        const frStr = getTargetText(ph);
+        const deStr = getTargetText(ph);
         const ptStr = ph.pt || '';
         return (
           '<div class="cin-line">' +
-            '<div class="cin-line-fr' + (STATE.cinemaHideFr ? ' hidden-txt' : '') + '">' + (idx + 1) + '. ' + escapeHtml(frStr) + '</div>' +
+            '<div class="cin-line-de' + (STATE.cinemaHideDe ? ' hidden-txt' : '') + '">' + (idx + 1) + '. ' + escapeHtml(deStr) + '</div>' +
             (ptStr && ptStr !== '—' ? '<div class="cin-line-pt' + (STATE.cinemaHidePt ? ' hidden-txt' : '') + '">' + escapeHtml(ptStr) + '</div>' : '') +
           '</div>'
         );
@@ -4814,7 +4815,7 @@
       document.getElementById('targetTag').textContent =
         '🎯 Frase-Alvo ' + ((STATE.tutorTargetIdx % l.phrases.length) + 1) + '/' + l.phrases.length +
         (isPhraseSrsDue(p) ? ' 🔥' : '');
-      document.getElementById('targetFr').textContent = getTargetText(p);
+      document.getElementById('targetDe').textContent = getTargetText(p);
       document.getElementById('targetPt').textContent = p.pt;
     }
 
@@ -4878,8 +4879,8 @@
         })
         .am_tutorChat({
           lessonCode: l.code,
-          phrases: l.phrases.map(p => ({ de: getTargetText(p), fr: getTargetText(p), pt: p.pt })),
-          priorityPhrases: prio.map(p => ({ de: getTargetText(p), fr: getTargetText(p) })),
+          phrases: l.phrases.map(p => ({ de: getTargetText(p), pt: p.pt })),
+          priorityPhrases: prio.map(p => ({ de: getTargetText(p) })),
           history: STATE.tutorHistory,
           userMessage: userMsg,
           remainingSec: STATE.tutorRemaining
@@ -4969,7 +4970,7 @@
       const frVoices = voices.filter(v => /^fr(-|_|$)/i.test(v.lang || ''));
       if (!frVoices.length) return null;
       return (
-        frVoices.find(v => /google|natural|enhanced|premium|amelie|thomas|audrey|denise|henri/i.test(v.name || '')) ||
+        frVoices.find(v => /google|natural|enhanced|premium|amelie|thomas|aurelie|paul/i.test(v.name || '')) ||
         frVoices.find(v => /fr-fr/i.test(v.lang || '')) ||
         frVoices[0]
       );
@@ -5117,13 +5118,7 @@
       google.script.run
         .withSuccessHandler(res => handleTtsResponse(res, clean, seq))
         .withFailureHandler(() => {
-          if (seq !== STATE.tutorSpeechSeq) return;
-          google.script.run
-            .withSuccessHandler(res => handleTtsResponse(res, clean, seq))
-            .withFailureHandler(() => {
-              if (seq === STATE.tutorSpeechSeq) speakNativeFallback(clean);
-            })
-            .am_synthesizeFrenchAudio(clean);
+          if (seq === STATE.tutorSpeechSeq) speakNativeFallback(clean);
         })
         .am_synthesizeGermanAudio(clean);
     }
@@ -5296,25 +5291,19 @@
             reader.onloadend = () => {
               const dataUrl = String(reader.result || '');
               const b64 = dataUrl.split(',')[1] || '';
-              const onTransOk = res => {
-                resetMicUi();
-                if (res && res.ok && res.text) {
-                  inp.value = res.text;
-                  sendTutorMsg();
-                } else {
-                  showToast((res && res.error) ? ('Microfone: ' + res.error) : 'Não consegui entender o áudio. Tente falar mais perto do microfone.');
-                }
-              };
               google.script.run
-                .withSuccessHandler(onTransOk)
-                .withFailureHandler(() => {
-                  google.script.run
-                    .withSuccessHandler(onTransOk)
-                    .withFailureHandler(err => {
-                      resetMicUi();
-                      showToast('Erro ao transcrever fala: ' + err.message);
-                    })
-                    .am_transcribeFrenchAudio(b64, finalMime);
+                .withSuccessHandler(res => {
+                  resetMicUi();
+                  if (res && res.ok && res.text) {
+                    inp.value = res.text;
+                    sendTutorMsg();
+                  } else {
+                    showToast((res && res.error) ? ('Microfone: ' + res.error) : 'Não consegui entender o áudio. Tente falar mais perto do microfone.');
+                  }
+                })
+                .withFailureHandler(err => {
+                  resetMicUi();
+                  showToast('Erro ao transcrever fala: ' + err.message);
                 })
                 .am_transcribeGermanAudio(b64, finalMime);
             };
@@ -5355,7 +5344,7 @@
         })
         .am_tutorEvaluate({
           lessonCode: l ? l.code : 'L001',
-          phrases: l ? l.phrases.map(p => ({ de: getTargetText(p), fr: getTargetText(p) })) : [],
+          phrases: l ? l.phrases.map(p => ({ de: getTargetText(p) })) : [],
           history: STATE.tutorHistory
         });
     }
@@ -5394,6 +5383,7 @@
       toastTimer = setTimeout(() => t.classList.remove('show'), 5000);
     }
   </script>
+  <script src="cockpit_modulos.js"></script>
 </body>
 </html>
-<!-- === FIM DO ARQUIVO index.html === -->
+<!-- === FIM DO ARQUIVO index.html (FRANCÊS) === -->

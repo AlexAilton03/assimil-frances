@@ -1,8 +1,8 @@
 /* ============================================================================
- * COCKPIT MODULOS JS — ASSIMIL FRANCÊS
- * Conecta 6 Cards, Tutor IA (Gemini + Trava), Exercícios (Blocos 1–5 + Bloco 6
- * Leitura + Bloco 7 Gramática), SRS Geral e Boletim Geral (6 KPIs + Gráfico)
- * preservando 100% do index.html original intacto.
+ * COCKPIT MODULOS JS — ASSIMIL FRANCÊS (V2 INTERATIVA)
+ * Conecta 6 Cards, Tutor IA (Gemini + Trava), Exercícios (Blocos 1–5 c/
+ * Pareamento, Cloze Inline & Montar Frase + Bloco 6 Leitura + Bloco 7 Gramática),
+ * SRS Geral e Boletim Geral (6 KPIs + Gráfico) preservando 100% do index.html.
  * ============================================================================ */
 
 const CM_STATE = {
@@ -10,6 +10,8 @@ const CM_STATE = {
   exMode: 'geral',
   exBlock: 1,
   exDataCache: {},
+  matchState: {},
+  builderState: {},
   readingCache: {},
   readingSpot: true,
   readingShowPt: true,
@@ -321,7 +323,6 @@ function cm_playReadingNeural(startIdx) {
   const statusEl = document.getElementById('readAudioStatus');
   if (statusEl) statusEl.textContent = '✨ Preparando leitura fluida...';
 
-  // Pré-busca imediata dos 3 primeiros trechos em paralelo
   for (let p = CM_READ_AUDIO.idx; p < Math.min(segments.length, CM_READ_AUDIO.idx + 3); p++) {
     cm_fetchReadingSegment(segments[p]);
   }
@@ -337,7 +338,6 @@ function cm_playReadingNeural(startIdx) {
     CM_READ_AUDIO.idx = i;
     cm_highlightReadingSpan(i);
 
-    // Mantém sempre os próximos 2 trechos sendo pré-carregados em paralelo
     if (i + 1 < segments.length) cm_fetchReadingSegment(segments[i + 1]);
     if (i + 2 < segments.length) cm_fetchReadingSegment(segments[i + 2]);
 
@@ -421,12 +421,10 @@ function cm_copyLastTutorPrompt() {
 
 /* ===== CARD 4: EXERCÍCIOS (BLOCOS 1–7 COM TRAVA GAMIFICADA) ===== */
 function cm_isExBlockUnlocked(b) {
-  if (b === 1 || b === 7) return true; // Bloco 1 e Gramática sempre livres
+  if (b === 1 || b === 7) return true;
   const l = currentLesson(), code = l ? l.code : 'L001';
   const exData = CM_STATE.exDataCache[code + '|' + CM_STATE.exMode];
   if (!exData || !exData.blocks) return false;
-
-  // Só libera o bloco B se todos os anteriores (1 até B-1) estiverem >= 85%
   for (let prev = 1; prev < b; prev++) {
     const blk = exData.blocks[prev - 1];
     if (!blk || !blk.passed) return false;
@@ -543,6 +541,197 @@ function cm_loadCurrentExBlock(forceRefresh) {
   }
 }
 
+/* ===== PAREAMENTO INTERATIVO (CRUZAR COLUNAS) ===== */
+function cm_getMatchDeck(blk, code, forceShuffle) {
+  const key = code + '|' + CM_STATE.exMode + '|' + blk.id;
+  if (!forceShuffle && CM_STATE.matchState[key]) return CM_STATE.matchState[key];
+
+  const pool = (blk.items || []).filter(x => x.prompt && x.answerKey).slice(0, 4);
+  const pairs = pool.map((it, idx) => ({
+    id: idx,
+    left: it.prompt.length > 42 ? (it.prompt.slice(0, 39) + '...') : it.prompt,
+    right: String(it.answerKey).split('|')[0].trim(),
+    itemNum: it.num
+  }));
+
+  const rightOrder = pairs.map((_, i) => i);
+  const seed = forceShuffle ? Date.now() : (blk.id + code.charCodeAt(code.length - 1));
+  const shift = seed % Math.max(1, rightOrder.length);
+  for (let s = 0; s < shift; s++) rightOrder.push(rightOrder.shift());
+  if (rightOrder.length > 1 && rightOrder[0] === 0) {
+    rightOrder.push(rightOrder.shift());
+  }
+
+  const state = {
+    pairs: pairs,
+    rightOrder: rightOrder,
+    selectedLeft: null,
+    matched: {},
+    errPair: null,
+    done: pairs.length > 0 && pairs.every(p => {
+      const found = (blk.items || []).find(x => x.num === p.itemNum);
+      return found && found.status === 'correct';
+    })
+  };
+  CM_STATE.matchState[key] = state;
+  return state;
+}
+
+function cm_resetMatchDeck() {
+  const l = currentLesson(), code = l ? l.code : 'L001';
+  const data = CM_STATE.exDataCache[code + '|' + CM_STATE.exMode];
+  if (!data) return;
+  const blk = data.blocks[CM_STATE.exBlock - 1];
+  cm_getMatchDeck(blk, code, true);
+  cm_renderExBlocks1to5(data);
+}
+
+function cm_clickMatch(side, idx) {
+  const l = currentLesson(), code = l ? l.code : 'L001';
+  const data = CM_STATE.exDataCache[code + '|' + CM_STATE.exMode];
+  if (!data) return;
+  const blk = data.blocks[CM_STATE.exBlock - 1];
+  const st = cm_getMatchDeck(blk, code, false);
+  st.errPair = null;
+
+  if (side === 'left') {
+    if (st.matched[idx]) return;
+    st.selectedLeft = (st.selectedLeft === idx) ? null : idx;
+    cm_renderExBlocks1to5(data);
+    return;
+  }
+
+  if (st.selectedLeft === null) {
+    showToast('Toque primeiro em um item da coluna da esquerda.');
+    return;
+  }
+
+  const leftIdx = st.selectedLeft;
+  if (leftIdx === idx) {
+    st.matched[leftIdx] = true;
+    st.selectedLeft = null;
+    cm_playFxTone(true);
+
+    const targetItem = (blk.items || []).find(x => x.num === st.pairs[leftIdx].itemNum);
+    if (targetItem) {
+      targetItem.savedAnswer = st.pairs[leftIdx].right;
+      targetItem.status = 'correct';
+      google.script.run
+        .withFailureHandler(err => showToast('Erro ao salvar: ' + err.message))
+        .am_saveExerciseAnswer(code, targetItem.num, targetItem.savedAnswer, CM_STATE.exMode);
+    }
+
+    if (Object.keys(st.matched).length === st.pairs.length) {
+      st.done = true;
+      blk.answered = blk.items.filter(x => x.status !== 'pending').length;
+      blk.correct = blk.items.filter(x => x.status === 'correct').length;
+      blk.pct = blk.total ? Math.round((blk.correct / blk.total) * 100) : 0;
+      blk.passed = blk.pct >= 85;
+      cm_renderExStrip();
+      showToast('🎯 Pareamento concluído!');
+    }
+  } else {
+    st.errPair = { left: leftIdx, right: idx };
+    st.selectedLeft = null;
+    cm_playFxTone(false);
+  }
+  cm_renderExBlocks1to5(data);
+}
+
+/* ===== MONTAR FRASE POR FICHAS (CHIPS) ===== */
+function cm_getBuilderState(item, code) {
+  const key = code + '|' + CM_STATE.exMode + '|' + item.num;
+  if (CM_STATE.builderState[key]) return CM_STATE.builderState[key];
+
+  const target = String(item.answerKey || '').split('|')[0].trim();
+  const tokens = target.split(/\s+/).filter(Boolean);
+  const shuffled = tokens.map((t, i) => ({ id: i, text: t }));
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = (i * 7 + item.num) % (i + 1);
+    const tmp = shuffled[i];
+    shuffled[i] = shuffled[j];
+    shuffled[j] = tmp;
+  }
+
+  const st = {
+    tokens: tokens,
+    pool: shuffled,
+    picked: [],
+    checked: item.status !== 'pending',
+    ok: item.status === 'correct'
+  };
+  CM_STATE.builderState[key] = st;
+  return st;
+}
+
+function cm_builderPick(itemNum, tokenId) {
+  const l = currentLesson(), code = l ? l.code : 'L001';
+  const data = CM_STATE.exDataCache[code + '|' + CM_STATE.exMode];
+  if (!data) return;
+  const blk = data.blocks[CM_STATE.exBlock - 1];
+  const item = blk && blk.items.find(x => x.num === itemNum);
+  if (!item) return;
+
+  const st = cm_getBuilderState(item, code);
+  if (st.checked && st.ok) return;
+  if (st.picked.indexOf(tokenId) !== -1) return;
+
+  st.picked.push(tokenId);
+  st.checked = false;
+  cm_renderExBlocks1to5(data);
+}
+
+function cm_builderRemove(itemNum, pos) {
+  const l = currentLesson(), code = l ? l.code : 'L001';
+  const data = CM_STATE.exDataCache[code + '|' + CM_STATE.exMode];
+  if (!data) return;
+  const blk = data.blocks[CM_STATE.exBlock - 1];
+  const item = blk && blk.items.find(x => x.num === itemNum);
+  if (!item) return;
+
+  const st = cm_getBuilderState(item, code);
+  st.picked.splice(pos, 1);
+  st.checked = false;
+  cm_renderExBlocks1to5(data);
+}
+
+function cm_builderCheck(itemNum) {
+  const l = currentLesson(), code = l ? l.code : 'L001';
+  const data = CM_STATE.exDataCache[code + '|' + CM_STATE.exMode];
+  if (!data) return;
+  const blk = data.blocks[CM_STATE.exBlock - 1];
+  const item = blk && blk.items.find(x => x.num === itemNum);
+  if (!item) return;
+
+  const st = cm_getBuilderState(item, code);
+  const built = st.picked.map(id => {
+    const found = st.pool.find(p => p.id === id);
+    return found ? found.text : '';
+  }).join(' ').trim();
+
+  const clean = s => String(s || '').trim().replace(/[.!?,]+$/, '').toLowerCase();
+  const keys = String(item.answerKey || '').split('|').map(clean).filter(Boolean);
+  const ok = keys.indexOf(clean(built)) !== -1;
+
+  st.checked = true;
+  st.ok = ok;
+  item.savedAnswer = built || item.answerKey;
+  item.status = ok ? 'correct' : 'wrong';
+
+  blk.answered = blk.items.filter(x => x.status !== 'pending').length;
+  blk.correct = blk.items.filter(x => x.status === 'correct').length;
+  blk.pct = blk.total ? Math.round((blk.correct / blk.total) * 100) : 0;
+  blk.passed = blk.pct >= 85;
+
+  cm_playFxTone(ok);
+  cm_renderExStrip();
+  cm_renderExBlocks1to5(data);
+
+  google.script.run
+    .withFailureHandler(err => showToast('Erro ao salvar resposta: ' + err.message))
+    .am_saveExerciseAnswer(code, itemNum, built, CM_STATE.exMode);
+}
+
 function cm_renderExBlocks1to5(data) {
   const body = document.getElementById('exBody');
   if (!data || !data.configured) {
@@ -560,6 +749,85 @@ function cm_renderExBlocks1to5(data) {
     ? '<span class="chip done-tag">🟢 Meta ≥ 85% batida (' + blk.pct + '%)</span>'
     : '<span class="chip">Meta 85% • Atual: ' + blk.pct + '% (' + blk.correct + '/' + blk.total + ')</span>';
 
+  const matchDeck = cm_getMatchDeck(blk, data.lessonCode, false);
+  const matchHtml = matchDeck.pairs.length >= 3 ? (
+    '<div class="cm-match-card">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">' +
+        '<div><span class="ed-kicker">🧩 PAREAMENTO INTERATIVO</span><div style="font-size:13.5px;font-weight:800">Cruze o enunciado da esquerda com a resposta correta</div></div>' +
+        '<div style="display:flex;gap:6px;align-items:center"><span class="chip">' + (matchDeck.done ? '✅ Completo' : (Object.keys(matchDeck.matched).length + '/' + matchDeck.pairs.length + ' pares')) + '</span><button class="ed-btn" onclick="cm_resetMatchDeck()">🔀</button></div>' +
+      '</div>' +
+      '<div class="cm-match-grid">' +
+        '<div class="cm-match-col">' +
+          matchDeck.pairs.map((p, i) => {
+            const cls = matchDeck.matched[i] ? 'matched' : (matchDeck.selectedLeft === i ? 'selected' : (matchDeck.errPair && matchDeck.errPair.left === i ? 'err' : ''));
+            return '<button class="cm-match-btn ' + cls + '" onclick="cm_clickMatch(\'left\',' + i + ')">' + escapeHtml(p.left) + '</button>';
+          }).join('') +
+        '</div>' +
+        '<div class="cm-match-col">' +
+          matchDeck.rightOrder.map(pairIdx => {
+            const p = matchDeck.pairs[pairIdx];
+            const cls = matchDeck.matched[pairIdx] ? 'matched' : (matchDeck.errPair && matchDeck.errPair.right === pairIdx ? 'err' : '');
+            return '<button class="cm-match-btn ' + cls + '" onclick="cm_clickMatch(\'right\',' + pairIdx + ')">' + escapeHtml(p.right) + '</button>';
+          }).join('') +
+        '</div>' +
+      '</div>' +
+    '</div>'
+  ) : '';
+
+  const itemsHtml = blk.items.map((it, idx) => {
+    const stCls = it.status === 'correct' ? ' correct' : (it.status === 'wrong' ? ' wrong' : '');
+    const ansWords = String(it.answerKey || '').split('|')[0].trim().split(/\s+/).filter(Boolean);
+    const isBuilder = (idx % 4 === 2) && ansWords.length >= 3 && ansWords.length <= 7;
+    const isClozeInline = !isBuilder && (idx % 2 === 1) && (it.options && it.options.length >= 2);
+
+    let interactionHtml = '';
+    if (isBuilder) {
+      const bst = cm_getBuilderState(it, data.lessonCode);
+      const pickedHtml = bst.picked.map((id, pos) => {
+        const tok = bst.pool.find(p => p.id === id);
+        return '<button class="ed-btn primary" onclick="cm_builderRemove(' + it.num + ',' + pos + ')">' + escapeHtml(tok ? tok.text : '') + ' ✕</button>';
+      }).join('');
+      const poolHtml = bst.pool.map(tok => {
+        const used = bst.picked.indexOf(tok.id) !== -1;
+        return '<button class="ed-btn" ' + (used ? 'disabled style="opacity:.4"' : '') + ' onclick="cm_builderPick(' + it.num + ',' + tok.id + ')">' + escapeHtml(tok.text) + '</button>';
+      }).join('');
+      interactionHtml =
+        '<div class="cm-cloze-inline" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">' +
+          '<span class="ed-kicker">MONTAR</span>' +
+          (pickedHtml || '<span style="color:var(--muted);font-size:12px">Toque nas fichas abaixo na ordem correta...</span>') +
+        '</div>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:6px">' + poolHtml + '</div>' +
+        '<div style="display:flex;gap:8px;align-items:center">' +
+          '<button class="ed-btn primary" onclick="cm_builderCheck(' + it.num + ')">✓ Conferir frase</button>' +
+          (bst.checked ? '<span class="chip ' + (bst.ok ? 'done-tag' : '') + '">' + (bst.ok ? '✅ Correto' : '❌ Tente de novo') + '</span>' : '') +
+        '</div>';
+    } else {
+      interactionHtml = '<div class="ex-opts">' + (it.options || []).map((opt, oIdx) => {
+        const isChosen = it.savedAnswer && it.savedAnswer.toLowerCase() === opt.toLowerCase();
+        let oCls = 'ex-opt-btn';
+        if (isChosen) oCls += (it.status === 'correct' ? ' chosen-ok' : ' chosen-err');
+        return '<button class="' + oCls + '" onclick="cm_answerExItem(' + it.num + ',' + oIdx + ')">' + escapeHtml(opt) + '</button>';
+      }).join('') + '</div>';
+    }
+
+    const slotCls = it.status === 'correct' ? 'ok' : (it.status === 'wrong' ? 'err' : '');
+    const slotText = it.savedAnswer ? it.savedAnswer : '_____';
+    const promptHtml = isClozeInline
+      ? '<div class="cm-cloze-inline"><span class="ed-kicker" style="margin-right:6px">CLOZE</span>' +
+          escapeHtml(it.prompt).replace(/_{2,}|\[\s*\]/g, '<span class="cm-cloze-slot ' + slotCls + '">' + escapeHtml(slotText) + '</span>') +
+          (it.prompt.indexOf('_') === -1 && it.prompt.indexOf('[') === -1
+            ? ' → <span class="cm-cloze-slot ' + slotCls + '">' + escapeHtml(slotText) + '</span>'
+            : '') +
+        '</div>'
+      : '<div class="ex-q-prompt">' + escapeHtml(it.prompt) + '</div>';
+
+    const expHtml = it.status !== 'pending'
+      ? '<div class="ex-exp"><b>' + (it.status === 'correct' ? '✅ Correto!' : '❌ Gabarito: ' + escapeHtml(it.answerKey)) + '</b>' + (it.explanation ? ' — ' + escapeHtml(it.explanation) : '') + '</div>'
+      : '';
+
+    return '<div class="ex-q-card' + stCls + '"><div class="ex-q-head"><span>#' + escapeHtml(it.numStr) + ' • ' + escapeHtml(it.label) + '</span><span>' + (it.status === 'correct' ? '✅' : it.status === 'wrong' ? '❌' : '⏳') + '</span></div>' + promptHtml + interactionHtml + expHtml + '</div>';
+  }).join('');
+
   body.innerHTML =
     '<div class="ex-summary-bar">' +
       '<div><div style="font-size:15px;font-weight:800">' + escapeHtml(blk.title) + '</div>' +
@@ -567,19 +835,8 @@ function cm_renderExBlocks1to5(data) {
       '<div style="display:flex;gap:6px;align-items:center">' + metaBadge +
       '<button class="ed-btn" onclick="cm_loadCurrentExBlock(true)">🔄</button></div>' +
     '</div>' +
-    blk.items.map(it => {
-      const stCls = it.status === 'correct' ? ' correct' : (it.status === 'wrong' ? ' wrong' : '');
-      const optsHtml = (it.options || []).map((opt, oIdx) => {
-        const isChosen = it.savedAnswer && it.savedAnswer.toLowerCase() === opt.toLowerCase();
-        let oCls = 'ex-opt-btn';
-        if (isChosen) oCls += (it.status === 'correct' ? ' chosen-ok' : ' chosen-err');
-        return '<button class="' + oCls + '" onclick="cm_answerExItem(' + it.num + ',' + oIdx + ')">' + escapeHtml(opt) + '</button>';
-      }).join('');
-      const expHtml = it.status !== 'pending'
-        ? '<div class="ex-exp"><b>' + (it.status === 'correct' ? '✅ Correto!' : '❌ Gabarito: ' + escapeHtml(it.answerKey)) + '</b>' + (it.explanation ? ' — ' + escapeHtml(it.explanation) : '') + '</div>'
-        : '';
-      return '<div class="ex-q-card' + stCls + '"><div class="ex-q-head"><span>#' + escapeHtml(it.numStr) + ' • ' + escapeHtml(it.label) + '</span><span>' + (it.status === 'correct' ? '✅' : it.status === 'wrong' ? '❌' : '⏳') + '</span></div><div class="ex-q-prompt">' + escapeHtml(it.prompt) + '</div><div class="ex-opts">' + optsHtml + '</div>' + expHtml + '</div>';
-    }).join('');
+    matchHtml +
+    itemsHtml;
 }
 
 function cm_answerExItem(itemNum, optIdx) {
@@ -616,383 +873,199 @@ function cm_answerExItem(itemNum, optIdx) {
     .am_saveExerciseAnswer(code, itemNum, chosenText, CM_STATE.exMode);
 }
 
-/* ===== BLOCO 6 • LEITURA EDITORIAL (TEXTO CORRIDO + HOLOFOTE + NEURAL + TRAVA 85%) ===== */
-function cm_getReadingChecks(d, code) {
-  if (Array.isArray(d && d.checks) && d.checks.length) return d.checks;
-  const key = (d && d.clozeAnswer) || (code + ' vocabulário');
-  return [
-    { q: 'Qual é o tema central deste texto corrido?', options: ['Rotina e contexto da ' + code, 'Receita culinária', 'Previsão do tempo'], answerIdx: 0 },
-    { q: 'Qual elemento-chave aparece na leitura?', options: ['Nenhuma palavra da lição', String(key), 'Apenas números romanos'], answerIdx: 1 },
-    { q: 'O desfecho escolhido mantém coerência com a cena?', options: ['Sim, faz sentido no contexto', 'Não, contradiz o título', 'É um idioma diferente'], answerIdx: 0 }
-  ];
-}
-
-function cm_answerReadingGate(code, qIdx, optIdx) {
-  const storeKey = 'cm_read_gate_fr_' + code;
-  let answers = {};
-  try { answers = JSON.parse(localStorage.getItem(storeKey) || '{}'); } catch (e) {}
-  answers[qIdx] = optIdx;
-  localStorage.setItem(storeKey, JSON.stringify(answers));
-  const d = CM_STATE.readingCache[code];
-  const checks = cm_getReadingChecks(d || {}, code);
-  const ok = checks[qIdx] && checks[qIdx].answerIdx === optIdx;
-  cm_playFxTone(ok);
-  cm_renderReadingBlock(d, code);
-}
-
-function cm_advanceAfterReading() {
-  const l = currentLesson(), code = l ? l.code : 'L001';
-  const d = CM_STATE.readingCache[code];
-  const checks = cm_getReadingChecks(d || {}, code);
-  let answers = {};
-  try { answers = JSON.parse(localStorage.getItem('cm_read_gate_fr_' + code) || '{}'); } catch (e) {}
-  let hits = 0;
-  checks.forEach((c, i) => { if (answers[i] === c.answerIdx) hits++; });
-  const pct = checks.length ? Math.round((hits / checks.length) * 100) : 0;
-
-  if (pct <= 85) {
-    showToast('🔒 Trava ativa: você fez ' + pct + '%. Precisa passar de 85% para avançar.');
-    return;
-  }
-  const nextIdx = Math.min((STATE.lessons || []).length - 1, (STATE.lessonIdx || 0) + 1);
-  if (nextIdx !== STATE.lessonIdx) {
-    cm_stopReadingAudio();
-    selectLesson(nextIdx);
-    cm_returnHome();
-    showToast('🟢 Aprovado (' + pct + '%)! Avançou para ' + STATE.lessons[nextIdx].code + '.');
-  } else {
-    showToast('🟢 Aprovado (' + pct + '%)!');
-  }
-}
-
+/* ===== BLOCO 6: LEITURA EDITORIAL ===== */
 function cm_renderReadingBlock(d, code) {
+  cm_stopReadingAudio();
   const body = document.getElementById('exBody');
-  if (!d) return;
+  if (!d) { body.innerHTML = '<div class="lb-empty">Sem dados de leitura.</div>'; return; }
+  const paras = d.paragraphs || [], checks = d.checks || [];
   const chosen = CM_STATE.readingChoice === 'B' ? d.optionB : d.optionA;
-  const paras = d.paragraphs || [];
-  const fullPt = paras.map(p => p.pt).filter(Boolean).join(' ') + (chosen && chosen.endingPt ? ' ' + chosen.endingPt : '');
+  const proseSpans = paras.map((p, i) => '<span class="ed-span spot-idle" data-idx="' + i + '" onclick="cm_playReadingNeural(' + i + ')">' + escapeHtml(p.target) + '</span>').join(' ');
+  const endingSpan = chosen && chosen.endingTarget ? ' <span class="ed-span spot-idle" data-idx="' + paras.length + '" onclick="cm_playReadingNeural(' + paras.length + ')">' + escapeHtml(chosen.endingTarget) + '</span>' : '';
+  const ptLines = paras.map(p => '<div>• ' + escapeHtml(p.pt) + '</div>').join('') + (chosen && chosen.endingPt ? '<div style="margin-top:4px;color:var(--accent)"><b>Desfecho:</b> ' + escapeHtml(chosen.endingPt) + '</div>' : '');
 
-  const checks = cm_getReadingChecks(d, code);
-  let answers = {};
-  try { answers = JSON.parse(localStorage.getItem('cm_read_gate_fr_' + code) || '{}'); } catch (e) {}
-  let hits = 0;
-  checks.forEach((c, i) => { if (answers[i] === c.answerIdx) hits++; });
-  const pct = checks.length ? Math.round((hits / checks.length) * 100) : 0;
-  const unlocked = pct > 85;
-
-  const spansHtml = paras.map((p, idx) =>
-    '<span class="ed-span' + (CM_STATE.readingSpot && idx === CM_READ_AUDIO.idx ? ' active-spot' : (CM_STATE.readingSpot && idx === 0 && !CM_READ_AUDIO.playing ? ' spot-idle' : '')) + '" onclick="cm_playReadingNeural(' + idx + ')">' + escapeHtml(p.target) + '</span> '
-  ).join('') + (chosen && chosen.endingTarget
-    ? '<span class="ed-span" onclick="cm_playReadingNeural(' + paras.length + ')">' + escapeHtml(chosen.endingTarget) + '</span>'
-    : '');
+  const checksHtml = checks.map((c, qi) => '<div class="ex-q-card" id="rqCard_' + qi + '"><div class="ex-q-prompt">' + (qi + 1) + '. ' + escapeHtml(c.q) + '</div><div class="ex-opts">' + (c.options || []).map((o, oi) => '<button class="ex-opt-btn" id="rqBtn_' + qi + '_' + oi + '" onclick="cm_answerReadingCheck(' + qi + ',' + oi + ',' + c.answerIdx + ')">' + escapeHtml(o) + '</button>').join('') + '</div></div>').join('');
 
   body.innerHTML =
     '<div class="ed-card">' +
-      '<div class="ed-toolbar">' +
-        '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">' +
-          '<button class="ed-btn primary" onclick="cm_playReadingNeural(0)">✨ Ouvir Neural</button>' +
-          '<button class="ed-btn" onclick="cm_stopReadingAudio()">⏹ Parar</button>' +
-          '<span id="readAudioStatus" class="chip">' + (CM_READ_AUDIO.playing ? '✨ Tocando...' : 'Pronto') + '</span>' +
-        '</div>' +
-        '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
-          '<button class="ed-btn' + (CM_STATE.readingSpot ? ' on' : '') + '" onclick="CM_STATE.readingSpot=!CM_STATE.readingSpot;cm_renderReadingBlock(CM_STATE.readingCache[\'' + code + '\'],\'' + code + '\')">✨ Holofote</button>' +
-          '<button class="ed-btn' + (CM_STATE.readingShowPt ? ' on' : '') + '" onclick="CM_STATE.readingShowPt=!CM_STATE.readingShowPt;cm_renderReadingBlock(CM_STATE.readingCache[\'' + code + '\'],\'' + code + '\')">👁️ PT</button>' +
-          '<button class="ed-btn" onclick="cm_stopReadingAudio();cm_loadCurrentExBlock(true)" title="Gerar nova crônica">🔄</button>' +
-        '</div>' +
-      '</div>' +
-      '<div style="display:flex;justify-content:space-between;align-items:center">' +
-        '<span class="ed-kicker">' + escapeHtml(d.kicker || ('TEXTO CORRIDO • ' + code)) + '</span>' +
-        '<span class="chip">⏱ ' + escapeHtml(d.readTime || '~1 min') + '</span>' +
-      '</div>' +
-      '<div class="ed-title">' + escapeHtml(d.title || '') + '</div>' +
-      '<div class="ed-sub">' + escapeHtml(d.subtitle || 'Leitura contínua — toque em qualquer trecho para ouvir com holofote') + '</div>' +
-      '<div class="ed-prose">' + spansHtml + '</div>' +
-      (CM_STATE.readingShowPt ? '<div class="ed-pt">🇧🇷 ' + escapeHtml(fullPt) + '</div>' : '') +
-      '<div class="ed-choice-box">' +
-        '<div class="ed-kicker">🔀 DESFECHO DO TEXTO</div>' +
-        '<div class="ed-choice-grid">' +
-          '<button class="ed-choice-btn' + (CM_STATE.readingChoice === 'A' ? ' selected' : '') + '" onclick="CM_STATE.readingChoice=\'A\';cm_renderReadingBlock(CM_STATE.readingCache[\'' + code + '\'],\'' + code + '\')"><b>Opção A:</b> ' + escapeHtml(d.optionA && d.optionA.label) + '</button>' +
-          '<button class="ed-choice-btn' + (CM_STATE.readingChoice === 'B' ? ' selected' : '') + '" onclick="CM_STATE.readingChoice=\'B\';cm_renderReadingBlock(CM_STATE.readingCache[\'' + code + '\'],\'' + code + '\')"><b>Opção B:</b> ' + escapeHtml(d.optionB && d.optionB.label) + '</button>' +
-        '</div>' +
-      '</div>' +
-      '<div class="ed-gate-card">' +
-        '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">' +
-          '<b style="font-size:13.5px">🔐 Trava da Leitura (acima de 85% para avançar)</b>' +
-          '<span class="ed-gate-status ' + (unlocked ? 'unlocked' : 'locked') + '">' + (unlocked ? '🔓 Liberado (' + pct + '%)' : '🔒 ' + pct + '% / >85%') + '</span>' +
-        '</div>' +
-        checks.map((c, qi) =>
-          '<div style="display:flex;flex-direction:column;gap:6px">' +
-            '<div style="font-size:13px;font-weight:700">' + (qi + 1) + '. ' + escapeHtml(c.q) + '</div>' +
-            '<div class="ex-opts">' +
-              (c.options || []).map((opt, oi) => {
-                const picked = answers[qi] === oi;
-                const cls = picked ? (oi === c.answerIdx ? 'chosen-ok' : 'chosen-err') : '';
-                return '<button class="ex-opt-btn ' + cls + '" onclick="cm_answerReadingGate(\'' + code + '\',' + qi + ',' + oi + ')">' + escapeHtml(opt) + '</button>';
-              }).join('') +
-            '</div>' +
-          '</div>'
-        ).join('') +
-        '<button class="ed-btn ' + (unlocked ? 'primary' : '') + '" onclick="cm_advanceAfterReading()">' + (unlocked ? '➡️ Avançar para Próxima Lição' : '🔒 Bloqueado (faça > 85% na leitura)') + '</button>' +
-      '</div>' +
+      '<div class="ed-toolbar"><div><div class="ed-kicker">' + escapeHtml(d.kicker || 'CRÔNICA • PARISIEN AU QUOTIDIEN') + '</div><div class="ed-title">' + escapeHtml(d.title || code) + '</div><div class="ed-sub">' + escapeHtml(d.subtitle || '') + '</div></div>' +
+      '<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="ed-btn primary" onclick="cm_playReadingNeural(0)">🔊 Ler tudo</button><button class="ed-btn" onclick="cm_stopReadingAudio()">⏹</button><button class="ed-btn" onclick="cm_toggleReadPt()">' + (CM_STATE.readingShowPt ? '🙈 PT' : '👁️ PT') + '</button><button class="ed-btn" onclick="cm_loadCurrentExBlock(true)">✨ Nova</button></div></div>' +
+      '<div id="readAudioStatus" style="font-size:11.5px;color:var(--accent);font-weight:700">Toque em qualquer trecho para ouvir em francês</div>' +
+      '<div class="ed-prose">' + proseSpans + endingSpan + '</div>' +
+      (CM_STATE.readingShowPt ? '<div class="ed-pt">' + ptLines + '</div>' : '') +
+      '<div class="ed-choice-box"><div style="font-size:13px;font-weight:800">' + escapeHtml(d.choicePrompt || 'Como a cena continua?') + '</div><div class="ed-choice-grid">' +
+        '<button class="ed-choice-btn ' + (CM_STATE.readingChoice === 'A' ? 'selected' : '') + '" onclick="cm_pickReadingChoice(\'A\')"><b>A:</b> ' + escapeHtml((d.optionA && d.optionA.label) || 'Opção A') + '</button>' +
+        '<button class="ed-choice-btn ' + (CM_STATE.readingChoice === 'B' ? 'selected' : '') + '" onclick="cm_pickReadingChoice(\'B\')"><b>B:</b> ' + escapeHtml((d.optionB && d.optionB.label) || 'Opção B') + '</button>' +
+      '</div></div>' +
+      '<div class="ed-gate-card"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:13px;font-weight:800">Checagem de compreensão</span><span id="readGateStatus" class="ed-gate-status locked">🔒 0/' + checks.length + '</span></div>' + checksHtml + '</div>' +
     '</div>';
 }
 
-/* ===== BLOCO 7 • GRAMÁTICA EDITORIAL ===== */
+function cm_toggleReadPt() { CM_STATE.readingShowPt = !CM_STATE.readingShowPt; const l = currentLesson(), code = l ? l.code : 'L001'; cm_renderReadingBlock(CM_STATE.readingCache[code], code); }
+function cm_pickReadingChoice(ch) { CM_STATE.readingChoice = ch; const l = currentLesson(), code = l ? l.code : 'L001'; cm_renderReadingBlock(CM_STATE.readingCache[code], code); }
+
+function cm_answerReadingCheck(qi, oi, ansIdx) {
+  const ok = oi === ansIdx;
+  cm_playFxTone(ok);
+  const card = document.getElementById('rqCard_' + qi);
+  if (card) { card.classList.remove('correct', 'wrong'); card.classList.add(ok ? 'correct' : 'wrong'); card.dataset.ok = ok ? '1' : '0'; }
+  const btn = document.getElementById('rqBtn_' + qi + '_' + oi);
+  if (btn) btn.classList.add(ok ? 'chosen-ok' : 'chosen-err');
+  const allCards = document.querySelectorAll('[id^="rqCard_"]');
+  let okCount = 0;
+  allCards.forEach(c => { if (c.dataset.ok === '1') okCount++; });
+  const st = document.getElementById('readGateStatus');
+  if (st) {
+    const passed = okCount >= Math.ceil(allCards.length * 0.66);
+    st.textContent = (passed ? '🔓 ' : '🔒 ') + okCount + '/' + allCards.length;
+    st.className = 'ed-gate-status ' + (passed ? 'unlocked' : 'locked');
+  }
+}
+
+/* ===== BLOCO 7: GRAMÁTICA EDITORIAL (PT-BR, LARGURA TOTAL + ROLAGEM INTERNA) ===== */
 function cm_renderGrammarBlock(d, code) {
   const body = document.getElementById('exBody');
-  if (!d) return;
-  const xray = Array.isArray(d.xray) ? d.xray : [];
-  const activeX = xray[CM_STATE.grammarXrayIdx] || xray[0] || null;
-  const subs = Array.isArray(d.substitutions) ? d.substitutions : [];
-  const activeSub = subs[CM_STATE.grammarSubIdx % Math.max(1, subs.length)] || null;
+  if (!d) { body.innerHTML = '<div class="lb-empty">Sem dados gramaticais.</div>'; return; }
+  const xray = d.xray || [], xr = xray[CM_STATE.grammarXrayIdx] || xray[0] || { word: '', label: '', tip: '' };
+  const ess = d.essentials || [], subs = d.substitutions || [], syn = d.syntaxMap || [];
+  const roleCls = r => ({ fixo: 'xr-fixo', masc: 'xr-masc', fem: 'xr-fem', verb: 'xr-verb', adj: 'xr-adj' }[r] || 'xr-other');
 
   body.innerHTML =
     '<div class="gr-wrap">' +
-      '<div class="ed-card">' +
-        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">' +
-          '<span class="ed-kicker">' + escapeHtml(d.kicker || ('BLOCO 7 • GRAMÁTICA EDITORIAL • ' + code)) + '</span>' +
-          '<div style="display:flex;gap:6px;align-items:center"><span class="chip">' + escapeHtml(d.readTime || '~2 min') + '</span><button class="ed-btn" onclick="cm_loadCurrentExBlock(true)">🔄</button></div>' +
-        '</div>' +
-        '<div class="ed-title">' + escapeHtml(d.title || '') + '</div>' +
-        '<div class="ed-sub">' + escapeHtml(d.subtitle || '') + '</div>' +
-      '</div>' +
-
-      (xray.length ? (
-        '<div class="ed-card">' +
-          '<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:13.5px">🔬 Raio-X da Frase</b><span style="font-size:11px;color:var(--muted)">Toque em qualquer palavra</span></div>' +
-          '<div class="xray-chips">' + xray.map((w, i) => '<button class="xray-chip xr-' + escapeHtml(w.role || 'other') + '" onclick="CM_STATE.grammarXrayIdx=' + i + ';cm_loadCurrentExBlock(false)">' + escapeHtml(w.word) + '</button>').join('') + '</div>' +
-          (activeX ? '<div class="xray-tip"><div><div style="font-size:11px;font-weight:800;color:var(--accent)">✦ ' + escapeHtml(activeX.word) + ' • ' + escapeHtml(activeX.label || '') + '</div><div style="font-size:13px;margin-top:3px">' + escapeHtml(activeX.tip || '') + '</div></div><button class="ed-btn" data-say="' + escapeHtml(activeX.word) + '" onclick="cm_speakFromBtn(this)">🔊 Ouvir</button></div>' : '') +
-        '</div>'
-      ) : '') +
-
-      '<div class="gr-pillar">' +
-        '<div class="gr-pillar-head"><span>🎯 O Essencial: Espelho Contrastivo (PT-BR → FR)</span><span class="chip">↕ Role (' + (d.essentials ? d.essentials.length : 0) + ')</span></div>' +
-        '<div class="gr-scroll">' +
-          (d.essentials || []).map(it =>
-            '<div class="ess-row"><div><div style="font-size:10px;font-weight:800;color:var(--muted)">🇧🇷 PORTUGUÊS</div><div style="font-size:13px;margin-top:2px">' + escapeHtml(it.pt) + '</div></div>' +
-            '<div><div style="font-size:10px;font-weight:800;color:var(--accent)">🇫🇷 FRANCÊS</div><div style="font-size:14.5px;font-weight:800;margin-top:2px">' + escapeHtml(it.target) + '</div><div style="font-size:12px;color:var(--muted);margin-top:2px">' + escapeHtml(it.note) + '</div></div>' +
-            '<button class="ed-btn" data-say="' + escapeHtml(it.target) + '" onclick="cm_speakFromBtn(this)">🔊</button></div>'
-          ).join('') +
-        '</div>' +
-      '</div>' +
-
-      '<div class="gr-pillar">' +
-        '<div class="gr-pillar-head"><span>🧩 Peças da Cena: Bloco Fixo vs. Engrenagem + Armadilhas PT-BR</span><span class="chip">↕ Role</span></div>' +
-        '<div class="gr-scroll">' +
-          '<div class="gr-two-col">' +
-            '<div class="gr-mini-box"><div style="font-weight:800;color:var(--amber);margin-bottom:6px">🏷️ Bloco Fixo</div>' +
-              (d.fixedChunks || []).map(c => '<button class="ed-btn" style="margin:3px 4px 3px 0" data-say="' + escapeHtml(c) + '" onclick="cm_speakFromBtn(this)">🔊 ' + escapeHtml(c) + '</button>').join('') +
-            '</div>' +
-            '<div class="gr-mini-box"><div style="font-weight:800;color:var(--accent);margin-bottom:6px">⚙️ Engrenagem</div>' +
-              (d.gears || []).map(g => '<button class="ed-btn" style="margin:3px 4px 3px 0" data-say="' + escapeHtml(g) + '" onclick="cm_speakFromBtn(this)">🔊 ' + escapeHtml(g) + '</button>').join('') +
-            '</div>' +
-          '</div>' +
-          ((d.traps && d.traps.length) ? '<div class="gr-trap-box"><b>⚠️ Armadilhas PT-BR:</b><ul style="margin:6px 0 0 18px;padding:0">' + d.traps.map(t => '<li style="margin-bottom:4px">' + escapeHtml(t) + '</li>').join('') + '</ul></div>' : '') +
-          ((d.syntaxMap && d.syntaxMap.length) ? '<div class="gr-mini-box"><b>🧱 Mapa da Ordem da Frase:</b><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">' + d.syntaxMap.map(s => '<span class="chip"><b>' + escapeHtml(s.slot) + ':</b> ' + escapeHtml(s.text) + '</span>').join('') + '</div></div>' : '') +
-          (d.bridge ? '<div class="gr-mini-box"><b>❄️ Ponte com Lições Anteriores:</b> ' + escapeHtml(d.bridge) + '</div>' : '') +
-          (d.audioRadar ? '<div class="gr-mini-box"><b>🎧 Radar de Ouvido:</b> ' + escapeHtml(d.audioRadar) + '</div>' : '') +
-        '</div>' +
-      '</div>' +
-
-      '<div class="gr-pillar">' +
-        '<div class="gr-pillar-head"><span>🔁 Espelho de Substituição Interativo</span><button class="ed-btn" onclick="CM_STATE.grammarSubIdx++;cm_loadCurrentExBlock(false)">↻ Trocar (' + ((CM_STATE.grammarSubIdx % Math.max(1, subs.length)) + 1) + '/' + Math.max(1, subs.length) + ')</button></div>' +
-        '<div class="gr-scroll">' +
-          (activeSub ? '<div class="xray-tip" style="border-color:var(--green);background:var(--green-soft)"><div><div style="font-size:10.5px;font-weight:800;color:var(--green)">DESTAQUE</div><div style="font-size:16px;font-weight:800;margin-top:2px">' + escapeHtml(activeSub.target) + '</div><div style="font-size:12.5px;color:var(--muted)">🇧🇷 ' + escapeHtml(activeSub.pt) + '</div></div><button class="ed-btn" data-say="' + escapeHtml(activeSub.target) + '" onclick="cm_speakFromBtn(this)">🔊 Ouvir</button></div>' : '') +
-          subs.map(s => '<div class="xray-tip"><div><b>' + escapeHtml(s.target) + '</b> — <span style="color:var(--muted)">' + escapeHtml(s.pt) + '</span></div><button class="ed-btn" data-say="' + escapeHtml(s.target) + '" onclick="cm_speakFromBtn(this)">🔊</button></div>').join('') +
-        '</div>' +
-      '</div>' +
-
-      '<div class="gr-radar">' +
-        '<div><div style="font-size:10.5px;font-weight:900;color:var(--amber)">⚡ RADAR DE 15 SEGUNDOS</div><div style="font-size:13px;font-weight:700;margin-top:2px">' + escapeHtml(d.radar15s || '') + '</div></div>' +
-        '<button class="ed-btn primary" onclick="showToast(\'✅ Bloco 7 revisado!\')">✓ Concluído</button>' +
-      '</div>' +
+      '<div class="ed-card"><div class="ed-toolbar"><div><div class="ed-kicker">' + escapeHtml(d.kicker || ('BLOCO 7 • GRAMÁTICA • ' + code)) + '</div><div class="ed-title">' + escapeHtml(d.title || code) + '</div><div class="ed-sub">' + escapeHtml(d.subtitle || '') + '</div></div><button class="ed-btn" onclick="cm_loadCurrentExBlock(true)">🔄 Atualizar</button></div></div>' +
+      '<div class="gr-pillar"><div class="gr-pillar-head"><span>🔬 Raio-X da Frase</span><span>Toque numa palavra</span></div><div class="gr-scroll"><div class="xray-chips">' + xray.map((w, i) => '<button class="xray-chip ' + roleCls(w.role) + '" onclick="cm_selectXray(' + i + ')">' + escapeHtml(w.word) + '</button>').join('') + '</div><div class="xray-tip"><div><b>' + escapeHtml(xr.word) + '</b> <span class="chip">' + escapeHtml(xr.label) + '</span><div style="font-size:12.5px;color:var(--muted);margin-top:4px">' + escapeHtml(xr.tip) + '</div></div><button class="ed-btn" data-say="' + escapeHtml(xr.word) + '" onclick="cm_speakFromBtn(this)">🔊</button></div></div></div>' +
+      '<div class="gr-pillar"><div class="gr-pillar-head"><span>⚡ O Essencial da Lição</span><span>' + ess.length + ' regras</span></div><div class="gr-scroll">' + ess.map(e => '<div class="ess-row"><div><div style="font-size:12px;color:var(--muted)">' + escapeHtml(e.pt) + '</div><div style="font-size:14.5px;font-weight:800">' + escapeHtml(e.target) + '</div></div><div style="font-size:12px;color:var(--muted)">' + escapeHtml(e.note) + '</div><button class="ed-btn" data-say="' + escapeHtml(e.target) + '" onclick="cm_speakFromBtn(this)">🔊</button></div>').join('') + '</div></div>' +
+      '<div class="gr-pillar"><div class="gr-pillar-head"><span>🧱 Blocos Fixos &amp; Armadilhas</span><span>PT-BR → FR</span></div><div class="gr-scroll"><div class="gr-two-col"><div class="gr-mini-box"><b>🔒 Expressões fixas</b><br>' + (d.fixedChunks || []).map(c => '• ' + escapeHtml(c)).join('<br>') + '</div><div class="gr-mini-box"><b>⚙️ Engrenagens</b><br>' + (d.gears || []).map(g => '• ' + escapeHtml(g)).join('<br>') + '</div></div><div class="gr-trap-box"><b>⚠️ Armadilhas comuns</b><br>' + (d.traps || []).map(t => '• ' + escapeHtml(t)).join('<br>') + '</div></div></div>' +
+      '<div class="gr-pillar"><div class="gr-pillar-head"><span>🔄 Substituição &amp; Ordem</span><span>' + subs.length + ' variações</span></div><div class="gr-scroll">' + subs.map(s => '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:var(--surface-2)"><div><div style="font-size:14px;font-weight:700">' + escapeHtml(s.target) + '</div><div style="font-size:12px;color:var(--muted)">' + escapeHtml(s.pt) + '</div></div><button class="ed-btn" data-say="' + escapeHtml(s.target) + '" onclick="cm_speakFromBtn(this)">🔊</button></div>').join('') + (syn.length ? '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px">' + syn.map(x => '<span class="chip"><b>' + escapeHtml(x.slot) + ':</b> ' + escapeHtml(x.text) + '</span>').join('') + '</div>' : '') + '</div></div>' +
+      '<div class="gr-radar"><div><div style="font-size:10.5px;font-weight:800;color:var(--amber)">RADAR DE 15 SEGUNDOS</div><div style="font-size:13px;font-weight:700">' + escapeHtml(d.radar15s || d.audioRadar || '') + '</div></div><button class="ed-btn primary" onclick="cm_selectExBlock(1)">🎯 Praticar</button></div>' +
     '</div>';
 }
 
-/* ===== CARD 5: SRS GERAL ACUMULADO ===== */
-function cm_countGlobalSrsDue() {
-  let c = 0;
-  (STATE.lessons || []).forEach(l => (l.phrases || []).forEach(p => { if (isPhraseSrsDue(p)) c++; }));
-  return c;
+function cm_selectXray(i) {
+  CM_STATE.grammarXrayIdx = i;
+  const l = currentLesson(), code = l ? l.code : 'L001', d = CM_STATE.grammarCache[code];
+  cm_renderGrammarBlock(d, code);
+  if (d && d.xray && d.xray[i]) cm_speakQuick(d.xray[i].word, 0.9);
 }
 
+/* ===== CARD 5: SRS GERAL ACUMULADO ===== */
 function cm_updateGlobalSrsBadge() {
-  const el = document.getElementById('srsGlobalBannerSub');
-  if (!el) return;
-  const due = cm_countGlobalSrsDue();
-  el.textContent = due > 0 ? (due + ' vencida(s) hoje') : 'Tudo em dia ✓';
+  const sub = document.getElementById('srsGlobalBannerSub');
+  if (!sub || !STATE.lessons.length) return;
+  let due = 0;
+  STATE.lessons.forEach(l => l.phrases.forEach(p => { if (isPhraseSrsDue(p)) due++; }));
+  sub.textContent = due > 0 ? (due + ' pendente(s)') : 'Em dia';
 }
 
 function cm_openSrsGlobalView() {
-  stopAudio(); pauseLadoBAudio(); clearCinemaPlayer();
+  stopAudio(); pauseLadoBAudio(); clearCinemaPlayer(); startSessionRec(false);
   hideAllViews();
   document.getElementById('viewSrsGlobal').classList.add('active');
-  cm_renderSrsGlobalList();
+  cm_renderSrsGlobal();
 }
 
 function cm_cycleSrsGlobalFilter() {
-  const order = ['due', 'weak', 'all'];
-  CM_STATE.srsGlobalFilter = order[(order.indexOf(CM_STATE.srsGlobalFilter) + 1) % order.length];
-  document.getElementById('btnSrsGMode').textContent = { due: '🔥 Vencidas', weak: '⚠️ Notas 1–3', all: '📚 Todas' }[CM_STATE.srsGlobalFilter];
-  cm_renderSrsGlobalList();
+  CM_STATE.srsGlobalFilter = CM_STATE.srsGlobalFilter === 'due' ? 'weak' : (CM_STATE.srsGlobalFilter === 'weak' ? 'all' : 'due');
+  const map = { due: '🔥 Vencidas', weak: '⚠️ Notas 1–3', all: '📚 Todas' };
+  document.getElementById('btnSrsGMode').textContent = map[CM_STATE.srsGlobalFilter];
+  cm_renderSrsGlobal();
 }
 
-function cm_renderSrsGlobalList() {
-  const body = document.getElementById('srsGlobalBody'), items = [];
-  (STATE.lessons || []).forEach((l, li) => (l.phrases || []).forEach((p, pi) => {
-    const match = CM_STATE.srsGlobalFilter === 'due' ? isPhraseSrsDue(p)
-      : (CM_STATE.srsGlobalFilter === 'weak' ? (p.srs >= 1 && p.srs <= 3) : true);
-    if (match) items.push({ l, li, p, pi });
-  }));
-  if (!items.length) {
-    body.innerHTML = '<div class="lb-empty">🎉 Nenhuma revisão pendente neste filtro!</div>';
-    return;
-  }
-  body.innerHTML = items.slice(0, 60).map(({ l, li, p, pi }) =>
-    '<div class="srsg-card">' +
-      '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="chip">' + escapeHtml(l.code) + ' • #' + p.idx + '</span><div style="display:flex;gap:6px;align-items:center">' +
-      (p.srsNextDate ? '<span style="font-size:11px;color:var(--muted)">Próx: ' + escapeHtml(p.srsNextDate) + '</span>' : '') +
-      '<button class="ed-btn" data-say="' + escapeHtml(getTargetText(p)) + '" onclick="cm_speakFromBtn(this)">🔊</button></div></div>' +
-      (p.ipa ? '<div class="ipa-text">' + escapeHtml(p.ipa) + '</div>' : '') +
-      '<div style="font-size:16px;font-weight:800">' + escapeHtml(getTargetText(p)) + '</div>' +
-      '<div style="font-size:12.5px;color:var(--muted)">' + escapeHtml(p.pt) + '</div>' +
-      '<div class="srs-row">' + SRS_GRADES.map(g => '<button class="srs-btn srs-' + g + (p.srs === g ? ' selected' : '') + '" onclick="cm_rateSrsGlobal(' + li + ',' + pi + ',' + g + ')"><b>' + g + '</b><small>' + ['', 'Ini', 'Frág', 'Sól', 'Ativ', 'Auto'][g] + '</small></button>').join('') + '</div>' +
-    '</div>'
-  ).join('');
+function cm_renderSrsGlobal() {
+  const body = document.getElementById('srsGlobalBody');
+  const cards = [];
+  STATE.lessons.forEach((l, lIdx) => {
+    l.phrases.forEach((p, pIdx) => {
+      const isDue = isPhraseSrsDue(p);
+      const isWeak = p.srs >= 1 && p.srs <= 3;
+      if (CM_STATE.srsGlobalFilter === 'due' && !isDue) return;
+      if (CM_STATE.srsGlobalFilter === 'weak' && !isWeak) return;
+      cards.push({ lIdx, pIdx, code: l.code, p });
+    });
+  });
+  if (!cards.length) { body.innerHTML = '<div class="lb-empty">🎉 Nenhuma revisão neste filtro!</div>'; return; }
+  body.innerHTML = '<div class="chip">' + cards.length + ' frase(s) na fila</div>' + cards.slice(0, 80).map(c => '<div class="srsg-card"><div style="display:flex;justify-content:space-between;align-items:center"><span class="lb-code">' + escapeHtml(c.code) + ' #' + (c.pIdx + 1) + '</span><span class="chip">' + escapeHtml(SRS_LABELS[c.p.srs] || 'Novo') + (c.p.srsNextDate ? ' • ' + c.p.srsNextDate : '') + '</span></div><div style="font-size:15px;font-weight:700">' + escapeHtml(getTargetText(c.p)) + '</div><div style="font-size:12.5px;color:var(--muted)">' + escapeHtml(c.p.pt) + '</div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="ed-btn" data-say="' + escapeHtml(getTargetText(c.p)) + '" onclick="cm_speakFromBtn(this)">🔊 Ouvir</button><button class="ed-btn primary" onclick="cm_jumpToSrsCard(' + c.lIdx + ',' + c.pIdx + ')">↗ Abrir na Saturação</button></div></div>').join('');
 }
 
-function cm_rateSrsGlobal(li, pi, grade) {
-  const l = STATE.lessons[li], p = l && l.phrases[pi];
-  if (!l || !p) return;
-  p.srs = grade;
-  cm_renderSrsGlobalList();
-  google.script.run
-    .withSuccessHandler(res => {
-      if (res) { p.srsNextDate = res.nextDate || ''; p.srsNextIso = res.nextIso || ''; p.srsDue = Boolean(res.srsDue); }
-      cm_updateGlobalSrsBadge();
-      cm_renderSrsGlobalList();
-      showToast('SRS ' + l.code + ' nota ' + grade + ' salva!');
-    })
-    .withFailureHandler(err => showToast('Erro SRS: ' + err.message))
-    .am_saveSrsGrade(l.code, getTargetText(p), grade, pi);
+function cm_jumpToSrsCard(lIdx, pIdx) {
+  cm_returnHome();
+  selectLesson(lIdx);
+  STATE.phraseIdx = pIdx;
+  renderAll();
 }
 
-/* ===== CARD 6: BOLETIM GERAL (6 KPIs SIMÉTRICOS 3x2 + GRÁFICO + MAPA 100) ===== */
+/* ===== CARD 6: BOLETIM GERAL (6 KPIs + GRÁFICO + MAPA 100) ===== */
 function cm_openBoletimView() {
-  stopAudio(); pauseLadoBAudio(); clearCinemaPlayer();
+  stopAudio(); pauseLadoBAudio(); clearCinemaPlayer(); startSessionRec(false);
   hideAllViews();
   document.getElementById('viewBoletim').classList.add('active');
-  cm_loadBoletimData(false);
+  if (!CM_STATE.boletimData) cm_loadBoletimData(false);
+  else cm_renderBoletim();
 }
 
-function cm_setBoletimTab(t) {
-  CM_STATE.boletimTab = t;
-  document.getElementById('bolTabMacro').classList.toggle('active', t === 'macro');
-  document.getElementById('bolTabLesson').classList.toggle('active', t === 'lesson');
+function cm_setBoletimTab(tab) {
+  CM_STATE.boletimTab = tab;
+  document.getElementById('bolTabMacro').classList.toggle('active', tab === 'macro');
+  document.getElementById('bolTabLesson').classList.toggle('active', tab === 'lesson');
   cm_renderBoletim();
 }
 
-function cm_loadBoletimData(force) {
+function cm_loadBoletimData(forceToast) {
   const body = document.getElementById('bolBody');
-  if (!force && CM_STATE.boletimData) { cm_renderBoletim(); return; }
-  body.innerHTML = '<div class="lb-empty">📊 Lendo telemetria real da aba 1_Dashboard_Telemetria...</div>';
+  if (!CM_STATE.boletimData) body.innerHTML = '<div class="lb-empty">📊 Lendo 1_Dashboard_Telemetria...</div>';
   const l = currentLesson();
   google.script.run
     .withSuccessHandler(res => {
       CM_STATE.boletimData = res;
       cm_renderBoletim();
-      if (force) showToast('📊 Boletim atualizado!');
+      if (forceToast) showToast('Boletim atualizado!');
     })
-    .withFailureHandler(err => {
-      body.innerHTML = '<div class="lb-empty">⚠️ Erro no Boletim: ' + escapeHtml(err.message) + '</div>';
-    })
+    .withFailureHandler(err => { body.innerHTML = '<div class="lb-empty">⚠️ Erro no Boletim: ' + escapeHtml(err.message) + '</div>'; })
     .am_getBoletimData(l ? l.code : 'L001');
 }
 
 function cm_renderBoletim() {
   const body = document.getElementById('bolBody'), d = CM_STATE.boletimData;
   if (!d || !d.macro) return;
-  const m = d.macro;
+  const m = d.macro, lf = d.lessonFocus || {}, srs = d.srsDist || { mastered: 0, learning: 0, alert: 0, dueToday: 0, total: 0 };
 
   if (CM_STATE.boletimTab === 'lesson') {
-    const f = d.lessonFocus || {};
-    const domNum = parseFloat(String(f.avgDomain || '0').replace(',', '.')) || 0;
-    const domColor = domNum <= 3 ? 'var(--red)' : (domNum >= 4 ? 'var(--green)' : 'var(--amber)');
     body.innerHTML =
-      '<div class="bol-card">' +
-        '<div style="display:flex;justify-content:space-between;align-items:center">' +
-          '<div><div class="ed-kicker">RAIO-X DA LIÇÃO EM FOCO</div><div class="ed-title">' + escapeHtml(f.code || 'L001') + '</div></div>' +
-          '<button class="ed-btn primary" onclick="cm_returnHome()">Estudar ' + escapeHtml(f.code || '') + '</button>' +
-        '</div>' +
-        '<div class="kpi-grid-2">' +
-          '<div class="kpi-box"><span style="font-size:11.5px;color:var(--muted)">Média de Domínio (1–5)</span><div class="kpi-val" style="color:' + domColor + '">' + escapeHtml(f.avgDomain || '0,00') + '</div><small style="color:var(--muted)">Alvo ≥ 4,00</small></div>' +
-          '<div class="kpi-box"><span style="font-size:11.5px;color:var(--muted)">% Domínio Auditivo</span><div class="kpi-val" style="color:var(--green)">' + Number(f.audioMasteryPct || 0).toFixed(1).replace('.', ',') + '%</div><small style="color:var(--muted)">Meta ≥ 90%</small></div>' +
-          '<div class="kpi-box"><span style="font-size:11.5px;color:var(--muted)">Tokens vs. Types</span><div class="kpi-val">' + (f.tokens || 0) + ' / ' + (f.types || 0) + '</div><small style="color:var(--muted)">Palavras corridas / únicas</small></div>' +
-          '<div class="kpi-box"><span style="font-size:11.5px;color:var(--muted)">Revisões Pendentes (SRS)</span><div class="kpi-val">' + (f.srsPending || 0) + '</div><small style="color:var(--muted)">Fila global atual</small></div>' +
-        '</div>' +
-      '</div>';
+      '<div class="kpi-grid-2"><div class="kpi-box"><span style="font-size:11px;color:var(--muted)">DOMÍNIO AUDITIVO</span><div class="kpi-val" style="color:var(--green)">' + (lf.audioMasteryPct || 0) + '%</div></div><div class="kpi-box"><span style="font-size:11px;color:var(--muted)">REVISÕES SRS</span><div class="kpi-val" style="color:var(--amber)">' + (lf.srsPending || 0) + '</div></div></div>' +
+      '<div class="bol-card"><div style="font-size:14px;font-weight:800">Lição em foco: ' + escapeHtml(lf.code || 'L001') + '</div><div style="font-size:13px;color:var(--muted)">Média de domínio: <b>' + escapeHtml(lf.avgDomain || '0,00') + '</b> • Palavras: <b>' + (lf.tokens || 0) + '</b> • Únicas: <b>' + (lf.types || 0) + '</b></div></div>';
     return;
   }
 
-  const globalNum = parseFloat(String(m.globalIndexPct || '0').replace(',', '.')) || 0;
-  const hrsPctNum = m.hoursTarget ? Math.min(100, (m.hoursAccum / m.hoursTarget) * 100) : 0;
-  const famPctNum = m.famTarget ? Math.min(100, (m.famAccum / m.famTarget) * 100) : 0;
-  const scoreNum = Number(m.avgScorePct || 0);
-  const studyDaysNum = Number(m.studyDays || 0);
-  const studyDaysLbl = m.studyDaysLabel || (studyDaysNum === 1 ? '1 dia' : (studyDaysNum + ' dias'));
-  const studyDaysSub = studyDaysNum === 1 ? '1 dia efetivo acumulado' : (studyDaysNum + ' dias efetivos acumulados');
-
-  const selBlk = (d.blocks || []).find(b => b.id === CM_STATE.boletimSelectedBlock) || (d.blocks && d.blocks[0]);
-  const srs = d.srsDist || { mastered: 0, learning: 0, alert: 0, dueToday: 0, total: 0 };
-  const tSrs = Math.max(1, srs.total), pMast = Math.round((srs.mastered / tSrs) * 100), pLearn = Math.round((srs.learning / tSrs) * 100), pAlert = Math.max(0, 100 - pMast - pLearn);
+  const hPct = Math.min(100, Math.round((m.hoursAccum / Math.max(1, m.hoursTarget)) * 100));
+  const fPct = Math.min(100, Math.round((m.famAccum / Math.max(1, m.famTarget)) * 100));
+  const aPct = Math.min(100, Math.round((m.lessonsDone / Math.max(1, m.lessonsTarget)) * 100));
+  const sPct = Math.min(100, Math.round(m.avgScorePct || 0));
+  const totSrs = Math.max(1, srs.total);
+  const selBlk = (d.blocks || [])[CM_STATE.boletimSelectedBlock - 1] || (d.blocks || [])[0];
 
   body.innerHTML =
-    '<div class="bol-card">' +
-      '<div style="display:flex;justify-content:space-between;align-items:center"><div><div class="ed-kicker">MACRO-TELEMETRIA CEFR</div><div style="font-size:17px;font-weight:900">ÍNDICE GLOBAL DE TRAVESSIA A0 → B1</div></div><div style="font-size:26px;font-weight:900;color:var(--accent)">' + escapeHtml(m.globalIndexPct || '0%') + '</div></div>' +
-      '<div class="kpi-bar" style="height:10px"><div class="kpi-fill" style="width:' + Math.min(100, globalNum) + '%"></div></div>' +
-      '<div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);font-weight:700"><span>• A0</span><span>A1</span><span>A2</span><span style="color:var(--green)">B1 (100%)</span></div>' +
-    '</div>' +
-
     '<div class="kpi-grid-3">' +
-      '<div class="kpi-box"><div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted)"><span>⏱️ Horas de Exposição</span><span class="chip">' + escapeHtml(m.hoursPct) + '</span></div><div class="kpi-val">' + Number(m.hoursAccum).toFixed(1).replace('.', ',') + ' h <small style="font-size:12px;color:var(--muted)">/ ' + m.hoursTarget + ' h</small></div><div class="kpi-bar"><div class="kpi-fill" style="width:' + hrsPctNum + '%"></div></div></div>' +
-      '<div class="kpi-box"><div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted)"><span>📚 Famílias Ativas</span><span class="chip">' + escapeHtml(m.famPct) + '</span></div><div class="kpi-val">' + m.famAccum + ' <small style="font-size:12px;color:var(--muted)">/ ' + m.famTarget + '</small></div><div class="kpi-bar"><div class="kpi-fill" style="width:' + famPctNum + '%;background:var(--amber)"></div></div></div>' +
-      '<div class="kpi-box"><div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted)"><span>✅ Lições Concluídas</span><span class="chip">≥ 90%</span></div><div class="kpi-val">' + m.lessonsDone + ' <small style="font-size:12px;color:var(--muted)">de 100</small></div><div style="font-size:11px;color:var(--muted)">' + m.lessonsInProgress + ' em andamento • ' + m.lessonsPending + ' pendentes</div></div>' +
-      '<div class="kpi-box"><div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted)"><span>🎯 Progresso Assimil</span><span class="chip">100 lições</span></div><div class="kpi-val" style="color:var(--accent)">' + Number(m.assimilPct).toFixed(1).replace('.', ',') + '%</div><div class="kpi-bar"><div class="kpi-fill" style="width:' + Math.min(100, m.assimilPct) + '%"></div></div><div style="font-size:11px;color:var(--muted)">' + m.lessonsDone + ' de 100 lições fechadas</div></div>' +
-      '<div class="kpi-box"><div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted)"><span>🏆 Aproveitamento</span><span class="chip done-tag">Meta ≥ 85%</span></div><div class="kpi-val" style="color:' + (scoreNum >= 85 ? 'var(--green)' : 'var(--amber)') + '">' + scoreNum.toFixed(1).replace('.', ',') + '%</div><div class="kpi-bar"><div class="kpi-fill" style="width:' + Math.min(100, scoreNum) + '%;background:' + (scoreNum >= 85 ? 'var(--green)' : 'var(--amber)') + '"></div><div class="kpi-meta-mark" title="Meta 85%"></div></div><div style="font-size:11px;color:var(--muted)">Áudio + Exercícios</div></div>' +
-      '<div class="kpi-box"><div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted)"><span>📅 Dias de Exposição</span><span class="chip">Efetivos</span></div><div class="kpi-val" style="color:var(--sky);font-size:18px;line-height:1.2">' + escapeHtml(studyDaysLbl) + '</div><div style="font-size:11px;color:var(--muted)">' + escapeHtml(studyDaysSub) + '</div></div>' +
+      '<div class="kpi-box"><span style="font-size:10.5px;color:var(--muted)">HORAS ATIVAS</span><div class="kpi-val" style="color:var(--accent)">' + m.hoursAccum + 'h</div><div class="kpi-bar"><div class="kpi-fill" style="width:' + hPct + '%"></div><div class="kpi-meta-mark"></div></div><span style="font-size:10px;color:var(--muted)">Meta ' + m.hoursTarget + 'h</span></div>' +
+      '<div class="kpi-box"><span style="font-size:10.5px;color:var(--muted)">FAMÍLIAS</span><div class="kpi-val" style="color:var(--sky)">' + m.famAccum + '</div><div class="kpi-bar"><div class="kpi-fill" style="width:' + fPct + '%;background:var(--sky)"></div><div class="kpi-meta-mark"></div></div><span style="font-size:10px;color:var(--muted)">Meta ' + m.famTarget + '</span></div>' +
+      '<div class="kpi-box"><span style="font-size:10.5px;color:var(--muted)">ASSIMIL</span><div class="kpi-val" style="color:var(--green)">' + m.lessonsDone + '/100</div><div class="kpi-bar"><div class="kpi-fill" style="width:' + aPct + '%;background:var(--green)"></div><div class="kpi-meta-mark"></div></div><span style="font-size:10px;color:var(--muted)">' + m.assimilPct + '%</span></div>' +
     '</div>' +
-
-    '<div class="bol-card">' +
-      '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px"><b style="font-size:13.5px">📊 Avanço por Bloco (L001 a L100)</b><div style="font-size:11px;color:var(--muted)">🔵 Concluídas • 🟠 Em Andamento • 🟢 Pendentes</div></div>' +
-      '<div class="blk-chart">' +
-        (d.blocks || []).map(b => {
-          const tot = Math.max(1, b.done + b.inProgress + b.pending);
-          const hDone = Math.round((b.done / tot) * 100), hProg = Math.round((b.inProgress / tot) * 100), hPend = Math.max(0, 100 - hDone - hProg);
-          return '<div class="blk-col' + (b.id === CM_STATE.boletimSelectedBlock ? ' selected' : '') + '" onclick="CM_STATE.boletimSelectedBlock=' + b.id + ';cm_renderBoletim()"><span style="font-size:11px;font-weight:800">' + escapeHtml(b.pct) + '</span><div class="blk-stack"><div style="height:' + hPend + '%;background:rgba(16,185,129,0.28)"></div><div style="height:' + hProg + '%;background:var(--amber)"></div><div style="height:' + hDone + '%;background:var(--accent)"></div></div><b style="font-size:11.5px">' + escapeHtml(b.name) + '</b><small style="font-size:9.5px;color:var(--muted)">' + escapeHtml(b.range) + '</small></div>';
-        }).join('') +
-      '</div>' +
-      (selBlk ? '<div style="font-size:12px;background:var(--surface-2);padding:8px 10px;border-radius:10px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px"><b>' + escapeHtml(selBlk.name) + ' (' + escapeHtml(selBlk.range) + ') • ' + escapeHtml(selBlk.pct) + '</b><span>🔵 ' + selBlk.done + ' Concluída(s) • 🟠 ' + selBlk.inProgress + ' Em andamento • 🟢 ' + selBlk.pending + ' Pendentes</span></div>' : '') +
+    '<div class="kpi-grid-3">' +
+      '<div class="kpi-box"><span style="font-size:10.5px;color:var(--muted)">SCORE MÉDIO</span><div class="kpi-val" style="color:var(--amber)">' + sPct + '%</div><div class="kpi-bar"><div class="kpi-fill" style="width:' + sPct + '%;background:var(--amber)"></div><div class="kpi-meta-mark"></div></div><span style="font-size:10px;color:var(--muted)">Corte 85%</span></div>' +
+      '<div class="kpi-box"><span style="font-size:10.5px;color:var(--muted)">DIAS DE ESTUDO</span><div class="kpi-val" style="color:var(--purple)">' + (m.studyDays || 0) + 'd</div><span style="font-size:10px;color:var(--muted)">' + escapeHtml(m.studyDaysLabel || '0 dias') + '</span></div>' +
+      '<div class="kpi-box"><span style="font-size:10.5px;color:var(--muted)">ÍNDICE GLOBAL</span><div class="kpi-val">' + escapeHtml(m.globalIndexPct || '0%') + '</div><span style="font-size:10px;color:var(--muted)">CEFR A0→B1</span></div>' +
     '</div>' +
-
-    '<div class="bol-card">' +
-      '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px"><b style="font-size:13px">🗺️ Mapa das 100 Lições (L001–L100)</b><span style="font-size:10.5px;color:var(--muted)">Role o mapa • Toque p/ Raio-X</span></div>' +
-      '<div class="map100-scroll"><div class="map100-grid">' + (d.lessonsMap100 || []).map(cell => '<button class="m100-cell ' + cell.status + '" onclick="cm_inspectBoletimLesson(\'' + cell.code + '\')">' + cell.num + '</button>').join('') + '</div></div>' +
-    '</div>' +
-
-    '<div class="bol-card">' +
-      '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b style="font-size:13.5px">🧠 Termômetro da Memória (SRS Global)</b> <span class="chip done-tag">' + (srs.dueToday === 0 ? 'Em dia ✓' : (srs.dueToday + ' hoje')) + '</span></div><button class="ed-btn" onclick="cm_openSrsGlobalView()">Abrir SRS Geral →</button></div>' +
-      '<div class="srs-thermo"><div style="width:' + pMast + '%;background:var(--green)"></div><div style="width:' + pLearn + '%;background:var(--amber)"></div><div style="width:' + pAlert + '%;background:var(--red)"></div></div>' +
-      '<div style="display:flex;gap:12px;font-size:11.5px;color:var(--muted);flex-wrap:wrap"><span>🟢 Dominadas: ' + pMast + '%</span><span>🟠 Em Fixação: ' + pLearn + '%</span><span>🔴 Alerta: ' + pAlert + '%</span></div>' +
-    '</div>';
+    '<div class="bol-card"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:13.5px">📊 Progresso por Blocos (1–5)</b><span class="chip">' + (selBlk ? selBlk.name + ': ' + selBlk.pct : '') + '</span></div><div class="blk-chart">' + (d.blocks || []).map(b => {
+      const tot = Math.max(1, b.done + b.inProgress + b.pending);
+      return '<div class="blk-col ' + (b.id === CM_STATE.boletimSelectedBlock ? 'selected' : '') + '" onclick="CM_STATE.boletimSelectedBlock=' + b.id + ';cm_renderBoletim()"><div class="blk-stack"><div style="height:' + Math.round((b.pending / tot) * 100) + '%;background:var(--border)"></div><div style="height:' + Math.round((b.inProgress / tot) * 100) + '%;background:var(--accent)"></div><div style="height:' + Math.round((b.done / tot) * 100) + '%;background:var(--green)"></div></div><span style="font-size:11px;font-weight:800">' + b.name + '</span><span style="font-size:10px;color:var(--muted)">' + b.pct + '</span></div>';
+    }).join('') + '</div></div>' +
+    '<div class="bol-card"><div style="display:flex;justify-content:space-between"><b style="font-size:13.5px">🌡️ Termômetro SRS</b><span style="font-size:11.5px;color:var(--amber);font-weight:700">' + srs.dueToday + ' vencidas hoje</span></div><div class="srs-thermo"><div style="width:' + Math.round((srs.mastered / totSrs) * 100) + '%;background:var(--green)"></div><div style="width:' + Math.round((srs.learning / totSrs) * 100) + '%;background:var(--amber)"></div><div style="width:' + Math.round((srs.alert / totSrs) * 100) + '%;background:var(--red)"></div></div><div style="font-size:11.5px;color:var(--muted)">🟢 Dominadas: <b>' + srs.mastered + '</b> • 🟡 Em treino: <b>' + srs.learning + '</b> • 🔴 Alerta: <b>' + srs.alert + '</b></div></div>' +
+    '<div class="bol-card"><b style="font-size:13.5px">🗺️ Mapa das 100 Lições</b><div class="map100-scroll"><div class="map100-grid">' + (d.lessonsMap100 || []).map(x => '<button class="m100-cell ' + x.status + '" onclick="cm_jumpLessonByCode(\'' + x.code + '\')">' + x.num + '</button>').join('') + '</div></div></div>';
 }
 
-function cm_inspectBoletimLesson(code) {
-  const idx = (STATE.lessons || []).findIndex(l => l.code === code);
-  if (idx >= 0) selectLesson(idx);
-  CM_STATE.boletimData = null;
-  CM_STATE.boletimTab = 'lesson';
-  document.getElementById('bolTabMacro').classList.remove('active');
-  document.getElementById('bolTabLesson').classList.add('active');
-  cm_loadBoletimData(true);
+function cm_jumpLessonByCode(code) {
+  const idx = STATE.lessons.findIndex(l => l.code === code);
+  if (idx === -1) { showToast('Lição ' + code + ' ainda não está na Aba 5.'); return; }
+  cm_returnHome();
+  selectLesson(idx);
 }
-// === FIM DO ARQUIVO cockpit_modulos.js (FRANCÊS) ===
+// === FIM DO ARQUIVO cockpit_modulos.js (FRANCÊS V2 INTERATIVA) ===

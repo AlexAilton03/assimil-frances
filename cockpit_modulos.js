@@ -1,9 +1,9 @@
 /* ============================================================================
- * COCKPIT MODULOS JS — ASSIMIL FRANCÊS (V3)
+ * COCKPIT MODULOS JS — ASSIMIL FRANCÊS (V3.1)
  * Blocos 1–5 limpos (Coluna AH + trava 85%), Bloco 6 (Leitura Neural),
- * Bloco 7 (Gramática Editorial) + 🎮 Desafio Interativo (Parear FR↔PT,
- * Cloze em Texto Corrido, Montar Frase em Francês e Escuta Cega com áudio
- * nativo real da lição).
+ * Bloco 7 (Gramática Editorial), 🎮 Desafio Interativo (Parear FR↔PT,
+ * Cloze em Texto Corrido, Montar Frase em Francês e Escuta Cega) e
+ * Boletim padronizado (Jornada Macro + Raio-X da Lição).
  * ============================================================================ */
 
 const CM_STATE = {
@@ -1166,7 +1166,7 @@ function cm_jumpToSrsCard(lIdx, pIdx) {
   renderAll();
 }
 
-/* ===== CARD 6: BOLETIM GERAL (6 KPIs + GRÁFICO + MAPA 100) ===== */
+/* ===== CARD 6: BOLETIM GERAL PADRONIZADO (JORNADA MACRO + RAIO-X) ===== */
 function cm_openBoletimView() {
   stopAudio(); pauseLadoBAudio(); clearCinemaPlayer(); startSessionRec(false);
   hideAllViews();
@@ -1200,38 +1200,189 @@ function cm_renderBoletim() {
   const body = document.getElementById('bolBody'), d = CM_STATE.boletimData;
   if (!d || !d.macro) return;
   const m = d.macro, lf = d.lessonFocus || {}, srs = d.srsDist || { mastered: 0, learning: 0, alert: 0, dueToday: 0, total: 0 };
+  const fmtPt = (n, dec) => Number(n || 0).toFixed(dec).replace('.', ',');
 
   if (CM_STATE.boletimTab === 'lesson') {
+    const code = lf.code || 'L001';
+    const avgNum = parseFloat(String(lf.avgDomain || '0').replace(',', '.')) || 0;
+    const avgColor = avgNum >= 4 ? 'var(--green)' : 'var(--red)';
+    const audPct = Number(lf.audioMasteryPct || 0);
     body.innerHTML =
-      '<div class="kpi-grid-2"><div class="kpi-box"><span style="font-size:11px;color:var(--muted)">DOMÍNIO AUDITIVO</span><div class="kpi-val" style="color:var(--green)">' + (lf.audioMasteryPct || 0) + '%</div></div><div class="kpi-box"><span style="font-size:11px;color:var(--muted)">REVISÕES SRS</span><div class="kpi-val" style="color:var(--amber)">' + (lf.srsPending || 0) + '</div></div></div>' +
-      '<div class="bol-card"><div style="font-size:14px;font-weight:800">Lição em foco: ' + escapeHtml(lf.code || 'L001') + '</div><div style="font-size:13px;color:var(--muted)">Média de domínio: <b>' + escapeHtml(lf.avgDomain || '0,00') + '</b> • Palavras: <b>' + (lf.tokens || 0) + '</b> • Únicas: <b>' + (lf.types || 0) + '</b></div></div>';
+      '<div class="bol-card" style="padding:18px;gap:14px">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px">' +
+          '<div>' +
+            '<div style="font-size:11px;font-weight:800;color:var(--accent);letter-spacing:.4px">RAIO-X DA LIÇÃO EM FOCO</div>' +
+            '<div style="font-size:22px;font-weight:900;margin-top:2px">' + escapeHtml(code) + '</div>' +
+          '</div>' +
+          '<button class="ed-btn primary" style="padding:9px 16px;font-size:13px" onclick="cm_jumpLessonByCode(\'' + escapeHtml(code) + '\')">Estudar ' + escapeHtml(code) + '</button>' +
+        '</div>' +
+        '<div class="kpi-grid-2">' +
+          '<div class="kpi-box" style="padding:14px">' +
+            '<span style="font-size:12px;color:var(--muted)">Média de Domínio (1–5)</span>' +
+            '<div class="kpi-val" style="color:' + avgColor + ';font-size:26px;margin:4px 0">' + escapeHtml(lf.avgDomain || '0,00') + '</div>' +
+            '<span style="font-size:11.5px;color:var(--muted)">Alvo ≥ 4,00</span>' +
+          '</div>' +
+          '<div class="kpi-box" style="padding:14px">' +
+            '<span style="font-size:12px;color:var(--muted)">% Domínio Auditivo</span>' +
+            '<div class="kpi-val" style="color:var(--green);font-size:26px;margin:4px 0">' + fmtPt(audPct, 1) + '%</div>' +
+            '<span style="font-size:11.5px;color:var(--muted)">Meta ≥ 90%</span>' +
+          '</div>' +
+          '<div class="kpi-box" style="padding:14px">' +
+            '<span style="font-size:12px;color:var(--muted)">Tokens vs. Types</span>' +
+            '<div class="kpi-val" style="font-size:26px;margin:4px 0">' + (lf.tokens || 0) + ' / ' + (lf.types || 0) + '</div>' +
+            '<span style="font-size:11.5px;color:var(--muted)">Palavras corridas / únicas</span>' +
+          '</div>' +
+          '<div class="kpi-box" style="padding:14px">' +
+            '<span style="font-size:12px;color:var(--muted)">Revisões Pendentes (SRS)</span>' +
+            '<div class="kpi-val" style="font-size:26px;margin:4px 0">' + (lf.srsPending || 0) + '</div>' +
+            '<span style="font-size:11.5px;color:var(--muted)">Fila global atual</span>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
     return;
   }
 
-  const hPct = Math.min(100, Math.round((m.hoursAccum / Math.max(1, m.hoursTarget)) * 100));
-  const fPct = Math.min(100, Math.round((m.famAccum / Math.max(1, m.famTarget)) * 100));
-  const aPct = Math.min(100, Math.round((m.lessonsDone / Math.max(1, m.lessonsTarget)) * 100));
-  const sPct = Math.min(100, Math.round(m.avgScorePct || 0));
-  const totSrs = Math.max(1, srs.total);
-  const selBlk = (d.blocks || [])[CM_STATE.boletimSelectedBlock - 1] || (d.blocks || [])[0];
+  const gStr = String(m.globalIndexPct || '0,0%');
+  const gNum = Math.min(100, Math.max(0, parseFloat(gStr.replace('%', '').replace(',', '.')) || 0));
+  const hPct = Math.min(100, (Number(m.hoursAccum || 0) / Math.max(1, Number(m.hoursTarget || 120))) * 100);
+  const fPct = Math.min(100, (Number(m.famAccum || 0) / Math.max(1, Number(m.famTarget || 2500))) * 100);
+  const aPct = Math.min(100, Number(m.assimilPct || 0));
+  const sPct = Math.min(100, Number(m.avgScorePct || 0));
+
+  const blocks = d.blocks || [];
+  const inProgTotal = blocks.reduce((acc, b) => acc + Number(b.inProgress || 0), 0);
+  const pendTotal = Math.max(0, Number(m.lessonsTarget || 100) - Number(m.lessonsDone || 0) - inProgTotal);
+  const selBlk = blocks[CM_STATE.boletimSelectedBlock - 1] || blocks[0];
+  const blkRange = id => {
+    const start = (id - 1) * 20 + 1;
+    const end = id * 20;
+    return 'L' + String(start).padStart(3, '0') + ' – L' + String(end).padStart(3, '0');
+  };
+
+  const totSrs = Math.max(1, Number(srs.total || 0));
+  const srsMastPct = Math.round((Number(srs.mastered || 0) / totSrs) * 100);
+  const srsLearnPct = Math.round((Number(srs.learning || 0) / totSrs) * 100);
+  const srsAlertPct = Math.max(0, 100 - srsMastPct - srsLearnPct);
+  const srsStatusPill = Number(srs.dueToday || 0) === 0
+    ? '<span class="chip done-tag">Em dia ✓</span>'
+    : '<span class="chip" style="border-color:var(--amber);color:var(--amber);background:var(--amber-soft)">' + srs.dueToday + ' vencida(s) hoje</span>';
 
   body.innerHTML =
-    '<div class="kpi-grid-3">' +
-      '<div class="kpi-box"><span style="font-size:10.5px;color:var(--muted)">HORAS ATIVAS</span><div class="kpi-val" style="color:var(--accent)">' + m.hoursAccum + 'h</div><div class="kpi-bar"><div class="kpi-fill" style="width:' + hPct + '%"></div><div class="kpi-meta-mark"></div></div><span style="font-size:10px;color:var(--muted)">Meta ' + m.hoursTarget + 'h</span></div>' +
-      '<div class="kpi-box"><span style="font-size:10.5px;color:var(--muted)">FAMÍLIAS</span><div class="kpi-val" style="color:var(--sky)">' + m.famAccum + '</div><div class="kpi-bar"><div class="kpi-fill" style="width:' + fPct + '%;background:var(--sky)"></div><div class="kpi-meta-mark"></div></div><span style="font-size:10px;color:var(--muted)">Meta ' + m.famTarget + '</span></div>' +
-      '<div class="kpi-box"><span style="font-size:10.5px;color:var(--muted)">ASSIMIL</span><div class="kpi-val" style="color:var(--green)">' + m.lessonsDone + '/100</div><div class="kpi-bar"><div class="kpi-fill" style="width:' + aPct + '%;background:var(--green)"></div><div class="kpi-meta-mark"></div></div><span style="font-size:10px;color:var(--muted)">' + m.assimilPct + '%</span></div>' +
+    /* 1. CARTÃO ÍNDICE GLOBAL DE TRAVESSIA A0 → B1 */
+    '<div class="bol-card" style="gap:10px">' +
+      '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">' +
+        '<div>' +
+          '<div style="font-size:10.5px;font-weight:800;color:var(--accent);letter-spacing:.4px">MACRO-TELEMETRIA CEFR</div>' +
+          '<div style="font-size:15.5px;font-weight:900;margin-top:2px">ÍNDICE GLOBAL DE TRAVESSIA A0 → B1</div>' +
+        '</div>' +
+        '<div style="font-size:24px;font-weight:900;color:var(--accent);font-variant-numeric:tabular-nums">' + escapeHtml(gStr) + '</div>' +
+      '</div>' +
+      '<div class="kpi-bar" style="height:8px"><div class="kpi-fill" style="width:' + gNum + '%;background:var(--accent)"></div></div>' +
+      '<div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:var(--muted)">' +
+        '<span>• A0</span><span>A1</span><span>A2</span><span style="color:var(--green)">B1 (100%)</span>' +
+      '</div>' +
     '</div>' +
+
+    /* 2. GRADE 6 KPIs PADRONIZADA */
     '<div class="kpi-grid-3">' +
-      '<div class="kpi-box"><span style="font-size:10.5px;color:var(--muted)">SCORE MÉDIO</span><div class="kpi-val" style="color:var(--amber)">' + sPct + '%</div><div class="kpi-bar"><div class="kpi-fill" style="width:' + sPct + '%;background:var(--amber)"></div><div class="kpi-meta-mark"></div></div><span style="font-size:10px;color:var(--muted)">Corte 85%</span></div>' +
-      '<div class="kpi-box"><span style="font-size:10.5px;color:var(--muted)">DIAS DE ESTUDO</span><div class="kpi-val" style="color:var(--purple)">' + (m.studyDays || 0) + 'd</div><span style="font-size:10px;color:var(--muted)">' + escapeHtml(m.studyDaysLabel || '0 dias') + '</span></div>' +
-      '<div class="kpi-box"><span style="font-size:10.5px;color:var(--muted)">ÍNDICE GLOBAL</span><div class="kpi-val">' + escapeHtml(m.globalIndexPct || '0%') + '</div><span style="font-size:10px;color:var(--muted)">CEFR A0→B1</span></div>' +
+      '<div class="kpi-box">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:4px"><span style="font-size:11px;color:var(--muted)">⏱️ Horas de Exposição</span><span class="chip">' + fmtPt(hPct, 1) + '%</span></div>' +
+        '<div class="kpi-val" style="font-size:20px;margin:4px 0">' + fmtPt(m.hoursAccum, 1) + ' h <small style="font-size:12px;color:var(--muted);font-weight:700">/ ' + m.hoursTarget + ' h</small></div>' +
+        '<div class="kpi-bar"><div class="kpi-fill" style="width:' + hPct + '%;background:var(--accent)"></div></div>' +
+      '</div>' +
+      '<div class="kpi-box">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:4px"><span style="font-size:11px;color:var(--muted)">📚 Famílias Ativas</span><span class="chip">' + fmtPt(fPct, 1) + '%</span></div>' +
+        '<div class="kpi-val" style="font-size:20px;margin:4px 0">' + m.famAccum + ' <small style="font-size:12px;color:var(--muted);font-weight:700">/ ' + m.famTarget + '</small></div>' +
+        '<div class="kpi-bar"><div class="kpi-fill" style="width:' + fPct + '%;background:var(--orange)"></div></div>' +
+      '</div>' +
+      '<div class="kpi-box">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:4px"><span style="font-size:11px;color:var(--muted)">✅ Lições Concluídas</span><span class="chip">≥ 90%</span></div>' +
+        '<div class="kpi-val" style="font-size:20px;margin:4px 0">' + m.lessonsDone + ' <small style="font-size:12px;color:var(--muted);font-weight:700">de ' + m.lessonsTarget + '</small></div>' +
+        '<span style="font-size:10.5px;color:var(--muted)">' + inProgTotal + ' em andamento • ' + pendTotal + ' pendentes</span>' +
+      '</div>' +
     '</div>' +
-    '<div class="bol-card"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:13.5px">📊 Progresso por Blocos (1–5)</b><span class="chip">' + (selBlk ? selBlk.name + ': ' + selBlk.pct : '') + '</span></div><div class="blk-chart">' + (d.blocks || []).map(b => {
-      const tot = Math.max(1, b.done + b.inProgress + b.pending);
-      return '<div class="blk-col ' + (b.id === CM_STATE.boletimSelectedBlock ? 'selected' : '') + '" onclick="CM_STATE.boletimSelectedBlock=' + b.id + ';cm_renderBoletim()"><div class="blk-stack"><div style="height:' + Math.round((b.pending / tot) * 100) + '%;background:var(--border)"></div><div style="height:' + Math.round((b.inProgress / tot) * 100) + '%;background:var(--accent)"></div><div style="height:' + Math.round((b.done / tot) * 100) + '%;background:var(--green)"></div></div><span style="font-size:11px;font-weight:800">' + b.name + '</span><span style="font-size:10px;color:var(--muted)">' + b.pct + '</span></div>';
-    }).join('') + '</div></div>' +
-    '<div class="bol-card"><div style="display:flex;justify-content:space-between"><b style="font-size:13.5px">🌡️ Termômetro SRS</b><span style="font-size:11.5px;color:var(--amber);font-weight:700">' + srs.dueToday + ' vencidas hoje</span></div><div class="srs-thermo"><div style="width:' + Math.round((srs.mastered / totSrs) * 100) + '%;background:var(--green)"></div><div style="width:' + Math.round((srs.learning / totSrs) * 100) + '%;background:var(--amber)"></div><div style="width:' + Math.round((srs.alert / totSrs) * 100) + '%;background:var(--red)"></div></div><div style="font-size:11.5px;color:var(--muted)">🟢 Dominadas: <b>' + srs.mastered + '</b> • 🟡 Em treino: <b>' + srs.learning + '</b> • 🔴 Alerta: <b>' + srs.alert + '</b></div></div>' +
-    '<div class="bol-card"><b style="font-size:13.5px">🗺️ Mapa das 100 Lições</b><div class="map100-scroll"><div class="map100-grid">' + (d.lessonsMap100 || []).map(x => '<button class="m100-cell ' + x.status + '" onclick="cm_jumpLessonByCode(\'' + x.code + '\')">' + x.num + '</button>').join('') + '</div></div></div>';
+
+    '<div class="kpi-grid-3">' +
+      '<div class="kpi-box">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:4px"><span style="font-size:11px;color:var(--muted)">🎯 Progresso Assimil</span><span class="chip">100 lições</span></div>' +
+        '<div class="kpi-val" style="color:var(--accent);font-size:20px;margin:4px 0">' + fmtPt(aPct, 1) + '%</div>' +
+        '<div class="kpi-bar"><div class="kpi-fill" style="width:' + aPct + '%;background:var(--accent)"></div></div>' +
+        '<span style="font-size:10.5px;color:var(--muted)">' + m.lessonsDone + ' de ' + m.lessonsTarget + ' lições fechadas</span>' +
+      '</div>' +
+      '<div class="kpi-box">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:4px"><span style="font-size:11px;color:var(--muted)">🏆 Aproveitamento</span><span class="chip done-tag">Meta ≥ 85%</span></div>' +
+        '<div class="kpi-val" style="color:var(--green);font-size:20px;margin:4px 0">' + fmtPt(sPct, 1) + '%</div>' +
+        '<div class="kpi-bar"><div class="kpi-fill" style="width:' + sPct + '%;background:var(--green)"></div><div class="kpi-meta-mark"></div></div>' +
+        '<span style="font-size:10.5px;color:var(--muted)">Áudio + Exercícios</span>' +
+      '</div>' +
+      '<div class="kpi-box">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:4px"><span style="font-size:11px;color:var(--muted)">📅 Dias de Exposição</span><span class="chip">Efetivos</span></div>' +
+        '<div class="kpi-val" style="color:var(--sky);font-size:20px;margin:4px 0">' + escapeHtml(m.studyDaysLabel || ((m.studyDays || 0) + ' dias')) + '</div>' +
+        '<span style="font-size:10.5px;color:var(--muted)">' + (m.studyDays || 0) + ' dias efetivos acumulados</span>' +
+      '</div>' +
+    '</div>' +
+
+    /* 3. AVANÇO POR BLOCO (L001 A L100) */
+    '<div class="bol-card">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">' +
+        '<b style="font-size:13.5px">📊 Avanço por Bloco (L001 a L100)</b>' +
+        '<div style="font-size:11px;color:var(--muted);display:flex;gap:10px;align-items:center">' +
+          '<span><b style="color:var(--sky)">●</b> Concluídas</span>' +
+          '<span><b style="color:var(--orange)">●</b> Em Andamento</span>' +
+          '<span><b style="color:var(--green)">●</b> Pendentes</span>' +
+        '</div>' +
+      '</div>' +
+      '<div class="blk-chart">' + blocks.map(b => {
+        const tot = Math.max(1, Number(b.done || 0) + Number(b.inProgress || 0) + Number(b.pending || 0));
+        return '<div class="blk-col ' + (b.id === CM_STATE.boletimSelectedBlock ? 'selected' : '') + '" onclick="CM_STATE.boletimSelectedBlock=' + b.id + ';cm_renderBoletim()">' +
+          '<span style="font-size:11px;font-weight:800">' + escapeHtml(b.pct) + '</span>' +
+          '<div class="blk-stack" style="background:rgba(16,185,129,0.28)">' +
+            '<div style="height:' + Math.round((b.pending / tot) * 100) + '%;background:rgba(16,185,129,0.28)"></div>' +
+            '<div style="height:' + Math.round((b.inProgress / tot) * 100) + '%;background:var(--orange)"></div>' +
+            '<div style="height:' + Math.round((b.done / tot) * 100) + '%;background:var(--sky)"></div>' +
+          '</div>' +
+          '<span style="font-size:11.5px;font-weight:800">' + escapeHtml(b.name) + '</span>' +
+          '<span style="font-size:10px;color:var(--muted)">' + blkRange(b.id) + '</span>' +
+        '</div>';
+      }).join('') + '</div>' +
+      (selBlk ? (
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;border-radius:10px;background:var(--surface-2);font-size:12px">' +
+          '<b>' + escapeHtml(selBlk.name) + ' (' + blkRange(selBlk.id) + ') • ' + escapeHtml(selBlk.pct) + '</b>' +
+          '<div style="display:flex;gap:12px;color:var(--muted)">' +
+            '<span><b style="color:var(--sky)">●</b> ' + selBlk.done + ' Concluída(s)</span>' +
+            '<span><b style="color:var(--orange)">●</b> ' + selBlk.inProgress + ' Em andamento</span>' +
+            '<span><b style="color:var(--green)">●</b> ' + selBlk.pending + ' Pendentes</span>' +
+          '</div>' +
+        '</div>'
+      ) : '') +
+    '</div>' +
+
+    /* 4. MAPA DAS 100 LIÇÕES */
+    '<div class="bol-card">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">' +
+        '<b style="font-size:13.5px">🗺️ Mapa das 100 Lições (L001–L100)</b>' +
+        '<span style="font-size:11px;color:var(--muted)">Role o mapa • Toque p/ Raio-X</span>' +
+      '</div>' +
+      '<div class="map100-scroll"><div class="map100-grid">' + (d.lessonsMap100 || []).map(x => '<button class="m100-cell ' + x.status + '" onclick="cm_jumpLessonByCode(\'' + x.code + '\')">' + x.num + '</button>').join('') + '</div></div>' +
+    '</div>' +
+
+    /* 5. TERMÔMETRO DA MEMÓRIA (SRS GLOBAL) */
+    '<div class="bol-card">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">' +
+        '<div style="display:flex;align-items:center;gap:8px"><b style="font-size:13.5px">🧠 Termômetro da Memória (SRS Global)</b>' + srsStatusPill + '</div>' +
+        '<button class="ed-btn" onclick="cm_openSrsGlobalView()">Abrir SRS Geral →</button>' +
+      '</div>' +
+      '<div class="srs-thermo">' +
+        '<div style="width:' + srsMastPct + '%;background:var(--green)"></div>' +
+        '<div style="width:' + srsLearnPct + '%;background:var(--orange)"></div>' +
+        '<div style="width:' + srsAlertPct + '%;background:var(--red)"></div>' +
+      '</div>' +
+      '<div style="font-size:11.5px;color:var(--muted);display:flex;gap:12px;flex-wrap:wrap">' +
+        '<span><b style="color:var(--green)">●</b> Dominadas: <b>' + srsMastPct + '%</b></span>' +
+        '<span><b style="color:var(--orange)">●</b> Em Fixação: <b>' + srsLearnPct + '%</b></span>' +
+        '<span><b style="color:var(--red)">●</b> Alerta: <b>' + srsAlertPct + '%</b></span>' +
+      '</div>' +
+    '</div>';
 }
 
 function cm_jumpLessonByCode(code) {
@@ -1240,4 +1391,4 @@ function cm_jumpLessonByCode(code) {
   cm_returnHome();
   selectLesson(idx);
 }
-// === FIM DO ARQUIVO cockpit_modulos.js (FRANCÊS V3) ===
+// === FIM DO ARQUIVO cockpit_modulos.js (FRANCÊS V3.1) ===

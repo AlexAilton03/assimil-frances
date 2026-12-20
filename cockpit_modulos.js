@@ -1,5 +1,5 @@
 /* ============================================================================
- * COCKPIT MODULOS JS — ASSIMIL FRANCÊS (V4)
+ * COCKPIT MODULOS JS — ASSIMIL FRANCÊS (V4.1)
  * Blocos 1–5 limpos (Coluna AH + trava 85%), Bloco 6 (Leitura Neural),
  * Bloco 7 (Gramática Editorial), Boletim padronizado e 🎮 Desafio Interativo
  * com 8 mecânicas (Parear FR↔PT, Texto Cloze, Montar Frase, Escuta Cega,

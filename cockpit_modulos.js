@@ -1,8 +1,9 @@
 /* ============================================================================
- * COCKPIT MODULOS JS — ASSIMIL FRANCÊS (V2 INTERATIVA)
- * Conecta 6 Cards, Tutor IA (Gemini + Trava), Exercícios (Blocos 1–5 c/
- * Pareamento, Cloze Inline & Montar Frase + Bloco 6 Leitura + Bloco 7 Gramática),
- * SRS Geral e Boletim Geral (6 KPIs + Gráfico) preservando 100% do index.html.
+ * COCKPIT MODULOS JS — ASSIMIL FRANCÊS (V3)
+ * Blocos 1–5 limpos (Coluna AH + trava 85%), Bloco 6 (Leitura Neural),
+ * Bloco 7 (Gramática Editorial) + 🎮 Desafio Interativo (Parear FR↔PT,
+ * Cloze em Texto Corrido, Montar Frase em Francês e Escuta Cega com áudio
+ * nativo real da lição).
  * ============================================================================ */
 
 const CM_STATE = {
@@ -10,20 +11,23 @@ const CM_STATE = {
   exMode: 'geral',
   exBlock: 1,
   exDataCache: {},
-  matchState: {},
-  builderState: {},
   readingCache: {},
-  readingSpot: true,
   readingShowPt: true,
   readingChoice: 'A',
-  readingClozeOpen: false,
   grammarCache: {},
   grammarXrayIdx: 0,
-  grammarSubIdx: 0,
   srsGlobalFilter: 'due',
   boletimData: null,
   boletimTab: 'macro',
-  boletimSelectedBlock: 1
+  boletimSelectedBlock: 1,
+
+  // 🎮 Desafio Interativo (Bloco 8)
+  chTab: 'match', // match | cloze | build | blind
+  chMatch: null,
+  chCloze: null,
+  chBuild: null,
+  chBlind: null,
+  clipStopTimer: null
 };
 
 const CM_READ_AUDIO = {
@@ -45,7 +49,7 @@ const CM_READ_AUDIO = {
     heroGrid.insertAdjacentHTML('beforeend',
       '<div id="cardExercicios" class="hero-card ex-banner" onclick="cm_openExercisesView()">' +
         '<div class="hero-head"><div class="ex-ico">🎯</div><div class="tutor-title">Exercícios</div></div>' +
-        '<div class="tutor-sub">Blocos 1–7</div>' +
+        '<div class="tutor-sub">Blocos + Desafio</div>' +
       '</div>' +
       '<div id="cardSrsGeral" class="hero-card srsg-banner" onclick="cm_openSrsGlobalView()">' +
         '<div class="hero-head"><div class="srsg-ico">🧠</div><div class="tutor-title">SRS Geral</div></div>' +
@@ -61,7 +65,7 @@ const CM_READ_AUDIO = {
   const appEl = document.querySelector('.app');
   if (appEl && !document.getElementById('viewExercises')) {
     appEl.insertAdjacentHTML('beforeend',
-      '<!-- VIEW EXERCÍCIOS (BLOCOS 1–7) -->' +
+      '<!-- VIEW EXERCÍCIOS (BLOCOS 1–7 + DESAFIO INTERATIVO) -->' +
       '<div id="viewExercises" class="view">' +
         '<div class="tutor-top">' +
           '<button class="t-back" onclick="cm_returnHome()">← Saturação</button>' +
@@ -79,6 +83,7 @@ const CM_READ_AUDIO = {
           '<button class="blk-pill" data-b="5" onclick="cm_selectExBlock(5)">Bloco 5</button>' +
           '<button class="blk-pill" data-b="6" onclick="cm_selectExBlock(6)">Bloco 6 • 📖 Leitura</button>' +
           '<button class="blk-pill" data-b="7" onclick="cm_selectExBlock(7)">Bloco 7 • 📘 Gramática</button>' +
+          '<button class="blk-pill challenge-pill" data-b="8" onclick="cm_selectExBlock(8)">🎮 Desafio Interativo</button>' +
         '</div>' +
         '<div id="exBody" class="ex-body"></div>' +
       '</div>' +
@@ -154,7 +159,7 @@ const CM_READ_AUDIO = {
   window.openTutorView = cm_launchTutorGemini;
 })();
 
-/* ===== UTILITÁRIOS DE SOM E FALA ===== */
+/* ===== UTILITÁRIOS DE SOM, ÁUDIO REAL DA LIÇÃO E FALA ===== */
 function cm_playFxTone(ok) {
   try {
     ensureAudioCtx();
@@ -198,9 +203,43 @@ function cm_speakFromBtn(btn) {
   cm_speakQuick(btn.getAttribute('data-say') || '', Number(btn.getAttribute('data-rate')) || 0.92);
 }
 
+function cm_playPhraseClip(phrase, rate) {
+  if (!phrase) return;
+  clearTimeout(CM_STATE.clipStopTimer);
+  const spd = rate || 1.0;
+
+  if (STATE.audioReady && STATE.satAudioEl && typeof phrase.start === 'number' && typeof phrase.end === 'number' && phrase.end > phrase.start) {
+    try {
+      const el = STATE.satAudioEl;
+      el.pause();
+      if (typeof applyPlaybackSpeed === 'function') applyPlaybackSpeed(el, spd);
+      else el.playbackRate = spd;
+      el.currentTime = Math.max(0, phrase.start);
+      const p = el.play();
+      if (p && typeof p.catch === 'function') p.catch(() => cm_speakQuick(getTargetText(phrase), spd));
+      const ms = Math.max(400, ((phrase.end - phrase.start) / spd) * 1000 + 80);
+      CM_STATE.clipStopTimer = setTimeout(() => {
+        try { el.pause(); } catch (e) {}
+      }, ms);
+      return;
+    } catch (e) {}
+  }
+  cm_speakQuick(getTargetText(phrase), spd === 1.0 ? 0.94 : spd);
+}
+
+function cm_shuffleArray(arr) {
+  const copy = arr.slice();
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = copy[i]; copy[i] = copy[j]; copy[j] = tmp;
+  }
+  return copy;
+}
+
 function cm_stopReadingAudio() {
   CM_READ_AUDIO.token++;
   CM_READ_AUDIO.playing = false;
+  clearTimeout(CM_STATE.clipStopTimer);
   if (CM_READ_AUDIO.timer) {
     clearInterval(CM_READ_AUDIO.timer);
     clearTimeout(CM_READ_AUDIO.timer);
@@ -419,9 +458,9 @@ function cm_copyLastTutorPrompt() {
     .catch(() => {});
 }
 
-/* ===== CARD 4: EXERCÍCIOS (BLOCOS 1–7 COM TRAVA GAMIFICADA) ===== */
+/* ===== CARD 4: EXERCÍCIOS (BLOCOS 1–5 LIMPOS + 6 + 7 + 8 DESAFIO INTERATIVO) ===== */
 function cm_isExBlockUnlocked(b) {
-  if (b === 1 || b === 7) return true;
+  if (b === 1 || b === 7 || b === 8) return true;
   const l = currentLesson(), code = l ? l.code : 'L001';
   const exData = CM_STATE.exDataCache[code + '|' + CM_STATE.exMode];
   if (!exData || !exData.blocks) return false;
@@ -446,7 +485,7 @@ function cm_openExercisesView() {
 function cm_toggleExMode() {
   CM_STATE.exMode = CM_STATE.exMode === 'geral' ? 'listening' : 'geral';
   document.getElementById('btnExMode').textContent = CM_STATE.exMode === 'geral' ? '🎯 Gerais' : '🎧 Listening';
-  CM_STATE.exBlock = 1;
+  if (CM_STATE.exBlock <= 5) CM_STATE.exBlock = 1;
   cm_renderExStrip();
   cm_loadCurrentExBlock(false);
 }
@@ -482,6 +521,8 @@ function cm_renderExStrip() {
       btn.textContent = 'Bloco 6 • 📖 Leitura' + (!unlocked ? ' 🔒' : '');
     } else if (b === 7) {
       btn.textContent = 'Bloco 7 • 📘 Gramática';
+    } else if (b === 8) {
+      btn.textContent = '🎮 Desafio Interativo';
     }
     btn.classList.toggle('passed', passed);
   });
@@ -521,7 +562,7 @@ function cm_loadCurrentExBlock(forceRefresh) {
         body.innerHTML = '<div class="lb-empty">⚠️ Erro no Bloco 6: ' + escapeHtml(err.message) + '</div>';
       })
       .am_getReadingBlock(code, Boolean(forceRefresh));
-  } else {
+  } else if (CM_STATE.exBlock === 7) {
     if (!forceRefresh && CM_STATE.grammarCache[code]) {
       cm_renderGrammarBlock(CM_STATE.grammarCache[code], code);
       return;
@@ -531,207 +572,18 @@ function cm_loadCurrentExBlock(forceRefresh) {
       .withSuccessHandler(res => {
         CM_STATE.grammarCache[code] = res.data;
         CM_STATE.grammarXrayIdx = 0;
-        CM_STATE.grammarSubIdx = 0;
         cm_renderGrammarBlock(res.data, code);
       })
       .withFailureHandler(err => {
         body.innerHTML = '<div class="lb-empty">⚠️ Erro no Bloco 7: ' + escapeHtml(err.message) + '</div>';
       })
       .am_getGrammarBlock(code, Boolean(forceRefresh));
-  }
-}
-
-/* ===== PAREAMENTO INTERATIVO (CRUZAR COLUNAS) ===== */
-function cm_getMatchDeck(blk, code, forceShuffle) {
-  const key = code + '|' + CM_STATE.exMode + '|' + blk.id;
-  if (!forceShuffle && CM_STATE.matchState[key]) return CM_STATE.matchState[key];
-
-  const pool = (blk.items || []).filter(x => x.prompt && x.answerKey).slice(0, 4);
-  const pairs = pool.map((it, idx) => ({
-    id: idx,
-    left: it.prompt.length > 42 ? (it.prompt.slice(0, 39) + '...') : it.prompt,
-    right: String(it.answerKey).split('|')[0].trim(),
-    itemNum: it.num
-  }));
-
-  const rightOrder = pairs.map((_, i) => i);
-  const seed = forceShuffle ? Date.now() : (blk.id + code.charCodeAt(code.length - 1));
-  const shift = seed % Math.max(1, rightOrder.length);
-  for (let s = 0; s < shift; s++) rightOrder.push(rightOrder.shift());
-  if (rightOrder.length > 1 && rightOrder[0] === 0) {
-    rightOrder.push(rightOrder.shift());
-  }
-
-  const state = {
-    pairs: pairs,
-    rightOrder: rightOrder,
-    selectedLeft: null,
-    matched: {},
-    errPair: null,
-    done: pairs.length > 0 && pairs.every(p => {
-      const found = (blk.items || []).find(x => x.num === p.itemNum);
-      return found && found.status === 'correct';
-    })
-  };
-  CM_STATE.matchState[key] = state;
-  return state;
-}
-
-function cm_resetMatchDeck() {
-  const l = currentLesson(), code = l ? l.code : 'L001';
-  const data = CM_STATE.exDataCache[code + '|' + CM_STATE.exMode];
-  if (!data) return;
-  const blk = data.blocks[CM_STATE.exBlock - 1];
-  cm_getMatchDeck(blk, code, true);
-  cm_renderExBlocks1to5(data);
-}
-
-function cm_clickMatch(side, idx) {
-  const l = currentLesson(), code = l ? l.code : 'L001';
-  const data = CM_STATE.exDataCache[code + '|' + CM_STATE.exMode];
-  if (!data) return;
-  const blk = data.blocks[CM_STATE.exBlock - 1];
-  const st = cm_getMatchDeck(blk, code, false);
-  st.errPair = null;
-
-  if (side === 'left') {
-    if (st.matched[idx]) return;
-    st.selectedLeft = (st.selectedLeft === idx) ? null : idx;
-    cm_renderExBlocks1to5(data);
-    return;
-  }
-
-  if (st.selectedLeft === null) {
-    showToast('Toque primeiro em um item da coluna da esquerda.');
-    return;
-  }
-
-  const leftIdx = st.selectedLeft;
-  if (leftIdx === idx) {
-    st.matched[leftIdx] = true;
-    st.selectedLeft = null;
-    cm_playFxTone(true);
-
-    const targetItem = (blk.items || []).find(x => x.num === st.pairs[leftIdx].itemNum);
-    if (targetItem) {
-      targetItem.savedAnswer = st.pairs[leftIdx].right;
-      targetItem.status = 'correct';
-      google.script.run
-        .withFailureHandler(err => showToast('Erro ao salvar: ' + err.message))
-        .am_saveExerciseAnswer(code, targetItem.num, targetItem.savedAnswer, CM_STATE.exMode);
-    }
-
-    if (Object.keys(st.matched).length === st.pairs.length) {
-      st.done = true;
-      blk.answered = blk.items.filter(x => x.status !== 'pending').length;
-      blk.correct = blk.items.filter(x => x.status === 'correct').length;
-      blk.pct = blk.total ? Math.round((blk.correct / blk.total) * 100) : 0;
-      blk.passed = blk.pct >= 85;
-      cm_renderExStrip();
-      showToast('🎯 Pareamento concluído!');
-    }
   } else {
-    st.errPair = { left: leftIdx, right: idx };
-    st.selectedLeft = null;
-    cm_playFxTone(false);
+    cm_renderChallengeHub(Boolean(forceRefresh));
   }
-  cm_renderExBlocks1to5(data);
 }
 
-/* ===== MONTAR FRASE POR FICHAS (CHIPS) ===== */
-function cm_getBuilderState(item, code) {
-  const key = code + '|' + CM_STATE.exMode + '|' + item.num;
-  if (CM_STATE.builderState[key]) return CM_STATE.builderState[key];
-
-  const target = String(item.answerKey || '').split('|')[0].trim();
-  const tokens = target.split(/\s+/).filter(Boolean);
-  const shuffled = tokens.map((t, i) => ({ id: i, text: t }));
-  for (let i = shuffled.length - 1; i > 0; i--) {
-    const j = (i * 7 + item.num) % (i + 1);
-    const tmp = shuffled[i];
-    shuffled[i] = shuffled[j];
-    shuffled[j] = tmp;
-  }
-
-  const st = {
-    tokens: tokens,
-    pool: shuffled,
-    picked: [],
-    checked: item.status !== 'pending',
-    ok: item.status === 'correct'
-  };
-  CM_STATE.builderState[key] = st;
-  return st;
-}
-
-function cm_builderPick(itemNum, tokenId) {
-  const l = currentLesson(), code = l ? l.code : 'L001';
-  const data = CM_STATE.exDataCache[code + '|' + CM_STATE.exMode];
-  if (!data) return;
-  const blk = data.blocks[CM_STATE.exBlock - 1];
-  const item = blk && blk.items.find(x => x.num === itemNum);
-  if (!item) return;
-
-  const st = cm_getBuilderState(item, code);
-  if (st.checked && st.ok) return;
-  if (st.picked.indexOf(tokenId) !== -1) return;
-
-  st.picked.push(tokenId);
-  st.checked = false;
-  cm_renderExBlocks1to5(data);
-}
-
-function cm_builderRemove(itemNum, pos) {
-  const l = currentLesson(), code = l ? l.code : 'L001';
-  const data = CM_STATE.exDataCache[code + '|' + CM_STATE.exMode];
-  if (!data) return;
-  const blk = data.blocks[CM_STATE.exBlock - 1];
-  const item = blk && blk.items.find(x => x.num === itemNum);
-  if (!item) return;
-
-  const st = cm_getBuilderState(item, code);
-  st.picked.splice(pos, 1);
-  st.checked = false;
-  cm_renderExBlocks1to5(data);
-}
-
-function cm_builderCheck(itemNum) {
-  const l = currentLesson(), code = l ? l.code : 'L001';
-  const data = CM_STATE.exDataCache[code + '|' + CM_STATE.exMode];
-  if (!data) return;
-  const blk = data.blocks[CM_STATE.exBlock - 1];
-  const item = blk && blk.items.find(x => x.num === itemNum);
-  if (!item) return;
-
-  const st = cm_getBuilderState(item, code);
-  const built = st.picked.map(id => {
-    const found = st.pool.find(p => p.id === id);
-    return found ? found.text : '';
-  }).join(' ').trim();
-
-  const clean = s => String(s || '').trim().replace(/[.!?,]+$/, '').toLowerCase();
-  const keys = String(item.answerKey || '').split('|').map(clean).filter(Boolean);
-  const ok = keys.indexOf(clean(built)) !== -1;
-
-  st.checked = true;
-  st.ok = ok;
-  item.savedAnswer = built || item.answerKey;
-  item.status = ok ? 'correct' : 'wrong';
-
-  blk.answered = blk.items.filter(x => x.status !== 'pending').length;
-  blk.correct = blk.items.filter(x => x.status === 'correct').length;
-  blk.pct = blk.total ? Math.round((blk.correct / blk.total) * 100) : 0;
-  blk.passed = blk.pct >= 85;
-
-  cm_playFxTone(ok);
-  cm_renderExStrip();
-  cm_renderExBlocks1to5(data);
-
-  google.script.run
-    .withFailureHandler(err => showToast('Erro ao salvar resposta: ' + err.message))
-    .am_saveExerciseAnswer(code, itemNum, built, CM_STATE.exMode);
-}
-
+/* ===== BLOCOS 1–5 LIMPOS (PLANILHA) ===== */
 function cm_renderExBlocks1to5(data) {
   const body = document.getElementById('exBody');
   if (!data || !data.configured) {
@@ -749,83 +601,18 @@ function cm_renderExBlocks1to5(data) {
     ? '<span class="chip done-tag">🟢 Meta ≥ 85% batida (' + blk.pct + '%)</span>'
     : '<span class="chip">Meta 85% • Atual: ' + blk.pct + '% (' + blk.correct + '/' + blk.total + ')</span>';
 
-  const matchDeck = cm_getMatchDeck(blk, data.lessonCode, false);
-  const matchHtml = matchDeck.pairs.length >= 3 ? (
-    '<div class="cm-match-card">' +
-      '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">' +
-        '<div><span class="ed-kicker">🧩 PAREAMENTO INTERATIVO</span><div style="font-size:13.5px;font-weight:800">Cruze o enunciado da esquerda com a resposta correta</div></div>' +
-        '<div style="display:flex;gap:6px;align-items:center"><span class="chip">' + (matchDeck.done ? '✅ Completo' : (Object.keys(matchDeck.matched).length + '/' + matchDeck.pairs.length + ' pares')) + '</span><button class="ed-btn" onclick="cm_resetMatchDeck()">🔀</button></div>' +
-      '</div>' +
-      '<div class="cm-match-grid">' +
-        '<div class="cm-match-col">' +
-          matchDeck.pairs.map((p, i) => {
-            const cls = matchDeck.matched[i] ? 'matched' : (matchDeck.selectedLeft === i ? 'selected' : (matchDeck.errPair && matchDeck.errPair.left === i ? 'err' : ''));
-            return '<button class="cm-match-btn ' + cls + '" onclick="cm_clickMatch(\'left\',' + i + ')">' + escapeHtml(p.left) + '</button>';
-          }).join('') +
-        '</div>' +
-        '<div class="cm-match-col">' +
-          matchDeck.rightOrder.map(pairIdx => {
-            const p = matchDeck.pairs[pairIdx];
-            const cls = matchDeck.matched[pairIdx] ? 'matched' : (matchDeck.errPair && matchDeck.errPair.right === pairIdx ? 'err' : '');
-            return '<button class="cm-match-btn ' + cls + '" onclick="cm_clickMatch(\'right\',' + pairIdx + ')">' + escapeHtml(p.right) + '</button>';
-          }).join('') +
-        '</div>' +
-      '</div>' +
-    '</div>'
-  ) : '';
-
-  const itemsHtml = blk.items.map((it, idx) => {
+  const itemsHtml = blk.items.map(it => {
     const stCls = it.status === 'correct' ? ' correct' : (it.status === 'wrong' ? ' wrong' : '');
-    const ansWords = String(it.answerKey || '').split('|')[0].trim().split(/\s+/).filter(Boolean);
-    const isBuilder = (idx % 4 === 2) && ansWords.length >= 3 && ansWords.length <= 7;
-    const isClozeInline = !isBuilder && (idx % 2 === 1) && (it.options && it.options.length >= 2);
-
-    let interactionHtml = '';
-    if (isBuilder) {
-      const bst = cm_getBuilderState(it, data.lessonCode);
-      const pickedHtml = bst.picked.map((id, pos) => {
-        const tok = bst.pool.find(p => p.id === id);
-        return '<button class="ed-btn primary" onclick="cm_builderRemove(' + it.num + ',' + pos + ')">' + escapeHtml(tok ? tok.text : '') + ' ✕</button>';
-      }).join('');
-      const poolHtml = bst.pool.map(tok => {
-        const used = bst.picked.indexOf(tok.id) !== -1;
-        return '<button class="ed-btn" ' + (used ? 'disabled style="opacity:.4"' : '') + ' onclick="cm_builderPick(' + it.num + ',' + tok.id + ')">' + escapeHtml(tok.text) + '</button>';
-      }).join('');
-      interactionHtml =
-        '<div class="cm-cloze-inline" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">' +
-          '<span class="ed-kicker">MONTAR</span>' +
-          (pickedHtml || '<span style="color:var(--muted);font-size:12px">Toque nas fichas abaixo na ordem correta...</span>') +
-        '</div>' +
-        '<div style="display:flex;flex-wrap:wrap;gap:6px">' + poolHtml + '</div>' +
-        '<div style="display:flex;gap:8px;align-items:center">' +
-          '<button class="ed-btn primary" onclick="cm_builderCheck(' + it.num + ')">✓ Conferir frase</button>' +
-          (bst.checked ? '<span class="chip ' + (bst.ok ? 'done-tag' : '') + '">' + (bst.ok ? '✅ Correto' : '❌ Tente de novo') + '</span>' : '') +
-        '</div>';
-    } else {
-      interactionHtml = '<div class="ex-opts">' + (it.options || []).map((opt, oIdx) => {
-        const isChosen = it.savedAnswer && it.savedAnswer.toLowerCase() === opt.toLowerCase();
-        let oCls = 'ex-opt-btn';
-        if (isChosen) oCls += (it.status === 'correct' ? ' chosen-ok' : ' chosen-err');
-        return '<button class="' + oCls + '" onclick="cm_answerExItem(' + it.num + ',' + oIdx + ')">' + escapeHtml(opt) + '</button>';
-      }).join('') + '</div>';
-    }
-
-    const slotCls = it.status === 'correct' ? 'ok' : (it.status === 'wrong' ? 'err' : '');
-    const slotText = it.savedAnswer ? it.savedAnswer : '_____';
-    const promptHtml = isClozeInline
-      ? '<div class="cm-cloze-inline"><span class="ed-kicker" style="margin-right:6px">CLOZE</span>' +
-          escapeHtml(it.prompt).replace(/_{2,}|\[\s*\]/g, '<span class="cm-cloze-slot ' + slotCls + '">' + escapeHtml(slotText) + '</span>') +
-          (it.prompt.indexOf('_') === -1 && it.prompt.indexOf('[') === -1
-            ? ' → <span class="cm-cloze-slot ' + slotCls + '">' + escapeHtml(slotText) + '</span>'
-            : '') +
-        '</div>'
-      : '<div class="ex-q-prompt">' + escapeHtml(it.prompt) + '</div>';
-
+    const optsHtml = (it.options || []).map((opt, oIdx) => {
+      const isChosen = it.savedAnswer && it.savedAnswer.toLowerCase() === opt.toLowerCase();
+      let oCls = 'ex-opt-btn';
+      if (isChosen) oCls += (it.status === 'correct' ? ' chosen-ok' : ' chosen-err');
+      return '<button class="' + oCls + '" onclick="cm_answerExItem(' + it.num + ',' + oIdx + ')">' + escapeHtml(opt) + '</button>';
+    }).join('');
     const expHtml = it.status !== 'pending'
       ? '<div class="ex-exp"><b>' + (it.status === 'correct' ? '✅ Correto!' : '❌ Gabarito: ' + escapeHtml(it.answerKey)) + '</b>' + (it.explanation ? ' — ' + escapeHtml(it.explanation) : '') + '</div>'
       : '';
-
-    return '<div class="ex-q-card' + stCls + '"><div class="ex-q-head"><span>#' + escapeHtml(it.numStr) + ' • ' + escapeHtml(it.label) + '</span><span>' + (it.status === 'correct' ? '✅' : it.status === 'wrong' ? '❌' : '⏳') + '</span></div>' + promptHtml + interactionHtml + expHtml + '</div>';
+    return '<div class="ex-q-card' + stCls + '"><div class="ex-q-head"><span>#' + escapeHtml(it.numStr) + ' • ' + escapeHtml(it.label) + '</span><span>' + (it.status === 'correct' ? '✅' : it.status === 'wrong' ? '❌' : '⏳') + '</span></div><div class="ex-q-prompt">' + escapeHtml(it.prompt) + '</div><div class="ex-opts">' + optsHtml + '</div>' + expHtml + '</div>';
   }).join('');
 
   body.innerHTML =
@@ -835,7 +622,6 @@ function cm_renderExBlocks1to5(data) {
       '<div style="display:flex;gap:6px;align-items:center">' + metaBadge +
       '<button class="ed-btn" onclick="cm_loadCurrentExBlock(true)">🔄</button></div>' +
     '</div>' +
-    matchHtml +
     itemsHtml;
 }
 
@@ -871,6 +657,392 @@ function cm_answerExItem(itemNum, optIdx) {
   google.script.run
     .withFailureHandler(err => showToast('Erro ao salvar resposta: ' + err.message))
     .am_saveExerciseAnswer(code, itemNum, chosenText, CM_STATE.exMode);
+}
+
+/* ============================================================================
+ * 🎮 DESAFIO INTERATIVO (4 MECÂNICAS REAIS USANDO DIÁLOGO + ÁUDIO DA LIÇÃO)
+ * ============================================================================ */
+function cm_setChallengeTab(tab) {
+  cm_stopReadingAudio();
+  CM_STATE.chTab = tab;
+  cm_renderChallengeHub(false);
+}
+
+function cm_renderChallengeHub(forceNew) {
+  const l = currentLesson(), body = document.getElementById('exBody');
+  if (!l || !l.phrases || l.phrases.length < 2) {
+    body.innerHTML = '<div class="lb-empty">Carregue uma lição com pelo menos 2 falas na Aba 5 para usar o Desafio Interativo.</div>';
+    return;
+  }
+
+  const tabsHtml =
+    '<div class="ch-tabs">' +
+      '<button class="ch-tab ' + (CM_STATE.chTab === 'match' ? 'active' : '') + '" onclick="cm_setChallengeTab(\'match\')">🧩 Parear FR↔PT</button>' +
+      '<button class="ch-tab ' + (CM_STATE.chTab === 'cloze' ? 'active' : '') + '" onclick="cm_setChallengeTab(\'cloze\')">📝 Texto Cloze</button>' +
+      '<button class="ch-tab ' + (CM_STATE.chTab === 'build' ? 'active' : '') + '" onclick="cm_setChallengeTab(\'build\')">🧱 Montar Frase</button>' +
+      '<button class="ch-tab ' + (CM_STATE.chTab === 'blind' ? 'active' : '') + '" onclick="cm_setChallengeTab(\'blind\')">🎧 Escuta Cega</button>' +
+    '</div>';
+
+  let stageHtml = '';
+  if (CM_STATE.chTab === 'match') stageHtml = cm_renderChMatch(l, forceNew);
+  else if (CM_STATE.chTab === 'cloze') stageHtml = cm_renderChCloze(l, forceNew);
+  else if (CM_STATE.chTab === 'build') stageHtml = cm_renderChBuild(l, forceNew);
+  else stageHtml = cm_renderChBlind(l, forceNew);
+
+  body.innerHTML = tabsHtml + stageHtml;
+}
+
+/* 1. PAREAMENTO REAL (FR ↔ PT-BR EM 2 COLUNAS) */
+function cm_initChMatch(l) {
+  const valid = l.phrases.filter(p => getTargetText(p) && p.pt && p.pt !== '—');
+  const chosen = cm_shuffleArray(valid).slice(0, Math.min(5, valid.length));
+  CM_STATE.chMatch = {
+    code: l.code,
+    pairs: chosen.map((p, i) => ({ id: i, fr: getTargetText(p), pt: p.pt, phrase: p })),
+    rightOrder: cm_shuffleArray(chosen.map((_, i) => i)),
+    selectedLeft: null,
+    matched: {},
+    err: null,
+    mistakes: 0
+  };
+}
+
+function cm_renderChMatch(l, forceNew) {
+  if (forceNew || !CM_STATE.chMatch || CM_STATE.chMatch.code !== l.code) cm_initChMatch(l);
+  const st = CM_STATE.chMatch;
+  const doneCount = Object.keys(st.matched).length;
+  const allDone = doneCount === st.pairs.length && st.pairs.length > 0;
+
+  return (
+    '<div class="ch-card">' +
+      '<div class="ch-head">' +
+        '<div><span class="ed-kicker">🧩 PAREAMENTO • ' + escapeHtml(l.code) + '</span><div style="font-size:15px;font-weight:800">Conecte cada frase em Francês ao seu sentido em Português</div></div>' +
+        '<div style="display:flex;gap:6px;align-items:center">' +
+          '<span class="chip ' + (allDone ? 'done-tag' : '') + '">' + doneCount + '/' + st.pairs.length + ' pares</span>' +
+          '<button class="ed-btn primary" onclick="cm_renderChallengeHub(true)">🔀 Nova rodada</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="ch-match-grid">' +
+        '<div class="ch-match-col"><div class="ch-col-label">🇫🇷 Francês</div>' +
+          st.pairs.map((p, i) => {
+            const cls = st.matched[i] ? 'matched' : (st.selectedLeft === i ? 'selected' : (st.err && st.err.l === i ? 'err' : ''));
+            return '<button class="ch-match-btn ' + cls + '" onclick="cm_chMatchTap(\'l\',' + i + ')">' + escapeHtml(p.fr) + '</button>';
+          }).join('') +
+        '</div>' +
+        '<div class="ch-match-col"><div class="ch-col-label">🇧🇷 Português</div>' +
+          st.rightOrder.map(pid => {
+            const p = st.pairs[pid];
+            const cls = st.matched[pid] ? 'matched' : (st.err && st.err.r === pid ? 'err' : '');
+            return '<button class="ch-match-btn ' + cls + '" onclick="cm_chMatchTap(\'r\',' + pid + ')">' + escapeHtml(p.pt) + '</button>';
+          }).join('') +
+        '</div>' +
+      '</div>' +
+      (allDone ? '<div class="ex-exp"><b>🎉 Rodada concluída!</b> Erros: ' + st.mistakes + ' — Toque em <b>🔀 Nova rodada</b> para sortear outros pares.</div>' : '') +
+    '</div>'
+  );
+}
+
+function cm_chMatchTap(side, id) {
+  const st = CM_STATE.chMatch;
+  if (!st) return;
+  st.err = null;
+  if (side === 'l') {
+    if (st.matched[id]) { cm_playPhraseClip(st.pairs[id].phrase, 1.0); return; }
+    st.selectedLeft = (st.selectedLeft === id) ? null : id;
+    cm_playPhraseClip(st.pairs[id].phrase, 1.0);
+    cm_renderChallengeHub(false);
+    return;
+  }
+  if (st.selectedLeft === null) { showToast('Toque primeiro em uma frase em Francês à esquerda.'); return; }
+  if (st.selectedLeft === id) {
+    st.matched[id] = true;
+    st.selectedLeft = null;
+    cm_playFxTone(true);
+  } else {
+    st.err = { l: st.selectedLeft, r: id };
+    st.selectedLeft = null;
+    st.mistakes++;
+    cm_playFxTone(false);
+  }
+  cm_renderChallengeHub(false);
+}
+
+/* 2. TEXTO CORRIDO COM LACUNAS (CLOZE REAL) */
+function cm_initChCloze(l) {
+  const allWords = [];
+  l.phrases.forEach(p => {
+    const ws = getTargetText(p).match(/[A-Za-zÀ-ÿœŒçÇ'-]{3,}/g) || [];
+    ws.forEach(w => { if (allWords.indexOf(w) === -1) allWords.push(w); });
+  });
+  const fallbackPool = ['bonjour', 'merci', 'très', 'avec', 'mais', 'aussi', 'voilà', 'bien', 'toujours', 'encore'];
+  const pool = allWords.concat(fallbackPool);
+
+  const slots = [];
+  const lines = l.phrases.map((p, pIdx) => {
+    const txt = getTargetText(p);
+    const matches = [];
+    const re = /[A-Za-zÀ-ÿœŒçÇ'-]{3,}/g;
+    let m;
+    while ((m = re.exec(txt)) !== null) {
+      if (m[0].length >= 4) matches.push({ word: m[0], index: m.index, len: m[0].length });
+    }
+    if (!matches.length || slots.length >= 6) {
+      return { pIdx, before: txt, slotId: -1, after: '', pt: p.pt, phrase: p };
+    }
+    const pick = matches[Math.floor(Math.random() * matches.length)];
+    const distractors = cm_shuffleArray(pool.filter(w => w.toLowerCase() !== pick.word.toLowerCase())).slice(0, 2);
+    const options = cm_shuffleArray([pick.word].concat(distractors));
+    const slotId = slots.length;
+    slots.push({ id: slotId, answer: pick.word, options: options, chosen: '', ok: false, phrase: p });
+    return {
+      pIdx,
+      before: txt.slice(0, pick.index),
+      slotId: slotId,
+      after: txt.slice(pick.index + pick.len),
+      pt: p.pt,
+      phrase: p
+    };
+  });
+
+  CM_STATE.chCloze = { code: l.code, lines: lines, slots: slots, activeSlot: slots.length ? 0 : -1 };
+}
+
+function cm_renderChCloze(l, forceNew) {
+  if (forceNew || !CM_STATE.chCloze || CM_STATE.chCloze.code !== l.code) cm_initChCloze(l);
+  const st = CM_STATE.chCloze;
+  const okCount = st.slots.filter(s => s.ok).length;
+  const active = st.activeSlot >= 0 ? st.slots[st.activeSlot] : null;
+
+  const textHtml = st.lines.map(ln => {
+    if (ln.slotId === -1) return '<span>' + escapeHtml(ln.before) + '</span>';
+    const sl = st.slots[ln.slotId];
+    const cls = (st.activeSlot === sl.id ? 'active ' : '') + (sl.chosen ? (sl.ok ? 'ok' : 'err') : '');
+    return '<span>' + escapeHtml(ln.before) + '</span>' +
+      '<button class="ch-slot ' + cls + '" onclick="cm_chClozeSelect(' + sl.id + ')">' + escapeHtml(sl.chosen || '_____') + '</button>' +
+      '<span>' + escapeHtml(ln.after) + '</span>';
+  }).join(' ');
+
+  const pickerHtml = active ? (
+    '<div class="ch-picker">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">' +
+        '<span style="font-size:12.5px;font-weight:800">Lacuna #' + (active.id + 1) + ' — Escolha a palavra que completa o diálogo:</span>' +
+        '<button class="ed-btn" onclick="cm_chClozePlayActive()">🔊 Ouvir frase</button>' +
+      '</div>' +
+      '<div class="ex-opts">' +
+        active.options.map((opt, idx) => {
+          let cls = 'ex-opt-btn';
+          if (active.chosen === opt) cls += (active.ok ? ' chosen-ok' : ' chosen-err');
+          return '<button class="' + cls + '" onclick="cm_chClozePick(' + active.id + ',' + idx + ')">' + escapeHtml(opt) + '</button>';
+        }).join('') +
+      '</div>' +
+    '</div>'
+  ) : '';
+
+  return (
+    '<div class="ch-card">' +
+      '<div class="ch-head">' +
+        '<div><span class="ed-kicker">📝 TEXTO CORRIDO (CLOZE) • ' + escapeHtml(l.code) + '</span><div style="font-size:15px;font-weight:800">Toque em cada lacuna do diálogo e complete em Francês</div></div>' +
+        '<div style="display:flex;gap:6px;align-items:center">' +
+          '<span class="chip ' + (okCount === st.slots.length ? 'done-tag' : '') + '">' + okCount + '/' + st.slots.length + ' certas</span>' +
+          '<button class="ed-btn primary" onclick="cm_renderChallengeHub(true)">✨ Sortear novas</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="ch-cloze-text">' + textHtml + '</div>' +
+      pickerHtml +
+    '</div>'
+  );
+}
+
+function cm_chClozeSelect(slotId) {
+  if (!CM_STATE.chCloze) return;
+  CM_STATE.chCloze.activeSlot = slotId;
+  cm_renderChallengeHub(false);
+}
+
+function cm_chClozePlayActive() {
+  const st = CM_STATE.chCloze;
+  if (!st || st.activeSlot < 0) return;
+  cm_playPhraseClip(st.slots[st.activeSlot].phrase, 0.95);
+}
+
+function cm_chClozePick(slotId, optIdx) {
+  const st = CM_STATE.chCloze;
+  if (!st || !st.slots[slotId]) return;
+  const sl = st.slots[slotId];
+  const opt = sl.options[optIdx];
+  sl.chosen = opt;
+  sl.ok = opt.toLowerCase() === sl.answer.toLowerCase();
+  cm_playFxTone(sl.ok);
+  if (sl.ok) {
+    const nextPending = st.slots.find(x => !x.ok);
+    if (nextPending) st.activeSlot = nextPending.id;
+  }
+  cm_renderChallengeHub(false);
+}
+
+/* 3. MONTAR FRASE EM FRANCÊS (WORD BANK) */
+function cm_initChBuild(l, idx) {
+  const list = l.phrases.filter(p => getTargetText(p).trim().split(/\s+/).length >= 2);
+  const safeIdx = Math.max(0, Math.min(list.length - 1, Number(idx) || 0));
+  const ph = list[safeIdx];
+  const tokens = ph ? getTargetText(ph).trim().split(/\s+/) : [];
+  CM_STATE.chBuild = {
+    code: l.code,
+    list: list,
+    idx: safeIdx,
+    phrase: ph,
+    tokens: tokens,
+    pool: cm_shuffleArray(tokens.map((t, i) => ({ id: i, text: t }))),
+    picked: [],
+    status: 'idle' // idle | ok | err
+  };
+}
+
+function cm_renderChBuild(l, forceNew) {
+  if (forceNew || !CM_STATE.chBuild || CM_STATE.chBuild.code !== l.code) cm_initChBuild(l, 0);
+  const st = CM_STATE.chBuild;
+  if (!st.phrase) return '<div class="lb-empty">Sem frases suficientes para montar.</div>';
+
+  const trayCls = st.status === 'ok' ? 'ok' : (st.status === 'err' ? 'err' : '');
+  const placedHtml = st.picked.map((id, pos) => {
+    const tok = st.pool.find(x => x.id === id);
+    return '<button class="ch-chip placed" onclick="cm_chBuildUnpick(' + pos + ')">' + escapeHtml(tok ? tok.text : '') + ' ✕</button>';
+  }).join('');
+
+  const bankHtml = st.pool.map(tok => {
+    const used = st.picked.indexOf(tok.id) !== -1;
+    return '<button class="ch-chip ' + (used ? 'used' : '') + '" ' + (used ? 'disabled' : '') + ' onclick="cm_chBuildPick(' + tok.id + ')">' + escapeHtml(tok.text) + '</button>';
+  }).join('');
+
+  return (
+    '<div class="ch-card">' +
+      '<div class="ch-head">' +
+        '<div><span class="ed-kicker">🧱 MONTAR EM FRANCÊS • ' + (st.idx + 1) + '/' + st.list.length + '</span><div style="font-size:16px;font-weight:800;margin-top:3px">"' + escapeHtml(st.phrase.pt) + '"</div></div>' +
+        '<div style="display:flex;gap:6px"><button class="ed-btn" onclick="cm_playPhraseClip(CM_STATE.chBuild.phrase, 0.95)">🔊 Ouvir</button><button class="ed-btn" onclick="cm_chBuildStep(-1)">◀</button><button class="ed-btn primary" onclick="cm_chBuildStep(1)">Próxima ▶</button></div>' +
+      '</div>' +
+      '<div class="ch-answer-tray ' + trayCls + '">' +
+        (placedHtml || '<span style="font-size:13px;color:var(--muted)">Toque nas fichas abaixo para montar a frase em francês...</span>') +
+      '</div>' +
+      '<div class="ch-word-bank">' + bankHtml + '</div>' +
+      '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">' +
+        '<button class="ed-btn primary" onclick="cm_chBuildCheck()">✓ Conferir frase</button>' +
+        '<button class="ed-btn" onclick="cm_chBuildClear()">↺ Limpar</button>' +
+        (st.status === 'ok' ? '<span class="chip done-tag">✅ Perfeito!</span>' : '') +
+        (st.status === 'err' ? '<span class="chip" style="color:var(--red);border-color:var(--red)">❌ Gabarito: ' + escapeHtml(getTargetText(st.phrase)) + '</span>' : '') +
+      '</div>' +
+    '</div>'
+  );
+}
+
+function cm_chBuildPick(tokId) {
+  const st = CM_STATE.chBuild;
+  if (!st || st.picked.indexOf(tokId) !== -1) return;
+  st.picked.push(tokId);
+  st.status = 'idle';
+  cm_renderChallengeHub(false);
+}
+
+function cm_chBuildUnpick(pos) {
+  const st = CM_STATE.chBuild;
+  if (!st) return;
+  st.picked.splice(pos, 1);
+  st.status = 'idle';
+  cm_renderChallengeHub(false);
+}
+
+function cm_chBuildClear() {
+  if (!CM_STATE.chBuild) return;
+  CM_STATE.chBuild.picked = [];
+  CM_STATE.chBuild.status = 'idle';
+  cm_renderChallengeHub(false);
+}
+
+function cm_chBuildStep(delta) {
+  const l = currentLesson(), st = CM_STATE.chBuild;
+  if (!l || !st) return;
+  const next = (st.idx + delta + st.list.length) % st.list.length;
+  cm_initChBuild(l, next);
+  cm_renderChallengeHub(false);
+}
+
+function cm_chBuildCheck() {
+  const st = CM_STATE.chBuild;
+  if (!st) return;
+  const built = st.picked.map(id => { const t = st.pool.find(x => x.id === id); return t ? t.text : ''; }).join(' ').trim();
+  const norm = s => String(s || '').toLowerCase().replace(/[.,!?;:]/g, '').replace(/\s+/g, ' ').trim();
+  const ok = norm(built) === norm(getTargetText(st.phrase));
+  st.status = ok ? 'ok' : 'err';
+  cm_playFxTone(ok);
+  if (ok) cm_playPhraseClip(st.phrase, 1.0);
+  cm_renderChallengeHub(false);
+}
+
+/* 4. ESCUTA CEGA (OUVIDO PURO COM ÁUDIO REAL) */
+function cm_initChBlind(l, idx, score) {
+  const list = l.phrases;
+  const safeIdx = Math.max(0, Math.min(list.length - 1, Number(idx) || 0));
+  const target = list[safeIdx];
+  const others = cm_shuffleArray(list.filter((_, i) => i !== safeIdx)).slice(0, 3);
+  const options = cm_shuffleArray([target].concat(others));
+  CM_STATE.chBlind = {
+    code: l.code,
+    list: list,
+    idx: safeIdx,
+    target: target,
+    options: options,
+    chosenIdx: -1,
+    ok: false,
+    score: Number(score) || 0
+  };
+}
+
+function cm_renderChBlind(l, forceNew) {
+  if (forceNew || !CM_STATE.chBlind || CM_STATE.chBlind.code !== l.code) cm_initChBlind(l, 0, 0);
+  const st = CM_STATE.chBlind;
+
+  return (
+    '<div class="ch-card">' +
+      '<div class="ch-head">' +
+        '<div><span class="ed-kicker">🎧 ESCUTA CEGA • ' + (st.idx + 1) + '/' + st.list.length + '</span><div style="font-size:15px;font-weight:800">Ouça o áudio sem texto e escolha exatamente o que foi dito</div></div>' +
+        '<span class="chip done-tag">Acertos: ' + st.score + '</span>' +
+      '</div>' +
+      '<div class="ch-blind-box">' +
+        '<button class="ch-blind-play" onclick="cm_playPhraseClip(CM_STATE.chBlind.target, 1.0)">🔊 Ouvir fala (1.0x)</button>' +
+        '<div style="display:flex;gap:8px">' +
+          '<button class="ed-btn" onclick="cm_playPhraseClip(CM_STATE.chBlind.target, 0.8)">🐢 Mais devagar (0.8x)</button>' +
+          '<button class="ed-btn" onclick="cm_chBlindNext()">Próxima fala ▶</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="ex-opts">' +
+        st.options.map((opt, oi) => {
+          let cls = 'ex-opt-btn';
+          if (st.chosenIdx === oi) cls += (st.ok ? ' chosen-ok' : ' chosen-err');
+          else if (st.chosenIdx !== -1 && opt.row === st.target.row) cls += ' chosen-ok';
+          return '<button class="' + cls + '" onclick="cm_chBlindPick(' + oi + ')">' + escapeHtml(getTargetText(opt)) + '</button>';
+        }).join('') +
+      '</div>' +
+      (st.chosenIdx !== -1 ? '<div class="ex-exp"><b>' + (st.ok ? '✅ Ouvido afiado!' : '❌ Era: ' + escapeHtml(getTargetText(st.target))) + '</b> — ' + escapeHtml(st.target.pt) + '</div>' : '') +
+    '</div>'
+  );
+}
+
+function cm_chBlindPick(oi) {
+  const st = CM_STATE.chBlind;
+  if (!st || st.chosenIdx !== -1) return;
+  st.chosenIdx = oi;
+  st.ok = st.options[oi].row === st.target.row;
+  if (st.ok) st.score++;
+  cm_playFxTone(st.ok);
+  cm_renderChallengeHub(false);
+}
+
+function cm_chBlindNext() {
+  const l = currentLesson(), st = CM_STATE.chBlind;
+  if (!l || !st) return;
+  const next = (st.idx + 1) % st.list.length;
+  cm_initChBlind(l, next, st.score);
+  cm_renderChallengeHub(false);
+  cm_playPhraseClip(CM_STATE.chBlind.target, 1.0);
 }
 
 /* ===== BLOCO 6: LEITURA EDITORIAL ===== */
@@ -937,7 +1109,7 @@ function cm_renderGrammarBlock(d, code) {
       '<div class="gr-pillar"><div class="gr-pillar-head"><span>⚡ O Essencial da Lição</span><span>' + ess.length + ' regras</span></div><div class="gr-scroll">' + ess.map(e => '<div class="ess-row"><div><div style="font-size:12px;color:var(--muted)">' + escapeHtml(e.pt) + '</div><div style="font-size:14.5px;font-weight:800">' + escapeHtml(e.target) + '</div></div><div style="font-size:12px;color:var(--muted)">' + escapeHtml(e.note) + '</div><button class="ed-btn" data-say="' + escapeHtml(e.target) + '" onclick="cm_speakFromBtn(this)">🔊</button></div>').join('') + '</div></div>' +
       '<div class="gr-pillar"><div class="gr-pillar-head"><span>🧱 Blocos Fixos &amp; Armadilhas</span><span>PT-BR → FR</span></div><div class="gr-scroll"><div class="gr-two-col"><div class="gr-mini-box"><b>🔒 Expressões fixas</b><br>' + (d.fixedChunks || []).map(c => '• ' + escapeHtml(c)).join('<br>') + '</div><div class="gr-mini-box"><b>⚙️ Engrenagens</b><br>' + (d.gears || []).map(g => '• ' + escapeHtml(g)).join('<br>') + '</div></div><div class="gr-trap-box"><b>⚠️ Armadilhas comuns</b><br>' + (d.traps || []).map(t => '• ' + escapeHtml(t)).join('<br>') + '</div></div></div>' +
       '<div class="gr-pillar"><div class="gr-pillar-head"><span>🔄 Substituição &amp; Ordem</span><span>' + subs.length + ' variações</span></div><div class="gr-scroll">' + subs.map(s => '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:var(--surface-2)"><div><div style="font-size:14px;font-weight:700">' + escapeHtml(s.target) + '</div><div style="font-size:12px;color:var(--muted)">' + escapeHtml(s.pt) + '</div></div><button class="ed-btn" data-say="' + escapeHtml(s.target) + '" onclick="cm_speakFromBtn(this)">🔊</button></div>').join('') + (syn.length ? '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px">' + syn.map(x => '<span class="chip"><b>' + escapeHtml(x.slot) + ':</b> ' + escapeHtml(x.text) + '</span>').join('') + '</div>' : '') + '</div></div>' +
-      '<div class="gr-radar"><div><div style="font-size:10.5px;font-weight:800;color:var(--amber)">RADAR DE 15 SEGUNDOS</div><div style="font-size:13px;font-weight:700">' + escapeHtml(d.radar15s || d.audioRadar || '') + '</div></div><button class="ed-btn primary" onclick="cm_selectExBlock(1)">🎯 Praticar</button></div>' +
+      '<div class="gr-radar"><div><div style="font-size:10.5px;font-weight:800;color:var(--amber)">RADAR DE 15 SEGUNDOS</div><div style="font-size:13px;font-weight:700">' + escapeHtml(d.radar15s || d.audioRadar || '') + '</div></div><button class="ed-btn primary" onclick="cm_selectExBlock(8)">🎮 Desafio</button></div>' +
     '</div>';
 }
 
@@ -1068,4 +1240,4 @@ function cm_jumpLessonByCode(code) {
   cm_returnHome();
   selectLesson(idx);
 }
-// === FIM DO ARQUIVO cockpit_modulos.js (FRANCÊS V2 INTERATIVA) ===
+// === FIM DO ARQUIVO cockpit_modulos.js (FRANCÊS V3) ===

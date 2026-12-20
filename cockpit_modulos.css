@@ -1,7 +1,7 @@
 /* ============================================================================
- * COCKPIT MODULOS CSS — ASSIMIL FRANCÊS
- * 6 Cards no Topo, Cinema c/ Rolagem Independente, Exercícios (Blocos 1–7),
- * Bloco 6 (Leitura Editorial), Bloco 7 (Gramática Editorial), SRS Geral & Boletim
+ * COCKPIT MODULOS CSS — ASSIMIL FRANCÊS (V3)
+ * 6 Cards no Topo, Cinema c/ Rolagem Independente, Exercícios (Blocos 1–5),
+ * Bloco 6 (Leitura), Bloco 7 (Gramática), 🎮 Desafio Interativo, SRS & Boletim
  * ============================================================================ */
 
 * {
@@ -66,7 +66,7 @@
   padding-right: 4px;
 }
 
-/* EXERCÍCIOS (BLOCOS 1–7) */
+/* EXERCÍCIOS (BLOCOS 1–7 + DESAFIO INTERATIVO) */
 .ex-head-title {
   font-size: 13.5px;
   font-weight: 800;
@@ -108,8 +108,21 @@
   color: #fff;
 }
 .blk-pill.locked {
-  opacity: 0.5;
+  background: var(--red-soft);
+  border-color: var(--red);
+  color: var(--red);
+  opacity: 0.85;
   cursor: not-allowed;
+}
+.blk-pill.challenge-pill {
+  border-color: var(--purple);
+  color: var(--purple);
+  background: var(--purple-soft);
+}
+.blk-pill.challenge-pill.active {
+  background: var(--purple);
+  border-color: var(--purple);
+  color: #fff;
 }
 .ex-body {
   flex: 1;
@@ -194,6 +207,213 @@
   border-left: 3px solid var(--accent);
 }
 
+/* 🎮 DESAFIO INTERATIVO (4 MECÂNICAS REAIS) */
+.ch-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.ch-tab {
+  height: 40px;
+  padding: 0 8px;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ch-tab.active {
+  background: var(--purple);
+  border-color: var(--purple);
+  color: #fff;
+}
+.ch-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.ch-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+/* 1. Pareamento 2 Colunas */
+.ch-match-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.ch-match-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ch-col-label {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--muted);
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  padding: 0 2px;
+}
+.ch-match-btn {
+  min-height: 48px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+  transition: 0.15s;
+}
+.ch-match-btn.selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.3);
+}
+.ch-match-btn.matched {
+  border-color: var(--green);
+  background: var(--green-soft);
+  color: var(--green);
+  opacity: 0.8;
+}
+.ch-match-btn.err {
+  border-color: var(--red);
+  background: var(--red-soft);
+  color: var(--red);
+}
+/* 2. Texto Corrido (Cloze Real) */
+.ch-cloze-text {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 18px;
+  line-height: 2;
+  color: var(--text);
+}
+.ch-slot {
+  display: inline-block;
+  min-width: 78px;
+  padding: 1px 10px;
+  margin: 0 3px;
+  border-radius: 9px;
+  border: 2px dashed var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 14.5px;
+  font-weight: 800;
+  text-align: center;
+  cursor: pointer;
+  transition: 0.15s;
+}
+.ch-slot.active {
+  background: var(--accent);
+  color: #fff;
+  border-style: solid;
+}
+.ch-slot.ok {
+  border-style: solid;
+  border-color: var(--green);
+  background: var(--green-soft);
+  color: var(--green);
+}
+.ch-slot.err {
+  border-style: solid;
+  border-color: var(--red);
+  background: var(--red-soft);
+  color: var(--red);
+}
+.ch-picker {
+  background: var(--surface-2);
+  border: 1px solid var(--accent);
+  border-radius: 14px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+/* 3. Montar Frase (Word Bank) */
+.ch-answer-tray {
+  min-height: 60px;
+  background: var(--surface-2);
+  border: 2px dashed var(--border);
+  border-radius: 14px;
+  padding: 10px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  align-items: center;
+}
+.ch-answer-tray.ok { border-style: solid; border-color: var(--green); background: var(--green-soft); }
+.ch-answer-tray.err { border-style: solid; border-color: var(--red); background: var(--red-soft); }
+.ch-word-bank {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ch-chip {
+  height: 38px;
+  padding: 0 13px;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.12s;
+}
+.ch-chip.placed {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.ch-chip.used {
+  opacity: 0.3;
+  cursor: default;
+}
+/* 4. Escuta Cega */
+.ch-blind-box {
+  background: linear-gradient(135deg, var(--purple-soft), var(--surface-2));
+  border: 1px solid var(--purple);
+  border-radius: 16px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+.ch-blind-play {
+  height: 46px;
+  padding: 0 22px;
+  border-radius: 999px;
+  border: none;
+  background: var(--purple);
+  color: #fff;
+  font-size: 14.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
 /* BLOCO 6 — LEITURA EDITORIAL */
 .ed-card {
   background: var(--surface);
@@ -248,18 +468,6 @@
 .ed-sub {
   font-size: 13px;
   color: var(--muted);
-}
-.ed-para {
-  font-size: 16.5px;
-  line-height: 1.65;
-  color: var(--text);
-  font-family: Georgia, "Times New Roman", serif;
-}
-.ed-para.spot {
-  background: var(--amber-soft);
-  padding: 10px 12px;
-  border-radius: 10px;
-  border-left: 3px solid var(--amber);
 }
 .ed-pt {
   background: var(--surface-2);
@@ -332,7 +540,7 @@
   color: #fff;
 }
 
-/* BLOCO 7 — GRAMÁTICA EDITORIAL (LARGURA TOTAL + ROLAGEM INTERNA) */
+/* BLOCO 7 — GRAMÁTICA EDITORIAL */
 .gr-wrap { display: flex; flex-direction: column; gap: 12px; }
 .gr-pillar {
   background: var(--surface);
@@ -436,7 +644,7 @@
   gap: 8px;
 }
 
-/* BOLETIM GERAL (6 KPIs + GRÁFICO + MAPA 100) */
+/* BOLETIM GERAL */
 .bol-head-title { font-size: 13.5px; font-weight: 800; color: var(--green); }
 .bol-tabs { display: flex; gap: 7px; padding: 9px 10px 0; flex-shrink: 0; }
 .bol-tab {
@@ -497,10 +705,7 @@
   flex-direction: column;
   background: var(--surface-2);
 }
-.map100-scroll {
-  overflow-y: auto;
-  padding-right: 2px;
-}
+.map100-scroll { overflow-y: auto; padding-right: 2px; }
 .map100-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; }
 .m100-cell {
   height: 28px;
@@ -552,77 +757,34 @@
     font-size: 16px;
     border-radius: 9px;
   }
-  #viewCinema .cin-player-wrap {
-    max-height: 38vh;
-  }
+  #viewCinema .cin-player-wrap { max-height: 38vh; }
   .ex-body, .bol-body, .srsg-body {
     padding: 16px 22px;
     max-width: 1040px;
     width: 100%;
     align-self: center;
   }
+  #viewExercises .ex-body { display: flex; flex-direction: column; }
+  #viewExercises .ed-card { flex: 1; justify-content: space-between; padding: 20px 22px; gap: 16px; }
+  #viewExercises .ed-prose {
+    flex: 1; min-height: 220px; font-size: 20px; line-height: 1.95; padding: 20px 22px;
+    display: flex; flex-wrap: wrap; align-content: center; gap: 4px 0;
+  }
+  #viewExercises .ed-pt { font-size: 14.5px; padding: 12px 14px; }
 }
 
-/* TABLET RETRATO: 3x2 SEM CORTAR TÍTULOS */
 @media (min-width: 600px) and (orientation: portrait) {
-  .hero-grid {
-    grid-template-columns: repeat(3, 1fr) !important;
-    gap: 8px !important;
-  }
-  .hero-card {
-    align-items: flex-start !important;
-    text-align: left !important;
-    padding: 10px 12px !important;
-  }
-  .hero-head {
-    flex-direction: row !important;
-    justify-content: flex-start !important;
-    gap: 8px !important;
-  }
-  .tutor-title {
-    font-size: 13px !important;
-    white-space: nowrap !important;
-  }
-  .tutor-sub {
-    font-size: 11px !important;
-  }
+  .hero-grid { grid-template-columns: repeat(3, 1fr) !important; gap: 8px !important; }
+  .hero-card { align-items: flex-start !important; text-align: left !important; padding: 10px 12px !important; }
+  .hero-head { flex-direction: row !important; justify-content: flex-start !important; gap: 8px !important; }
+  .tutor-title { font-size: 13px !important; white-space: nowrap !important; }
+  .tutor-sub { font-size: 11px !important; }
 }
 
 @media (max-width: 599px) {
-  .kpi-grid-3, .kpi-grid-2, .ed-choice-grid, .gr-two-col, .ess-row {
-    grid-template-columns: 1fr;
-  }
-  .map100-grid {
-    grid-template-columns: repeat(5, 1fr);
-  }
+  .kpi-grid-3, .kpi-grid-2, .ed-choice-grid, .gr-two-col, .ess-row { grid-template-columns: 1fr; }
+  .ch-tabs { grid-template-columns: repeat(2, 1fr); }
+  .ch-match-btn { font-size: 12px; padding: 8px 9px; }
+  .map100-grid { grid-template-columns: repeat(5, 1fr); }
 }
-
-/* BLOCO 6 — PREENCHIMENTO TOTAL DA TELA NO TABLET */
-@media (min-width: 600px) {
-  #viewExercises .ex-body {
-    display: flex;
-    flex-direction: column;
-  }
-  #viewExercises .ed-card {
-    flex: 1;
-    justify-content: space-between;
-    padding: 20px 22px;
-    gap: 16px;
-  }
-  #viewExercises .ed-prose {
-    flex: 1;
-    min-height: 220px;
-    font-size: 20px;
-    line-height: 1.95;
-    padding: 20px 22px;
-    display: flex;
-    flex-wrap: wrap;
-    align-content: center;
-    gap: 4px 0;
-  }
-  #viewExercises .ed-pt {
-    font-size: 14.5px;
-    padding: 12px 14px;
-  }
-}
-/* === FIM DO ARQUIVO cockpit_modulos.css (FRANCÊS) === */
+/* === FIM DO ARQUIVO cockpit_modulos.css (FRANCÊS V3) === */

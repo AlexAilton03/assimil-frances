@@ -1,5 +1,5 @@
 /* ============================================================================
-- COCKPIT MODULOS CSS — ASSIMIL ALEMÃO (V5.2)
+- COCKPIT MODULOS CSS — ASSIMIL FRANCÊS (V5.2)
 - Estiliza Cards extras, Exercícios (Blocos 1–5 com ergonomia touch tablet),
 - Meio-termo tablet (barra 1–5 + histórico compacto pós-resposta),
 - Leitura Editorial (Bloco 6 com Holofote/PT), Gramática Editorial (Bloco 7),
@@ -609,7 +609,7 @@
   flex-wrap: wrap;
 }
 
-/* 1. Pareamento DE↔PT */
+/* 1. Pareamento FR↔PT */
 .ch-match-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1470,4 +1470,4 @@
   .ch-order-item { padding: 12px 14px; font-size: 15px; }
   .ch-word-btn { padding: 9px 14px; font-size: 16.5px; }
 }
-/* === FIM DO ARQUIVO cockpit_modulos.css (ALEMÃO V5.2) === */
+/* === FIM DO ARQUIVO cockpit_modulos.css (FRANCÊS V5.2) === */

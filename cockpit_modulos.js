@@ -1,7 +1,8 @@
 /* ============================================================================
- * COCKPIT MODULOS JS — ASSIMIL FRANCÊS (V5.0)
+ * COCKPIT MODULOS JS — ASSIMIL FRANCÊS (V5.1)
  * Blocos 1–5: 5 mecânicas interativas independentes da planilha (5 itens/bloco)
- * com trava gamificada (🔒 ≥ 85%) salva localmente no aparelho.
+ * com trava gamificada (🔒 ≥ 85%) salva localmente no aparelho +
+ * meio-termo tablet (barra 1–5 + histórico compacto pós-resposta nos blocos 1,2,3,5).
  * Bloco 6: Leitura Editorial em TEXTO CORRIDO contínuo + Holofote + Neural + Trava.
  * Bloco 7: Gramática Editorial | Bloco 8: 🎮 Desafio Interativo (8 mecânicas)
  * + SRS Geral inline + Boletim Geral padronizado.
@@ -206,6 +207,53 @@ function cm_resetLocalBlocks() {
   cm_renderExStrip();
   cm_loadCurrentExBlock(true);
   showToast('🔄 Blocos 1–5 de ' + code + ' zerados!');
+}
+
+/* ===== MEIO-TERMO TABLET (BARRA 1–5 + HISTÓRICO COMPACTO DA RODADA) ===== */
+function cm_renderRoundDots(items, activeIdx, onTapExpr) {
+  return (
+    '<div class="b-dots-bar">' +
+      items.map((it, i) => {
+        const answered = (it.chosen !== undefined && it.chosen !== null) ||
+          (typeof it.chosenIdx === 'number' && it.chosenIdx !== -1) ||
+          Boolean(it.checked) ||
+          Boolean(it.spoken);
+        let cls = 'b-dot';
+        if (i === activeIdx) cls += ' current';
+        if (answered) cls += it.ok ? ' ok' : ' err';
+        const clickAttr = onTapExpr ? (' onclick="' + onTapExpr.replace('__I__', String(i)) + '"') : '';
+        return '<button type="button" class="' + cls + '"' + clickAttr + ' title="Item ' + (i + 1) + '">' + (i + 1) + '</button>';
+      }).join('') +
+    '</div>'
+  );
+}
+
+function cm_renderRoundHistory(stateObj, getLabelFn) {
+  if (!stateObj || !Array.isArray(stateObj.items)) return '';
+  const rows = [];
+  stateObj.items.forEach((it, i) => {
+    const answered = (it.chosen !== undefined && it.chosen !== null) ||
+      (typeof it.chosenIdx === 'number' && it.chosenIdx !== -1) ||
+      Boolean(it.checked) ||
+      Boolean(it.spoken);
+    if (!answered || i === stateObj.idx) return;
+    const ph = it.phrase || it.target;
+    const sayText = ph ? getTargetText(ph) : '';
+    rows.push(
+      '<div class="b-hist-row ' + (it.ok ? 'ok' : 'err') + '">' +
+        '<span class="b-hist-badge">' + (it.ok ? '✓' : '✕') + ' #' + (i + 1) + '</span>' +
+        '<span class="b-hist-txt">' + escapeHtml(getLabelFn(it, i)) + '</span>' +
+        (sayText ? '<button type="button" class="ed-btn b-hist-audio" data-say="' + escapeHtml(sayText) + '" onclick="cm_speakFromBtn(this)">🔊</button>' : '') +
+      '</div>'
+    );
+  });
+  if (!rows.length) return '';
+  return (
+    '<div class="b-hist-box">' +
+      '<div class="b-hist-title">Histórico desta rodada</div>' +
+      rows.join('') +
+    '</div>'
+  );
 }
 
 /* ===== UTILITÁRIOS DE SOM, ÁUDIO REAL DA LIÇÃO E FALA ===== */
@@ -734,6 +782,8 @@ function cm_renderBlock1(l, forceNew) {
           '<button class="ed-btn primary" onclick="cm_b1Next()">' + (st.idx + 1 < total ? 'Próxima ▶' : 'Ver resultado 🏁') + '</button>' +
         '</div>'
       ) : '') +
+      cm_renderRoundDots(st.items, st.idx, 'CM_STATE.b1.idx=__I__;cm_renderBlock1(currentLesson(),false)') +
+      cm_renderRoundHistory(st, it => getTargetText(it.phrase) + ' — ' + (it.phrase.pt || '')) +
     '</div>';
 }
 
@@ -840,6 +890,8 @@ function cm_renderBlock2(l, forceNew) {
           '<button class="ed-btn primary" onclick="cm_b2Next()">' + (st.idx + 1 < total ? 'Próxima ▶' : 'Ver resultado 🏁') + '</button>' +
         '</div>'
       ) : '') +
+      cm_renderRoundDots(st.items, st.idx, 'CM_STATE.b2.idx=__I__;cm_renderBlock2(currentLesson(),false)') +
+      cm_renderRoundHistory(st, it => 'Alvo: ' + it.keyword + ' • ' + getTargetText(it.target)) +
     '</div>';
 }
 
@@ -944,6 +996,8 @@ function cm_renderBlock3(l, forceNew) {
           '<button class="ed-btn primary" onclick="cm_b3Next()">' + (st.idx + 1 < total ? 'Próxima ▶' : 'Ver resultado 🏁') + '</button>' +
         '</div>'
       )) +
+      cm_renderRoundDots(st.items, st.idx, 'CM_STATE.b3.idx=__I__;cm_renderBlock3(currentLesson(),false)') +
+      cm_renderRoundHistory(st, it => getTargetText(it.phrase)) +
     '</div>';
 }
 
@@ -1155,6 +1209,8 @@ function cm_renderBlock5(l, forceNew) {
           '<button class="ed-btn primary" onclick="cm_b5Next()">' + (st.idx + 1 < total ? 'Próxima ▶' : 'Ver resultado 🏁') + '</button>' +
         '</div>'
       ) : '') +
+      cm_renderRoundDots(st.items, st.idx, 'CM_STATE.b5.idx=__I__;cm_renderBlock5(currentLesson(),false)') +
+      cm_renderRoundHistory(st, it => getTargetText(it.phrase) + ' (' + it.pct + '%)') +
     '</div>';
 }
 
@@ -2145,4 +2201,4 @@ function cm_inspectBoletimLesson(code) {
   document.getElementById('bolTabLesson').classList.add('active');
   cm_loadBoletimData(true);
 }
-// === FIM DO ARQUIVO cockpit_modulos.js (FRANCÊS V5.0) ===
+// === FIM DO ARQUIVO cockpit_modulos.js (FRANCÊS V5.1) ===

@@ -1,8 +1,9 @@
 /* ============================================================================
- * COCKPIT MODULOS JS — ASSIMIL FRANCÊS (V5.1)
+ * COCKPIT MODULOS JS — ASSIMIL FRANCÊS (V5.2)
  * Blocos 1–5: 5 mecânicas interativas independentes da planilha (5 itens/bloco)
  * com trava gamificada (🔒 ≥ 85%) salva localmente no aparelho +
- * meio-termo tablet (barra 1–5 + histórico compacto pós-resposta nos blocos 1,2,3,5).
+ * ergonomia touch tablet (dedo grande) nos Blocos 1–5 +
+ * Bloco 3 sem pegadinha de pontuação + barra 1–5 + histórico compacto.
  * Bloco 6: Leitura Editorial em TEXTO CORRIDO contínuo + Holofote + Neural + Trava.
  * Bloco 7: Gramática Editorial | Bloco 8: 🎮 Desafio Interativo (8 mecânicas)
  * + SRS Geral inline + Boletim Geral padronizado.
@@ -273,16 +274,6 @@ function cm_playFxTone(ok) {
   } catch (e) {}
 }
 
-function cm_pickFrenchVoice() {
-  if (typeof pickBestFrenchVoice === 'function') {
-    const v = pickBestFrenchVoice();
-    if (v) return v;
-  }
-  if (!('speechSynthesis' in window)) return null;
-  const voices = window.speechSynthesis.getVoices() || [];
-  return voices.find(v => /^fr[-_]/i.test(v.lang)) || null;
-}
-
 function cm_speakQuick(text, rate) {
   if (!('speechSynthesis' in window)) return;
   try {
@@ -292,8 +283,10 @@ function cm_speakQuick(text, rate) {
     const u = new SpeechSynthesisUtterance(clean);
     u.lang = 'fr-FR';
     u.rate = rate || 0.94;
-    const v = cm_pickFrenchVoice();
-    if (v) u.voice = v;
+    if (typeof pickBestFrenchVoice === 'function') {
+      const v = pickBestFrenchVoice();
+      if (v) u.voice = v;
+    }
     window.speechSynthesis.speak(u);
   } catch (e) {}
 }
@@ -350,8 +343,6 @@ function cm_shuffleArray(arr) {
 function cm_normalizeText(str) {
   return String(str || '')
     .toLowerCase()
-    .replace(/œ/g, 'oe')
-    .replace(/æ/g, 'ae')
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/[’']/g, "'")
@@ -434,7 +425,7 @@ function cm_fetchReadingSegment(text) {
   }
 
   const prom = new Promise(resolve => {
-    const runner = google.script.run
+    google.script.run
       .withSuccessHandler(res => {
         if (res && res.ok && res.base64) {
           const url = cm_pcm16ToWavUrl(res.base64, res.mime);
@@ -448,16 +439,8 @@ function cm_fetchReadingSegment(text) {
       .withFailureHandler(() => {
         delete CM_READ_AUDIO.cache[key];
         resolve(null);
-      });
-
-    if (typeof runner.am_synthesizeFrenchAudio === 'function') {
-      runner.am_synthesizeFrenchAudio(key);
-    } else if (typeof runner.am_synthesizeGermanAudio === 'function') {
-      runner.am_synthesizeGermanAudio(key);
-    } else {
-      delete CM_READ_AUDIO.cache[key];
-      resolve(null);
-    }
+      })
+      .am_synthesizeFrenchAudio(key);
   });
 
   CM_READ_AUDIO.cache[key] = { status: 'loading', promise: prom };
@@ -474,8 +457,10 @@ function cm_speakReadingFallback(text, onDone) {
     const u = new SpeechSynthesisUtterance(String(text || '').trim());
     u.lang = 'fr-FR';
     u.rate = 0.94;
-    const v = cm_pickFrenchVoice();
-    if (v) u.voice = v;
+    if (typeof pickBestFrenchVoice === 'function') {
+      const v = pickBestFrenchVoice();
+      if (v) u.voice = v;
+    }
     u.onend = () => { if (typeof onDone === 'function') onDone(); };
     u.onerror = () => { if (typeof onDone === 'function') onDone(); };
     window.speechSynthesis.speak(u);
@@ -572,14 +557,14 @@ function cm_launchTutorGemini() {
   if (!l) { showToast('Aguarde as lições carregarem.'); return; }
   const frases = l.phrases.map(p => '- ' + getTargetText(p)).join('\n');
   const prompt =
-    'Vous êtes mon partenaire natif de conversation en Français (Assimil ' + l.code + ').\n' +
-    'Utilisez EXCLUSIVEMENT les phrases et le vocabulaire de cette liste fermée:\n' + frases + '\n\n' +
-    'Règles:\n' +
-    '1. Une phrase courte par tour.\n' +
-    '2. Sans indices, sans traductions et sans explications grammaticales pendant le dialogue.\n' +
-    '3. Gardez la conversation naturelle pendant environ 3 minutes.\n' +
-    '4. Quand je dis "fim", donnez-moi un court feedback en portugais.\n' +
-    'Commencez maintenant en Français.';
+    'Você é meu parceiro nativo de conversação em Francês (Assimil ' + l.code + ').\n' +
+    'Use EXCLUSIVAMENTE as frases e o vocabulário desta lista fechada:\n' + frases + '\n\n' +
+    'Regras:\n' +
+    '1. Uma frase curta por turno.\n' +
+    '2. Sem dicas, sem traduções e sem explicações gramaticais durante o diálogo.\n' +
+    '3. Mantenha a conversa natural por cerca de 3 minutos.\n' +
+    '4. Quando eu disser "fim", me dê um feedback curto em português.\n' +
+    'Comece agora em Francês.';
 
   CM_STATE.lastTutorPrompt = prompt;
   startSessionRec(false);
@@ -824,7 +809,7 @@ function cm_initBlock2(l) {
   const items = [];
   for (let i = 0; i < count; i++) {
     const target = pool[i];
-    const words = (getTargetText(target).match(/[A-Za-zÀ-ÿœæ'-]{3,}/g) || []);
+    const words = (getTargetText(target).match(/[A-Za-zÀ-ÿœŒæÆ'-]{3,}/g) || []);
     const sorted = words.slice().sort((a, b) => b.length - a.length);
     const keyword = sorted.length ? sorted[Math.floor(Math.random() * Math.min(3, sorted.length))] : getTargetText(target);
     const others = cm_shuffleArray(valid.filter(p => p.row !== target.row && getTargetText(p).toLowerCase().indexOf(keyword.toLowerCase()) === -1)).slice(0, 2);
@@ -870,7 +855,7 @@ function cm_renderBlock2(l, forceNew) {
         '<div><span class="ed-kicker">🎯 BLOCO 2 • RADAR DE OUVIDO (' + (st.idx + 1) + '/' + total + ')</span><div style="font-size:15px;font-weight:800">Ouça os 3 áudios e marque em qual deles aparece a palavra abaixo</div></div>' +
         '<div style="display:flex;gap:6px;align-items:center"><span class="chip">' + hits + '/' + answered + ' acertos</span><button class="ed-btn" onclick="cm_renderBlock2(currentLesson(), true)">🔀 Nova rodada</button></div>' +
       '</div>' +
-      '<div class="ch-cue-box" style="text-align:center"><span class="ed-kicker">PALAVRA-ALVO</span><div style="font-size:22px;font-weight:900;color:var(--accent);margin-top:4px">' + escapeHtml(curr.keyword) + '</div></div>' +
+      '<div class="ch-cue-box" style="text-align:center"><span class="ed-kicker">PALAVRA-ALVO</span><div style="font-size:24px;font-weight:900;color:var(--accent);margin-top:4px">' + escapeHtml(curr.keyword) + '</div></div>' +
       '<div class="b2-audio-grid">' +
         curr.opts.map((opt, oi) => {
           let cls = 'b2-pick-btn';
@@ -922,16 +907,20 @@ function cm_b2Next() {
 }
 
 /* ============================================================================
- * BLOCO 3 • ✂️ FATIAR A FALA (SEM ESPAÇOS — 5 EXERCÍCIOS)
+ * BLOCO 3 • ✂️ FATIAR A FALA (SEM ESPAÇOS E SEM PEGADINHA DE PONTUAÇÃO — 5 ITENS)
  * ============================================================================ */
 function cm_initBlock3(l) {
-  const valid = (l.phrases || []).filter(p => getTargetText(p).trim().split(/\s+/).length >= 2);
+  const valid = (l.phrases || []).filter(p => {
+    const clean = getTargetText(p).replace(/[.,!?;:«»"()–—]/g, ' ').replace(/\s+/g, ' ').trim();
+    return clean.split(' ').length >= 2;
+  });
   const pool = cm_shuffleArray(valid);
   const count = Math.min(5, pool.length);
   const items = [];
   for (let i = 0; i < count; i++) {
     const p = pool[i];
-    const words = getTargetText(p).trim().split(/\s+/);
+    const clean = getTargetText(p).replace(/[.,!?;:«»"()–—]/g, ' ').replace(/\s+/g, ' ').trim();
+    const words = clean.split(' ').filter(Boolean);
     const glued = words.join('');
     const targetCuts = [];
     let pos = 0;
@@ -974,8 +963,9 @@ function cm_renderBlock3(l, forceNew) {
 
   let charsHtml = '';
   for (let i = 0; i < curr.glued.length; i++) {
-    const hasCut = curr.userCuts.indexOf(i + 1) !== -1;
-    charsHtml += '<button class="b3-char' + (hasCut ? ' cut-after' : '') + '" ' + (curr.checked ? 'disabled' : '') + ' onclick="cm_b3ToggleCut(' + (i + 1) + ')">' + escapeHtml(curr.glued[i]) + '</button>';
+    const isLast = i === curr.glued.length - 1;
+    const hasCut = !isLast && curr.userCuts.indexOf(i + 1) !== -1;
+    charsHtml += '<button type="button" class="b3-char' + (hasCut ? ' cut-after' : '') + '" ' + ((curr.checked || isLast) ? 'disabled' : '') + ' onclick="cm_b3ToggleCut(' + (i + 1) + ')">' + escapeHtml(curr.glued[i]) + '</button>';
   }
 
   body.innerHTML =
@@ -984,16 +974,16 @@ function cm_renderBlock3(l, forceNew) {
         '<div><span class="ed-kicker">✂️ BLOCO 3 • FATIAR A FALA (' + (st.idx + 1) + '/' + total + ')</span><div style="font-size:15px;font-weight:800">Toque na última letra de cada palavra para separar a frase grudada</div></div>' +
         '<div style="display:flex;gap:6px;align-items:center"><span class="chip">Cortes: ' + curr.userCuts.length + '/' + curr.targetCuts.length + '</span><button class="ed-btn" onclick="cm_renderBlock3(currentLesson(), true)">🔀 Nova rodada</button></div>' +
       '</div>' +
-      '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
-        '<button class="ed-btn primary" onclick="cm_playPhraseClip(CM_STATE.b3.items[CM_STATE.b3.idx].phrase, 1.0)">🔊 Ouvir frase</button>' +
-        '<button class="ed-btn" onclick="cm_playPhraseClip(CM_STATE.b3.items[CM_STATE.b3.idx].phrase, 0.8)">🐢 Lento (0.8x)</button>' +
-        '<button class="ed-btn" onclick="CM_STATE.b3.items[CM_STATE.b3.idx].userCuts=[];cm_renderBlock3(currentLesson(),false)">↺ Limpar cortes</button>' +
+      '<div class="b3-controls">' +
+        '<button type="button" class="ed-btn primary" onclick="cm_playPhraseClip(CM_STATE.b3.items[CM_STATE.b3.idx].phrase, 1.0)">🔊 Ouvir frase</button>' +
+        '<button type="button" class="ed-btn" onclick="cm_playPhraseClip(CM_STATE.b3.items[CM_STATE.b3.idx].phrase, 0.8)">🐢 Lento (0.8x)</button>' +
+        '<button type="button" class="ed-btn" onclick="CM_STATE.b3.items[CM_STATE.b3.idx].userCuts=[];cm_renderBlock3(currentLesson(),false)">↺ Limpar cortes</button>' +
       '</div>' +
       '<div class="b3-strip">' + charsHtml + '</div>' +
-      (!curr.checked ? '<button class="ed-btn primary" onclick="cm_b3Check()">✓ Conferir cortes</button>' : (
+      (!curr.checked ? '<button type="button" class="ed-btn primary b3-check-btn" onclick="cm_b3Check()">✓ Conferir cortes</button>' : (
         '<div class="ex-exp" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">' +
           '<div><b>' + (curr.ok ? '✅ Fatiado com precisão!' : '❌ Gabarito: ' + escapeHtml(getTargetText(curr.phrase))) + '</b> (' + escapeHtml(curr.phrase.pt) + ')</div>' +
-          '<button class="ed-btn primary" onclick="cm_b3Next()">' + (st.idx + 1 < total ? 'Próxima ▶' : 'Ver resultado 🏁') + '</button>' +
+          '<button type="button" class="ed-btn primary" onclick="cm_b3Next()">' + (st.idx + 1 < total ? 'Próxima ▶' : 'Ver resultado 🏁') + '</button>' +
         '</div>'
       )) +
       cm_renderRoundDots(st.items, st.idx, 'CM_STATE.b3.idx=__I__;cm_renderBlock3(currentLesson(),false)') +
@@ -1088,7 +1078,7 @@ function cm_renderBlock4(l, forceNew) {
           const isFlipped = st.flipped.indexOf(ci) !== -1;
           const show = isMatched || isFlipped;
           const cls = 'b4-card' + (isMatched ? ' matched' : (isFlipped ? ' flipped' : ''));
-          return '<button class="' + cls + '" onclick="cm_b4Tap(' + ci + ')">' + (show ? escapeHtml(c.kind === 'audio' ? '🔊 Ouvindo...' : c.label) : (c.kind === 'audio' ? '🎧' : '🇧🇷')) + '</button>';
+          return '<button type="button" class="' + cls + '" onclick="cm_b4Tap(' + ci + ')">' + (show ? escapeHtml(c.kind === 'audio' ? '🔊 Ouvindo...' : c.label) : (c.kind === 'audio' ? '🎧 Áudio' : '🇧🇷 PT')) + '</button>';
         }).join('') +
       '</div>' +
       (allDone ? (
@@ -1187,7 +1177,7 @@ function cm_renderBlock5(l, forceNew) {
 
   const wordsHtml = curr.wordResults
     ? curr.wordResults.map(w => '<span class="b5-word ' + (w.ok ? 'ok' : 'err') + '">' + escapeHtml(w.word) + '</span>').join(' ')
-    : '<span style="font-size:18px;font-weight:800">' + escapeHtml(getTargetText(curr.phrase)) + '</span>';
+    : '<span style="font-size:21px;font-weight:800">' + escapeHtml(getTargetText(curr.phrase)) + '</span>';
 
   body.innerHTML =
     '<div class="ch-card">' +
@@ -1197,16 +1187,16 @@ function cm_renderBlock5(l, forceNew) {
       '</div>' +
       '<div class="ch-cue-box">' +
         '<div style="line-height:1.8">' + wordsHtml + '</div>' +
-        '<div style="font-size:12.5px;color:var(--muted);margin-top:4px">🇧🇷 ' + escapeHtml(curr.phrase.pt || '') + '</div>' +
+        '<div style="font-size:14px;color:var(--muted);margin-top:6px">🇧🇷 ' + escapeHtml(curr.phrase.pt || '') + '</div>' +
       '</div>' +
-      '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
-        '<button class="ed-btn" onclick="cm_playPhraseClip(CM_STATE.b5.items[CM_STATE.b5.idx].phrase, 1.0)">🔊 Ouvir nativo</button>' +
-        '<button class="ed-btn primary" onclick="cm_b5ToggleMic()">' + (CM_STATE.b5Listening ? '⏹️ Ouvindo...' : '🎤 Falar agora') + '</button>' +
+      '<div class="b5-actions">' +
+        '<button type="button" class="ed-btn" onclick="cm_playPhraseClip(CM_STATE.b5.items[CM_STATE.b5.idx].phrase, 1.0)">🔊 Ouvir nativo</button>' +
+        '<button type="button" class="ed-btn primary" onclick="cm_b5ToggleMic()">' + (CM_STATE.b5Listening ? '⏹️ Ouvindo...' : '🎤 Falar agora') + '</button>' +
       '</div>' +
       (curr.spoken ? (
         '<div class="ex-exp" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">' +
           '<div><b>' + (curr.ok ? '✅ Pronúncia aprovada (' + curr.pct + '%)!' : '🔁 Tente repetir (' + curr.pct + '%)') + '</b> — Você disse: "' + escapeHtml(curr.spoken) + '"</div>' +
-          '<button class="ed-btn primary" onclick="cm_b5Next()">' + (st.idx + 1 < total ? 'Próxima ▶' : 'Ver resultado 🏁') + '</button>' +
+          '<button type="button" class="ed-btn primary" onclick="cm_b5Next()">' + (st.idx + 1 < total ? 'Próxima ▶' : 'Ver resultado 🏁') + '</button>' +
         '</div>'
       ) : '') +
       cm_renderRoundDots(st.items, st.idx, 'CM_STATE.b5.idx=__I__;cm_renderBlock5(currentLesson(),false)') +
@@ -1404,16 +1394,16 @@ function cm_chMatchTap(side, id) {
 function cm_initChCloze(l) {
   const allWords = [];
   l.phrases.forEach(p => {
-    const ws = getTargetText(p).match(/[A-Za-zÀ-ÿœæ'-]{3,}/g) || [];
+    const ws = getTargetText(p).match(/[A-Za-zÀ-ÿœŒæÆ'-]{3,}/g) || [];
     ws.forEach(w => { if (allWords.indexOf(w) === -1) allWords.push(w); });
   });
-  const pool = allWords.concat(['bien', 'merci', 'très', 'mais', 'aussi', 'ici', 'maintenant', 'toujours', 'encore', 'bon']);
+  const pool = allWords.concat(['merci', 'bonjour', 'très', 'mais', 'aussi', 'ici', 'maintenant', 'toujours', 'encore', 'bien']);
 
   const slots = [];
   const lines = l.phrases.map((p, pIdx) => {
     const txt = getTargetText(p);
     const matches = [];
-    const re = /[A-Za-zÀ-ÿœæ'-]{3,}/g;
+    const re = /[A-Za-zÀ-ÿœŒæÆ'-]{3,}/g;
     let m;
     while ((m = re.exec(txt)) !== null) {
       if (m[0].length >= 4) matches.push({ word: m[0], index: m.index, len: m[0].length });
@@ -1812,9 +1802,9 @@ function cm_initChIntruder(l, idx, score) {
   const otherWords = [];
   l.phrases.forEach(p => {
     if (p.row === phrase.row) return;
-    (getTargetText(p).match(/[A-Za-zÀ-ÿœæ'-]{3,}/g) || []).forEach(w => { if (otherWords.indexOf(w) === -1) otherWords.push(w); });
+    (getTargetText(p).match(/[A-Za-zÀ-ÿœŒæÆ'-]{3,}/g) || []).forEach(w => { if (otherWords.indexOf(w) === -1) otherWords.push(w); });
   });
-  const eligible = origWords.map((w, i) => ({ w, i })).filter(x => x.w.replace(/[^A-Za-zÀ-ÿœæ'-]/g, '').length >= 3);
+  const eligible = origWords.map((w, i) => ({ w, i })).filter(x => x.w.replace(/[^A-Za-zÀ-ÿœŒæÆ'-]/g, '').length >= 3);
   const chosenSlot = eligible.length ? eligible[Math.floor(Math.random() * eligible.length)].i : 0;
   const intruderWord = otherWords.length ? otherWords[Math.floor(Math.random() * otherWords.length)] : (origWords[chosenSlot].toLowerCase() === 'merci' ? 'bonjour' : 'merci');
   CM_STATE.chIntruder = { code: l.code, list: poolList, idx: safeIdx, phrase: phrase, origWords: origWords, intruderIdx: chosenSlot, intruderWord: intruderWord, chosenIdx: -1, ok: false, score: Number(score) || 0 };
@@ -1877,7 +1867,7 @@ function cm_getReadingChecks(d, code) {
 }
 
 function cm_answerReadingGate(code, qIdx, optIdx) {
-  const storeKey = 'cm_read_gate_fr_' + code;
+  const storeKey = 'cm_read_gate_' + code;
   let answers = {};
   try { answers = JSON.parse(localStorage.getItem(storeKey) || '{}'); } catch (e) {}
   answers[qIdx] = optIdx;
@@ -1893,7 +1883,7 @@ function cm_advanceAfterReading() {
   const d = CM_STATE.readingCache[code];
   const checks = cm_getReadingChecks(d || {}, code);
   let answers = {};
-  try { answers = JSON.parse(localStorage.getItem('cm_read_gate_fr_' + code) || '{}'); } catch (e) {}
+  try { answers = JSON.parse(localStorage.getItem('cm_read_gate_' + code) || '{}'); } catch (e) {}
   let hits = 0;
   checks.forEach((c, i) => { if (answers[i] === c.answerIdx) hits++; });
   const pct = checks.length ? Math.round((hits / checks.length) * 100) : 0;
@@ -1923,7 +1913,7 @@ function cm_renderReadingBlock(d, code) {
 
   const checks = cm_getReadingChecks(d, code);
   let answers = {};
-  try { answers = JSON.parse(localStorage.getItem('cm_read_gate_fr_' + code) || '{}'); } catch (e) {}
+  try { answers = JSON.parse(localStorage.getItem('cm_read_gate_' + code) || '{}'); } catch (e) {}
   let hits = 0;
   checks.forEach((c, i) => { if (answers[i] === c.answerIdx) hits++; });
   const pct = checks.length ? Math.round((hits / checks.length) * 100) : 0;
@@ -2201,4 +2191,4 @@ function cm_inspectBoletimLesson(code) {
   document.getElementById('bolTabLesson').classList.add('active');
   cm_loadBoletimData(true);
 }
-// === FIM DO ARQUIVO cockpit_modulos.js (FRANCÊS V5.1) ===
+// === FIM DO ARQUIVO cockpit_modulos.js (FRANCÊS V5.2) ===

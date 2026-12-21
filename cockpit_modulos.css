@@ -1,9 +1,9 @@
 /* ============================================================================
-- COCKPIT MODULOS CSS — ASSIMIL FRANCÊS (V5.1)
-- Estiliza Cards extras, Exercícios (Blocos 1–5), Meio-termo tablet (barra 1–5
-- + histórico compacto pós-resposta), Leitura Editorial (Bloco 6),
-- Gramática Editorial (Bloco 7), Desafio Interativo (8 mecânicas),
-- SRS Geral e Boletim Geral padronizado (Macro + Raio-X).
+- COCKPIT MODULOS CSS — ASSIMIL ALEMÃO (V5.2)
+- Estiliza Cards extras, Exercícios (Blocos 1–5 com ergonomia touch tablet),
+- Meio-termo tablet (barra 1–5 + histórico compacto pós-resposta),
+- Leitura Editorial (Bloco 6 com Holofote/PT), Gramática Editorial (Bloco 7),
+- Desafio Interativo (8 mecânicas), SRS Geral e Boletim Geral padronizado.
 - ============================================================================ */
 
 /* ===== HERO CARDS EXTRAS (EXERCÍCIOS, SRS GERAL, BOLETIM) ===== */
@@ -324,6 +324,12 @@
   color: #fff;
 }
 
+.ed-btn.on {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
 /* ===== BLOCO 6: LEITURA EDITORIAL ===== */
 .ed-prose {
   font-size: 16px;
@@ -603,7 +609,7 @@
   flex-wrap: wrap;
 }
 
-/* 1. Pareamento FR↔PT */
+/* 1. Pareamento DE↔PT */
 .ch-match-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1098,24 +1104,25 @@
 /* ===== MEIO-TERMO TABLET: BARRA 1–5 + HISTÓRICO COMPACTO (V5.1) ===== */
 .b-dots-bar {
   display: flex;
-  gap: 6px;
+  gap: 8px;
   align-items: center;
   justify-content: center;
   margin-top: 12px;
-  padding-top: 10px;
+  padding-top: 12px;
   border-top: 1px dashed var(--border);
 }
 
 .b-dot {
-  width: 32px;
-  height: 32px;
+  width: 38px;
+  height: 38px;
   border-radius: 999px;
-  border: 1px solid var(--border);
+  border: 1.5px solid var(--border);
   background: var(--surface-2);
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 800;
   cursor: pointer;
+  touch-action: manipulation;
   transition: all 0.13s ease;
 }
 
@@ -1141,7 +1148,7 @@
   margin-top: 10px;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 6px;
 }
 
 .b-hist-title {
@@ -1156,11 +1163,11 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 10px;
+  padding: 8px 12px;
   border-radius: 10px;
   border: 1px solid var(--border);
   background: var(--surface-2);
-  font-size: 12.5px;
+  font-size: 13.5px;
 }
 
 .b-hist-row.ok {
@@ -1193,9 +1200,268 @@
 }
 
 .b-hist-audio {
-  padding: 3px 8px;
-  font-size: 12px;
+  padding: 5px 10px;
+  font-size: 13px;
   flex-shrink: 0;
+}
+
+/* ============================================================================
+ * ERGONOMIA TOUCH TABLET (DEDO GRANDE) — BLOCOS 1 A 5 (V5.2)
+ * Preserva "Nova rodada" e chips de contagem ("0/0 acertos", "Cortes: 0/4").
+ * ============================================================================ */
+
+/* Orientações dos exercícios mais legíveis */
+#viewExercises .ch-head > div > div {
+  font-size: 17px !important;
+  line-height: 1.45 !important;
+  margin-top: 4px;
+}
+
+/* BLOCO 1: Card da tradução exibida + botões V/F grandes */
+#viewExercises .ch-cue-box {
+  padding: 20px 22px;
+  border-radius: 14px;
+}
+
+#viewExercises .ch-cue-box > div:last-child {
+  font-size: 20px !important;
+  line-height: 1.45 !important;
+}
+
+.b1-vf-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.b1-vf-btn {
+  min-height: 68px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  border: 1.5px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 17px;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  touch-action: manipulation;
+  transition: transform 0.1s ease, border-color 0.15s, background 0.15s;
+}
+
+.b1-vf-btn:active {
+  transform: scale(0.98);
+}
+
+.b1-vf-btn.chosen-ok {
+  border-color: var(--green);
+  background: var(--green-soft);
+  color: var(--green);
+}
+
+.b1-vf-btn.chosen-err {
+  border-color: var(--red);
+  background: var(--red-soft);
+  color: var(--red);
+}
+
+/* BLOCO 2: Áudio A/B/C e Escolher A/B/C largos e altos */
+.b2-audio-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  margin-top: 6px;
+}
+
+.b2-slot {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 12px;
+  align-items: stretch;
+}
+
+.b2-slot .ed-btn,
+.b2-pick-btn {
+  min-height: 64px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  font-size: 17px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: manipulation;
+}
+
+.b2-pick-btn {
+  border: 1.5px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  cursor: pointer;
+  transition: transform 0.1s ease, border-color 0.15s, background 0.15s;
+}
+
+.b2-pick-btn:active {
+  transform: scale(0.98);
+}
+
+.b2-pick-btn.chosen-ok {
+  border-color: var(--green);
+  background: var(--green-soft);
+  color: var(--green);
+}
+
+.b2-pick-btn.chosen-err {
+  border-color: var(--red);
+  background: var(--red-soft);
+  color: var(--red);
+}
+
+/* BLOCO 3: Fatiar a Fala — caixas grandes + corte visível + Conferir alto */
+.b3-controls {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.b3-controls .ed-btn {
+  min-height: 50px;
+  padding: 12px 16px;
+  font-size: 15px;
+  border-radius: 12px;
+  touch-action: manipulation;
+}
+
+.b3-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 18px 16px;
+  border-radius: 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+
+.b3-char {
+  min-width: 48px;
+  height: 58px;
+  padding: 0 8px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 22px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: manipulation;
+  transition: transform 0.08s ease, border-color 0.12s, background 0.12s;
+}
+
+.b3-char:active {
+  transform: scale(0.95);
+}
+
+.b3-char.cut-after {
+  margin-right: 22px;
+  border-right: 5px solid var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.b3-check-btn {
+  min-height: 62px;
+  padding: 16px 20px;
+  border-radius: 14px;
+  font-size: 17px !important;
+  justify-content: center;
+  touch-action: manipulation;
+}
+
+/* BLOCO 4: Memória Auditiva — cartas grandes em 2 colunas confortáveis */
+.b4-mem-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.b4-card {
+  min-height: 86px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1.5px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.35;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  touch-action: manipulation;
+  transition: transform 0.1s ease, border-color 0.15s, background 0.15s;
+}
+
+.b4-card:active {
+  transform: scale(0.97);
+}
+
+.b4-card.flipped {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.b4-card.matched {
+  border-color: var(--green);
+  background: var(--green-soft);
+  color: var(--green);
+  opacity: 0.9;
+}
+
+/* BLOCO 5: Eco & Pronúncia — palavras destacadas + botões grandes */
+.b5-word {
+  display: inline-block;
+  font-size: 21px;
+  font-weight: 800;
+  padding: 3px 7px;
+  margin: 2px;
+  border-radius: 8px;
+}
+
+.b5-word.ok {
+  background: var(--green-soft);
+  color: var(--green);
+}
+
+.b5-word.err {
+  background: var(--red-soft);
+  color: var(--red);
+}
+
+.b5-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.b5-actions .ed-btn {
+  min-height: 64px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  font-size: 17px;
+  justify-content: center;
+  touch-action: manipulation;
 }
 
 /* ===== AJUSTES PARA TABLET / DESKTOP ===== */
@@ -1204,4 +1470,4 @@
   .ch-order-item { padding: 12px 14px; font-size: 15px; }
   .ch-word-btn { padding: 9px 14px; font-size: 16.5px; }
 }
-/* === FIM DO ARQUIVO cockpit_modulos.css (FRANCÊS V5.1) === */
+/* === FIM DO ARQUIVO cockpit_modulos.css (ALEMÃO V5.2) === */

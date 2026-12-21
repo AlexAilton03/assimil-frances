@@ -1,5 +1,5 @@
 /* ============================================================================
- * COCKPIT MODULOS CSS — ASSIMIL FRANCÊS (V4.1)
+ * COCKPIT MODULOS CSS — ASSIMIL FRANCÊS (V5.0)
  * Estiliza Cards extras, Exercícios (Blocos 1–5), Leitura Editorial (Bloco 6),
  * Gramática Editorial (Bloco 7), Desafio Interativo (8 mecânicas),
  * SRS Geral e Boletim Geral padronizado (Macro + Raio-X).
@@ -546,7 +546,7 @@
 }
 
 /* ============================================================================
- * 🎮 DESAFIO INTERATIVO V4 — 8 MECÂNICAS
+ * 🎮 DESAFIO INTERATIVO V5.0 — 8 MECÂNICAS
  * ============================================================================ */
 .ch-tabs {
   display: grid;
@@ -1100,4 +1100,4 @@
   .ch-order-item { padding: 12px 14px; font-size: 15px; }
   .ch-word-btn { padding: 9px 14px; font-size: 16.5px; }
 }
-/* === FIM DO ARQUIVO cockpit_modulos.css (FRANCÊS V4.1) === */
+/* === FIM DO ARQUIVO cockpit_modulos.css (FRANCÊS V5.0) === */

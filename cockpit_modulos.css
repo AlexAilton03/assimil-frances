@@ -1,9 +1,10 @@
 /* ============================================================================
- * COCKPIT MODULOS CSS — ASSIMIL FRANCÊS (V5.0)
- * Estiliza Cards extras, Exercícios (Blocos 1–5), Leitura Editorial (Bloco 6),
- * Gramática Editorial (Bloco 7), Desafio Interativo (8 mecânicas),
- * SRS Geral e Boletim Geral padronizado (Macro + Raio-X).
- * ============================================================================ */
+- COCKPIT MODULOS CSS — ASSIMIL FRANCÊS (V5.1)
+- Estiliza Cards extras, Exercícios (Blocos 1–5), Meio-termo tablet (barra 1–5
+- + histórico compacto pós-resposta), Leitura Editorial (Bloco 6),
+- Gramática Editorial (Bloco 7), Desafio Interativo (8 mecânicas),
+- SRS Geral e Boletim Geral padronizado (Macro + Raio-X).
+- ============================================================================ */
 
 /* ===== HERO CARDS EXTRAS (EXERCÍCIOS, SRS GERAL, BOLETIM) ===== */
 .ex-banner, .srsg-banner, .bol-banner {
@@ -546,8 +547,8 @@
 }
 
 /* ============================================================================
- * 🎮 DESAFIO INTERATIVO V5.0 — 8 MECÂNICAS
- * ============================================================================ */
+- 🎮 DESAFIO INTERATIVO V5.0 — 8 MECÂNICAS
+- ============================================================================ */
 .ch-tabs {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -1094,10 +1095,113 @@
   color: #fff;
 }
 
+/* ===== MEIO-TERMO TABLET: BARRA 1–5 + HISTÓRICO COMPACTO (V5.1) ===== */
+.b-dots-bar {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border);
+}
+
+.b-dot {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.13s ease;
+}
+
+.b-dot.current {
+  border-color: var(--accent);
+  color: var(--text);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.b-dot.ok {
+  background: var(--green-soft);
+  border-color: var(--green);
+  color: var(--green);
+}
+
+.b-dot.err {
+  background: var(--red-soft);
+  border-color: var(--red);
+  color: var(--red);
+}
+
+.b-hist-box {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.b-hist-title {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.b-hist-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  font-size: 12.5px;
+}
+
+.b-hist-row.ok {
+  border-color: rgba(16, 185, 129, 0.35);
+}
+
+.b-hist-row.err {
+  border-color: rgba(239, 68, 68, 0.35);
+}
+
+.b-hist-badge {
+  font-weight: 900;
+  flex-shrink: 0;
+}
+
+.b-hist-row.ok .b-hist-badge {
+  color: var(--green);
+}
+
+.b-hist-row.err .b-hist-badge {
+  color: var(--red);
+}
+
+.b-hist-txt {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.b-hist-audio {
+  padding: 3px 8px;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
 /* ===== AJUSTES PARA TABLET / DESKTOP ===== */
 @media (min-width: 600px) {
   .ch-dict-input { height: 50px; font-size: 16px; }
   .ch-order-item { padding: 12px 14px; font-size: 15px; }
   .ch-word-btn { padding: 9px 14px; font-size: 16.5px; }
 }
-/* === FIM DO ARQUIVO cockpit_modulos.css (FRANCÊS V5.0) === */
+/* === FIM DO ARQUIVO cockpit_modulos.css (FRANCÊS V5.1) === */

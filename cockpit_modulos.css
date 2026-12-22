@@ -1,10 +1,12 @@
 /* ============================================================================
-- COCKPIT MODULOS CSS — ASSIMIL FRANCÊS (V5.2)
-- Estiliza Cards extras, Exercícios (Blocos 1–5 com ergonomia touch tablet),
-- Meio-termo tablet (barra 1–5 + histórico compacto pós-resposta),
-- Leitura Editorial (Bloco 6 com Holofote/PT), Gramática Editorial (Bloco 7),
-- Desafio Interativo (8 mecânicas), SRS Geral e Boletim Geral padronizado.
-- ============================================================================ */
+ * COCKPIT MODULOS CSS — ASSIMIL FRANCÊS (V5.4)
+ * Estiliza Cards extras, Exercícios (Blocos 1–5 com ergonomia touch tablet),
+ * Meio-termo tablet (barra 1–5 + histórico compacto pós-resposta),
+ * Leitura Editorial (Bloco 6 com Holofote/PT), Gramática Editorial (Bloco 7
+ * com sub-abas Explicação/Praticar), Treino de Gramática (pílula dedicada),
+ * Desafio Interativo (8 mecânicas), SRS Geral, Boletim Geral, botão de
+ * descarte ampliado no modal REC e barra automática de 10s (com pausa).
+ * ============================================================================ */
 
 /* ===== HERO CARDS EXTRAS (EXERCÍCIOS, SRS GERAL, BOLETIM) ===== */
 .ex-banner, .srsg-banner, .bol-banner {
@@ -84,7 +86,7 @@
   flex-shrink: 0;
 }
 
-/* ===== BARRA DE BLOCOS (BLOCOS 1–7 + DESAFIO INTERATIVO) ===== */
+/* ===== BARRA DE BLOCOS (BLOCOS 1–7 + TREINO GRAMÁTICA + DESAFIO) ===== */
 .ex-blocks-strip {
   display: flex;
   align-items: center;
@@ -132,6 +134,18 @@
 
 .blk-pill.locked {
   opacity: 0.55;
+}
+
+.blk-pill.drill-pill {
+  border-color: var(--amber, #d97706);
+  color: var(--amber, #d97706);
+  background: rgba(217, 119, 6, 0.1);
+}
+
+.blk-pill.drill-pill.active {
+  background: var(--amber, #d97706);
+  border-color: var(--amber, #d97706);
+  color: #fff;
 }
 
 .blk-pill.challenge-pill {
@@ -502,6 +516,15 @@
   border: 1px solid var(--border);
 }
 
+.xray-tip.clickable {
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.xray-tip.clickable:hover {
+  border-color: var(--accent);
+}
+
 .ess-row {
   display: flex;
   justify-content: space-between;
@@ -552,9 +575,112 @@
   border: 1px solid var(--amber);
 }
 
+/* ===== SUB-ABAS DO BLOCO 7 + ARENA DE TREINO GRAMATICAL (V5.3) ===== */
+.gr-subtabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.gr-subtab {
+  min-height: 52px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  touch-action: manipulation;
+  transition: transform 0.1s ease, background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.gr-subtab:active {
+  transform: scale(0.98);
+}
+
+.gr-subtab.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.gr-pillar-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.gr-q-prompt {
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.45;
+  color: var(--text);
+  padding: 4px 0;
+}
+
+.gr-opt-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.gr-opt-btn {
+  width: 100%;
+  min-height: 62px;
+  text-align: left;
+  padding: 15px 18px;
+  border-radius: 14px;
+  border: 1.5px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.35;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.1s ease, border-color 0.15s, background 0.15s;
+}
+
+.gr-opt-btn:active {
+  transform: scale(0.99);
+}
+
+.gr-opt-btn.chosen-ok {
+  border-color: var(--green);
+  background: var(--green-soft);
+  color: var(--green);
+}
+
+.gr-opt-btn.chosen-err {
+  border-color: var(--red);
+  background: var(--red-soft);
+  color: var(--red);
+}
+
+.gr-dots-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border);
+}
+
 /* ============================================================================
-- 🎮 DESAFIO INTERATIVO V5.0 — 8 MECÂNICAS
-- ============================================================================ */
+ * 🎮 DESAFIO INTERATIVO V5.0 — 8 MECÂNICAS
+ * ============================================================================ */
 .ch-tabs {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -1206,9 +1332,34 @@
 }
 
 /* ============================================================================
- * ERGONOMIA TOUCH TABLET (DEDO GRANDE) — BLOCOS 1 A 5 (V5.2)
+ * ERGONOMIA TOUCH TABLET (DEDO GRANDE) — BLOCOS 1 A 5 + MODAL REC (V5.3)
  * Preserva "Nova rodada" e chips de contagem ("0/0 acertos", "Cortes: 0/4").
  * ============================================================================ */
+
+/* Botão "Descartar e zerar sem salvar" no modal REC — grande e impossível de errar */
+.modal .discard-link {
+  width: 100%;
+  min-height: 56px;
+  margin-top: 16px !important;
+  padding: 14px 18px !important;
+  border-radius: 14px !important;
+  border: 1.5px solid var(--red, #ef4444) !important;
+  background: var(--red-soft, rgba(239, 68, 68, 0.12)) !important;
+  color: var(--red, #dc2626) !important;
+  font-size: 15.5px !important;
+  font-weight: 800 !important;
+  text-decoration: none !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  touch-action: manipulation;
+  cursor: pointer;
+  transition: transform 0.1s ease, background 0.15s;
+}
+
+.modal .discard-link:active {
+  transform: scale(0.98);
+}
 
 /* Orientações dos exercícios mais legíveis */
 #viewExercises .ch-head > div > div {
@@ -1464,10 +1615,66 @@
   touch-action: manipulation;
 }
 
+/* ============================================================================
+ * BARRA AUTOMÁTICA DE 10 SEGUNDOS (AVANÇO ERGONÔMICO + PAUSA) — V5.4
+ * ============================================================================ */
+.auto-next-wrap {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 6px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border);
+}
+
+.auto-next-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.auto-next-label {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.auto-next-bar {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.auto-next-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent), var(--green));
+  transition: width 0.1s linear;
+}
+
+.auto-next-wrap.paused .auto-next-fill {
+  background: var(--amber);
+}
+
+.auto-next-pause {
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: 13px;
+  touch-action: manipulation;
+}
+
 /* ===== AJUSTES PARA TABLET / DESKTOP ===== */
 @media (min-width: 600px) {
   .ch-dict-input { height: 50px; font-size: 16px; }
   .ch-order-item { padding: 12px 14px; font-size: 15px; }
   .ch-word-btn { padding: 9px 14px; font-size: 16.5px; }
 }
-/* === FIM DO ARQUIVO cockpit_modulos.css (FRANCÊS V5.2) === */
+/* === FIM DO ARQUIVO cockpit_modulos.css (FRANCÊS V5.4) === */

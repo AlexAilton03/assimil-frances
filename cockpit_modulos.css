@@ -3303,4 +3303,82 @@
 #viewSat .focus-card {
   flex: 1 0 auto;
 }
+/* ===== DIÁRIO DE CONVERSAÇÃO (MODAL + BOLETIM) — V5.7.2 ===== */
+.ai-modal-btn.diary-btn {
+  width: 100%;
+  background: var(--green-soft);
+  border-color: var(--green);
+  color: var(--green);
+}
+
+.diary-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.diary-row {
+  display: grid;
+  grid-template-columns: 1fr 110px;
+  gap: 8px;
+}
+
+.diary-input,
+.diary-textarea {
+  width: 100%;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  padding: 9px 11px;
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+}
+
+.diary-textarea {
+  min-height: 92px;
+  resize: vertical;
+  line-height: 1.4;
+}
+
+.diary-input:focus,
+.diary-textarea:focus {
+  border-color: var(--accent);
+}
+
+.diary-lbl {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--muted);
+  margin-bottom: 3px;
+  display: block;
+}
+
+.diary-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: 11px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  font-size: 12px;
+}
+
+.diary-item-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.diary-score {
+  font-weight: 900;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
 /* === FIM DO ARQUIVO cockpit_modulos.css (V5.7) === */

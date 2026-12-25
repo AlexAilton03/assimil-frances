@@ -3926,7 +3926,7 @@ function cm_submitDiaryFeedback() {
       cm_closeDiaryModal();
       CM_STATE.diaryData = null;
       cm_playFxTone(true);
-      showToast('✅ Diário ' + res.lessonCode + ' (Tentativa #' + res.attempt + ' • Nota ' + Number(res.score).toFixed(1) + ') salvo na aba 6_Diario_Conversacao!');
+      showToast('✅ Diário ' + res.lessonCode + ' (Tentativa #' + res.attempt + ' • Nota ' + Number(res.score).toFixed(1) + ') salvo na aba 8_Diario_Conversacao!');
     })
     .withFailureHandler(err => {
       if (btn) { btn.disabled = false; btn.textContent = '💾 Salvar na Planilha'; }

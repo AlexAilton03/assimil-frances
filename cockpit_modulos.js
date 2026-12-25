@@ -1,17 +1,20 @@
 /* ============================================================================
- * COCKPIT MODULOS JS — ASSIMIL FRANCÊS (V5.6)
- * Blocos 1–5: 5 mecânicas interativas independentes da planilha (5 itens/bloco)
- * com trava gamificada (🔒 ≥ 85%) salva localmente no aparelho +
- * Bloco 4 (Memória Auditiva) sem punição por erros: libera o Bloco 5 somente
- * quando todos os pares forem alinhados (100%) + ergonomia touch tablet +
- * Bloco 3 sem pegadinha de pontuação + barra 1–5 + histórico compacto.
- * Bloco 6: Leitura Editorial em TEXTO CORRIDO contínuo + Holofote + Neural + Trava.
- * Bloco 7: Gramática Editorial (sub-abas Explicação + Praticar tira-gosto).
- * Pílula dedicada: ✍️ Treino Gramática (10 questões dinâmicas e renováveis).
- * Pílula dedicada: 🔁 Padrões & Looping (2 frases da lição × 5 = 10 com looping).
- * Barra automática de 10s (com pausa) pós-resposta nos Blocos 1,2,3,5,7 e Treino.
- * Som "pim" reforçado + Efeito Festa Colorida (estrelinhas + confetes/balões).
- * Bloco 8: 🎮 Desafio Interativo (8 mecânicas) + SRS Geral + Boletim Geral.
+ * COCKPIT MODULOS JS — PARISIEN QUOTIDIEN (V5.7)
+ * - White-label + CEFR A0→A1
+ * - Anéis circulares de progresso na Saturação (Exercícios, Podcast, Cinema, SRS)
+ * - Modal Tutor IA (sobe primeiro + Prompt Nativo FR + Abrir Gemini / Abrir Claude)
+ * - Blocos 1–5: 5 mecânicas interativas independentes da planilha (5 itens/bloco)
+ *   com trava gamificada (🔒 ≥ 85%) salva localmente no aparelho +
+ *   Bloco 4 (Memória Auditiva) sem punição por erros (100% para liberar Bloco 5)
+ * - Bloco 6: Leitura Editorial (cache local, vertical FR/PT, holofote duplo, 🔁)
+ * - Bloco 7: Gramática Editorial (sub-abas Explicação + Praticar tira-gosto)
+ * - Pílula 9: ✍️ Treino Gramática (10 questões dinâmicas e renováveis)
+ * - Pílula 10: 🔁 Padrões & Looping (2 frases da lição × 5 = 10 com looping)
+ * - Pílula 11: 🔤 Pílula de Verbos (2 verbos × 4 tempos, 0.85x/1.0x, looping unificado)
+ * - Barra automática de 10s (com pausa) pós-resposta nos Blocos 1,2,3,5,7 e Treino
+ * - Som "pim" reforçado + Efeito Festa Colorida (estrelinhas + confetes/balões)
+ * - Bloco 8: 🎮 Desafio Interativo (8 mecânicas)
+ * - SRS Geral em modo Flashcard (Active Recall + 5 legendas curtas) + Boletim Geral
  * ============================================================================ */
 
 const CM_STATE = {
@@ -21,6 +24,7 @@ const CM_STATE = {
   readingSpot: true,
   readingShowPt: true,
   readingChoice: 'A',
+  readingLoop: false,
   grammarCache: {},
   grammarSubTab: 'explain',
   grammarPractice: {},
@@ -41,7 +45,20 @@ const CM_STATE = {
   patternPracticed: {},
   patternBasePlaying: false,
 
+  // Pílula dedicada: Verbos (2 verbos × 4 tempos)
+  verbsCache: {},
+  verbsActiveIdx: 0,
+  verbsShowPt: true,
+  verbsSpeed: 1.0,
+  verbsLoopAnchor: false,
+  verbsLoopTenseId: '',
+  verbsPlayingKey: '',
+
+  // SRS Geral (Modo Flashcard)
   srsGlobalFilter: 'due',
+  srsFcIdx: 0,
+  srsFcRevealed: false,
+
   boletimData: null,
   boletimTab: 'macro',
   boletimSelectedBlock: 1,
@@ -79,6 +96,13 @@ const CM_READ_AUDIO = {
 };
 
 const CM_PAT_AUDIO = {
+  el: null,
+  timer: null,
+  playing: false,
+  token: 0
+};
+
+const CM_VERB_AUDIO = {
   el: null,
   timer: null,
   playing: false,
@@ -272,6 +296,99 @@ function cm_toggleAutoNextPause() {
   if (btnEl) btnEl.textContent = CM_AUTO_NEXT.paused ? '▶ Retomar' : '⏸ Pausar';
 }
 
+/* ===== ANÉIS CIRCULARES DE PROGRESSO NA SATURAÇÃO (0–100% → ✓ VERDE) ===== */
+function cm_setCardRing(cardEl, pct, color) {
+  if (!cardEl) return;
+  cardEl.classList.add('sat-has-ring');
+  const safePct = Math.max(0, Math.min(100, Math.round(Number(pct) || 0)));
+  const isDone = safePct >= 100;
+  const radius = 14;
+  const circ = 2 * Math.PI * radius;
+  const offset = circ - (safePct / 100) * circ;
+
+  let ring = cardEl.querySelector(':scope > .sat-ring');
+  if (!ring) {
+    ring = document.createElement('div');
+    ring.className = 'sat-ring';
+    ring.innerHTML =
+      '<svg viewBox="0 0 36 36">' +
+        '<circle class="sat-ring-bg" cx="18" cy="18" r="' + radius + '"></circle>' +
+        '<circle class="sat-ring-fg" cx="18" cy="18" r="' + radius + '" stroke-dasharray="' + circ.toFixed(2) + '" stroke-dashoffset="' + circ.toFixed(2) + '"></circle>' +
+      '</svg>' +
+      '<span class="sat-ring-txt">0%</span>';
+    cardEl.appendChild(ring);
+  }
+
+  ring.style.setProperty('--ring-color', color || 'var(--accent)');
+  ring.classList.toggle('done', isDone);
+  const fg = ring.querySelector('.sat-ring-fg');
+  const txt = ring.querySelector('.sat-ring-txt');
+  if (fg) fg.setAttribute('stroke-dashoffset', offset.toFixed(2));
+  if (txt) txt.textContent = isDone ? '✓' : (safePct + '%');
+}
+
+function cm_calcExercisesPct(code) {
+  const prog = cm_getLocalProgress(code);
+  let done = 0;
+  for (let b = 1; b <= 5; b++) {
+    if (prog[b] && prog[b].passed) done++;
+  }
+  try {
+    const readAns = JSON.parse(localStorage.getItem('cm_read_gate_fr_' + code) || '{}');
+    const d = CM_STATE.readingCache[code] || cm_loadReadingLocalCache(code);
+    if (d) {
+      const checks = cm_getReadingChecks(d, code);
+      let hits = 0;
+      checks.forEach((c, i) => { if (readAns[i] === c.answerIdx) hits++; });
+      if (checks.length && Math.round((hits / checks.length) * 100) > 85) done++;
+    }
+  } catch (e) {}
+  return Math.round((done / 6) * 100);
+}
+
+function cm_updateSatRings() {
+  const l = typeof currentLesson === 'function' ? currentLesson() : null;
+  const code = l ? l.code : 'L001';
+
+  // 1. Card Exercícios (independente por lição)
+  cm_setCardRing(document.getElementById('cardExercicios'), cm_calcExercisesPct(code), '#10b981');
+
+  // 2. Card SRS Geral (em dia = 100% ✓)
+  let srsTotal = 0;
+  let srsDue = 0;
+  (STATE.lessons || []).forEach(les => (les.phrases || []).forEach(p => {
+    if (p.srs >= 1 && p.srs <= 5) {
+      srsTotal++;
+      if (typeof isPhraseSrsDue === 'function' && isPhraseSrsDue(p)) srsDue++;
+    }
+  }));
+  const srsPct = srsDue === 0 ? 100 : (srsTotal > 0 ? Math.max(5, Math.round(((srsTotal - srsDue) / srsTotal) * 100)) : 0);
+  cm_setCardRing(document.getElementById('cardSrsGeral'), srsPct, '#8b5cf6');
+
+  // 3 & 4. Podcast & Canção e Cinema (independente por lição)
+  const podCard = document.querySelector('#viewSat [onclick*="openLadoB"], #viewSat .lb-banner, #cardLadoB');
+  const cinCard = document.querySelector('#viewSat [onclick*="openCinema"], #viewSat .cin-banner, #cardCinema');
+  const items = (STATE && Array.isArray(STATE.ladoBItems)) ? STATE.ladoBItems : [];
+  const matchItem = items.find(it => String(it.code || '').toUpperCase() === String(code || '').toUpperCase());
+
+  if (podCard) {
+    let podPct = 0;
+    if (matchItem) {
+      let tot = 0;
+      let ok = 0;
+      if (matchItem.podcastFileId) { tot++; if (matchItem.podcastHeard) ok++; }
+      if (matchItem.musicFileId) { tot++; if (matchItem.musicHeard) ok++; }
+      podPct = tot > 0 ? Math.round((ok / tot) * 100) : 0;
+    }
+    cm_setCardRing(podCard, podPct, '#d97706');
+  }
+
+  if (cinCard) {
+    const cinPct = (matchItem && matchItem.videoId && matchItem.videoWatched) ? 100 : 0;
+    cm_setCardRing(cinCard, cinPct, '#ec4899');
+  }
+}
+
 (function cm_bootstrap() {
   document.addEventListener('pointerdown', (e) => {
     if (e && typeof e.clientX === 'number' && typeof e.clientY === 'number') {
@@ -281,7 +398,7 @@ function cm_toggleAutoNextPause() {
   }, { passive: true });
 
   const tutorSub = document.getElementById('tutorBannerSub');
-  if (tutorSub) tutorSub.textContent = 'Gemini + trava';
+  if (tutorSub) tutorSub.textContent = 'Gemini • Claude';
 
   const heroGrid = document.querySelector('#viewSat .hero-grid');
   if (heroGrid && !document.getElementById('cardExercicios')) {
@@ -296,7 +413,7 @@ function cm_toggleAutoNextPause() {
       '</div>' +
       '<div id="cardBoletim" class="hero-card bol-banner" onclick="cm_openBoletimView()">' +
         '<div class="hero-head"><div class="bol-ico">📊</div><div class="tutor-title">Boletim</div></div>' +
-        '<div class="tutor-sub">Telemetria A0→B1</div>' +
+        '<div class="tutor-sub">Telemetria A0→A1</div>' +
       '</div>'
     );
   }
@@ -322,6 +439,7 @@ function cm_toggleAutoNextPause() {
           '<button class="blk-pill" data-b="6" onclick="cm_selectExBlock(6)">Bloco 6 • 📖 Leitura</button>' +
           '<button class="blk-pill" data-b="7" onclick="cm_selectExBlock(7)">Bloco 7 • 📘 Gramática</button>' +
           '<button class="blk-pill drill-pill" data-b="9" onclick="cm_selectExBlock(9)">✍️ Treino Gramática</button>' +
+          '<button class="blk-pill verbs-pill" data-b="11" onclick="cm_selectExBlock(11)">🔤 Pílula de Verbos</button>' +
           '<button class="blk-pill pattern-pill" data-b="10" onclick="cm_selectExBlock(10)">🔁 Padrões & Looping</button>' +
           '<button class="blk-pill challenge-pill" data-b="8" onclick="cm_selectExBlock(8)">🎮 Desafio Interativo</button>' +
         '</div>' +
@@ -331,7 +449,7 @@ function cm_toggleAutoNextPause() {
       '<div id="viewSrsGlobal" class="view">' +
         '<div class="tutor-top">' +
           '<button class="t-back" onclick="cm_returnHome()">← Saturação</button>' +
-          '<div class="srsg-head-title">🧠 SRS Geral Acumulado</div>' +
+          '<div class="srsg-head-title">🧠 SRS Geral • Flashcard</div>' +
           '<div style="display:flex;gap:5px;">' +
             '<button class="t-back" id="btnSrsGMode" onclick="cm_cycleSrsGlobalFilter()">🔥 Vencidas</button>' +
             '<button class="t-back cm-theme-ico" onclick="toggleTheme()">☀️</button>' +
@@ -343,28 +461,32 @@ function cm_toggleAutoNextPause() {
       '<div id="viewBoletim" class="view">' +
         '<div class="tutor-top">' +
           '<button class="t-back" onclick="cm_returnHome()">← Saturação</button>' +
-          '<div class="bol-head-title">📊 Boletim Geral • A0 → B1</div>' +
+          '<div class="bol-head-title">📊 Boletim Geral • A0 → A1</div>' +
           '<div style="display:flex;gap:5px;">' +
             '<button class="t-back" onclick="cm_loadBoletimData(true)">🔄</button>' +
             '<button class="t-back cm-theme-ico" onclick="toggleTheme()">☀️</button>' +
           '</div>' +
         '</div>' +
         '<div class="bol-tabs">' +
-          '<button class="bol-tab active" id="bolTabMacro" onclick="cm_setBoletimTab(\'macro\')">🌐 Jornada Macro (A0 → B1)</button>' +
+          '<button class="bol-tab active" id="bolTabMacro" onclick="cm_setBoletimTab(\'macro\')">🌐 Jornada Macro (A0 → A1)</button>' +
           '<button class="bol-tab" id="bolTabLesson" onclick="cm_setBoletimTab(\'lesson\')">🔍 Raio-X da Lição</button>' +
         '</div>' +
         '<div id="bolBody" class="bol-body"></div>' +
       '</div>' +
 
-      '<div id="tutorLaunchModal" class="modal-bg">' +
-        '<div class="modal">' +
-          '<h3>🎙️ Tutor IA • Prompt Travado</h3>' +
-          '<p id="tutorPromptMsg">Prompt com a lista fechada de vocabulário copiado!</p>' +
-          '<div class="modal-btns">' +
-            '<button class="m-btn" onclick="cm_copyLastTutorPrompt()">📋 Copiar de novo</button>' +
-            '<a class="m-btn primary" href="https://gemini.google.com/app" target="_blank" rel="noopener" onclick="closeModal(\'tutorLaunchModal\')" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center">🚀 Abrir Gemini</a>' +
+      '<div id="tutorLaunchModal" class="ai-modal-backdrop" style="display:none" onclick="if(event.target===this)cm_closeTutorModal()">' +
+        '<div class="ai-modal-card">' +
+          '<span class="ai-modal-badge">✓ Prompt copiado!</span>' +
+          '<h3 style="margin:0;font-size:18px;font-weight:900">🎙️ Tutor IA • Roleplay Nativo</h3>' +
+          '<p id="tutorPromptMsg" style="margin:0;font-size:13.5px;color:var(--muted);line-height:1.5">Prompt de francês nativo pronto. Escolha a IA abaixo e cole para começar o bate-bola.</p>' +
+          '<div class="ai-modal-actions">' +
+            '<button type="button" class="ai-modal-btn gemini" onclick="cm_openAiExternal(\'https://gemini.google.com/app\')">🚀 Abrir Gemini</button>' +
+            '<button type="button" class="ai-modal-btn claude" onclick="cm_openAiExternal(\'https://claude.ai/new\')">✨ Abrir Claude</button>' +
           '</div>' +
-          '<button class="discard-link" onclick="closeModal(\'tutorLaunchModal\')">Fechar</button>' +
+          '<div style="display:flex;gap:8px;justify-content:space-between;align-items:center">' +
+            '<button type="button" class="ed-btn" style="flex:1;justify-content:center;min-height:42px" onclick="cm_copyLastTutorPrompt()">📋 Copiar novamente</button>' +
+            '<button type="button" class="ed-btn" style="flex:1;justify-content:center;min-height:42px" onclick="cm_closeTutorModal()">Fechar</button>' +
+          '</div>' +
         '</div>' +
       '</div>'
     );
@@ -391,6 +513,7 @@ function cm_toggleAutoNextPause() {
   window.renderAll = function() {
     if (typeof origRenderAll === 'function') origRenderAll();
     cm_updateGlobalSrsBadge();
+    cm_updateSatRings();
   };
 
   window.openTutorView = cm_launchTutorGemini;
@@ -419,6 +542,7 @@ function cm_saveBlockResult(code, blockNum, pct) {
   };
   localStorage.setItem(cm_getLocalProgKey(code), JSON.stringify(prog));
   cm_renderExStrip();
+  cm_updateSatRings();
   if (passed) {
     cm_fxCelebrateBlock();
     if (!prevPassed && blockNum < 6) {
@@ -432,10 +556,12 @@ function cm_resetLocalBlocks() {
   if (!confirm('Zerar o progresso local dos Blocos 1–5 de ' + code + ' para treinar do zero?')) return;
   cm_clearAutoNext();
   cm_patStop();
+  cm_verbStop(false);
   localStorage.removeItem(cm_getLocalProgKey(code));
   CM_STATE.b1 = CM_STATE.b2 = CM_STATE.b3 = CM_STATE.b4 = CM_STATE.b5 = null;
   CM_STATE.exBlock = 1;
   cm_renderExStrip();
+  cm_updateSatRings();
   cm_loadCurrentExBlock(true);
   showToast('🔄 Blocos 1–5 de ' + code + ' zerados!');
 }
@@ -627,12 +753,39 @@ function cm_patStop(keepFlags) {
   }
 }
 
-function cm_stopReadingAudio() {
+function cm_verbStop(keepLoopFlags) {
+  CM_VERB_AUDIO.token++;
+  CM_VERB_AUDIO.playing = false;
+  CM_STATE.verbsPlayingKey = '';
+  if (CM_VERB_AUDIO.timer) {
+    clearTimeout(CM_VERB_AUDIO.timer);
+    CM_VERB_AUDIO.timer = null;
+  }
+  if (CM_VERB_AUDIO.el) {
+    try {
+      CM_VERB_AUDIO.el.onended = null;
+      CM_VERB_AUDIO.el.onerror = null;
+      CM_VERB_AUDIO.el.pause();
+    } catch (e) {}
+  }
+  if ('speechSynthesis' in window) {
+    try { window.speechSynthesis.cancel(); } catch (e) {}
+  }
+  if (!keepLoopFlags) {
+    CM_STATE.verbsLoopAnchor = false;
+    CM_STATE.verbsLoopTenseId = '';
+  }
+  document.querySelectorAll('#exBody .vb-row-card.playing').forEach(el => el.classList.remove('playing'));
+}
+
+function cm_stopReadingAudio(keepLoopFlag) {
   cm_clearAutoNext();
   cm_stopB5Mic();
   cm_patStop();
+  cm_verbStop(false);
   CM_READ_AUDIO.token++;
   CM_READ_AUDIO.playing = false;
+  if (!keepLoopFlag) CM_STATE.readingLoop = false;
   clearTimeout(CM_STATE.clipStopTimer);
   if (CM_READ_AUDIO.timer) {
     clearInterval(CM_READ_AUDIO.timer);
@@ -649,14 +802,18 @@ function cm_stopReadingAudio() {
   if ('speechSynthesis' in window) {
     try { window.speechSynthesis.cancel(); } catch (e) {}
   }
-  document.querySelectorAll('#exBody .ed-span').forEach(s => s.classList.remove('active-spot'));
+  document.querySelectorAll('#exBody .ed-span, #exBody .ed-pt-span').forEach(s => s.classList.remove('active-spot'));
+  const loopBtn = document.getElementById('btnReadLoop');
+  if (loopBtn && !keepLoopFlag) loopBtn.classList.remove('on');
 }
 
 function cm_highlightReadingSpan(index) {
-  const spans = document.querySelectorAll('#exBody .ed-span');
-  spans.forEach((s, i) => s.classList.toggle('active-spot', i === index));
-  if (spans[index]) {
-    try { spans[index].scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+  const frSpans = document.querySelectorAll('#exBody .ed-span');
+  const ptSpans = document.querySelectorAll('#exBody .ed-pt-span');
+  frSpans.forEach((s, i) => s.classList.toggle('active-spot', CM_STATE.readingSpot && i === index));
+  ptSpans.forEach((s, i) => s.classList.toggle('active-spot', CM_STATE.readingSpot && i === index));
+  if (frSpans[index]) {
+    try { frSpans[index].scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
   }
 }
 
@@ -739,6 +896,17 @@ function cm_speakReadingFallback(text, onDone, rate) {
   }
 }
 
+function cm_toggleReadingLoop() {
+  CM_STATE.readingLoop = !CM_STATE.readingLoop;
+  const btn = document.getElementById('btnReadLoop');
+  if (btn) btn.classList.toggle('on', CM_STATE.readingLoop);
+  if (CM_STATE.readingLoop && !CM_READ_AUDIO.playing) {
+    cm_playReadingNeural(0);
+  } else if (!CM_STATE.readingLoop) {
+    showToast('🔁 Looping da leitura desativado');
+  }
+}
+
 function cm_playReadingNeural(startIdx) {
   const l = currentLesson(), code = l ? l.code : 'L001';
   const d = CM_STATE.readingCache[code];
@@ -749,7 +917,7 @@ function cm_playReadingNeural(startIdx) {
   if (chosen && chosen.endingTarget) segments.push(String(chosen.endingTarget).replace(/\s*\n+\s*/g, ' ').trim());
   if (!segments.length) return;
 
-  cm_stopReadingAudio();
+  cm_stopReadingAudio(true);
   const tok = ++CM_READ_AUDIO.token;
   CM_READ_AUDIO.spans = segments;
   CM_READ_AUDIO.idx = Math.max(0, Math.min(segments.length - 1, Number(startIdx) || 0));
@@ -765,7 +933,15 @@ function cm_playReadingNeural(startIdx) {
   const runSegment = (i) => {
     if (tok !== CM_READ_AUDIO.token || !CM_READ_AUDIO.playing) return;
     if (i >= segments.length) {
-      cm_stopReadingAudio();
+      if (CM_STATE.readingLoop) {
+        CM_READ_AUDIO.timer = setTimeout(() => {
+          if (tok === CM_READ_AUDIO.token && CM_READ_AUDIO.playing && CM_STATE.readingLoop) {
+            runSegment(0);
+          }
+        }, 700);
+        return;
+      }
+      cm_stopReadingAudio(false);
       if (statusEl) statusEl.textContent = '✅ Leitura concluída';
       return;
     }
@@ -779,7 +955,7 @@ function cm_playReadingNeural(startIdx) {
     const cached = CM_READ_AUDIO.cache[String(segments[i]).trim()];
     if (statusEl) {
       statusEl.textContent = (cached && cached.status === 'ready')
-        ? ('✨ Lendo (' + (i + 1) + '/' + segments.length + ')')
+        ? ('✨ Lendo (' + (i + 1) + '/' + segments.length + ')' + (CM_STATE.readingLoop ? ' 🔁' : ''))
         : ('⏳ Carregando (' + (i + 1) + '/' + segments.length + ')...');
     }
 
@@ -794,7 +970,7 @@ function cm_playReadingNeural(startIdx) {
         return;
       }
 
-      if (statusEl) statusEl.textContent = '✨ Lendo (' + (i + 1) + '/' + segments.length + ')';
+      if (statusEl) statusEl.textContent = '✨ Lendo (' + (i + 1) + '/' + segments.length + ')' + (CM_STATE.readingLoop ? ' 🔁' : '');
       const el = CM_READ_AUDIO.el || new Audio();
       CM_READ_AUDIO.el = el;
       el.onended = () => {
@@ -819,32 +995,52 @@ function cm_returnHome() {
   document.getElementById('viewSat').classList.add('active');
   syncRecButton();
   renderAll();
+  cm_updateSatRings();
 }
 
-/* ===== CARD 1: TUTOR IA (LANÇADOR GEMINI COM TRAVA LEXICAL) ===== */
+/* ===== CARD 1: TUTOR IA (MODAL PRIMEIRO + GEMINI / CLAUDE + NATIVO FR) ===== */
 function cm_launchTutorGemini() {
   const l = currentLesson();
   if (!l) { showToast('Aguarde as lições carregarem.'); return; }
-  const frases = l.phrases.map(p => '- ' + getTargetText(p)).join('\n');
+  const dialogos = l.phrases.map(p => '- ' + getTargetText(p)).join('\n');
   const prompt =
-    'Você é meu parceiro nativo de conversação em Francês (Assimil ' + l.code + ').\n' +
-    'Use EXCLUSIVAMENTE as frases e o vocabulário desta lista fechada:\n' + frases + '\n\n' +
-    'Regras:\n' +
-    '1. Uma frase curta por turno.\n' +
-    '2. Sem dicas, sem traduções e sem explicações gramaticais durante o diálogo.\n' +
-    '3. Mantenha a conversa natural por cerca de 3 minutos.\n' +
-    '4. Quando eu disser "fim", me dê um feedback curto em português.\n' +
-    'Comece agora em Francês.';
+    'Você é um falante nativo da França (francês metropolitano/parisiense autêntico), atuando como parceiro de conversação em um roleplay interativo e dinâmico. Use exclusivamente sotaque, pronúncia, ritmo e entonação 100% nativos da França — sem nenhum sotaque estrangeiro ou brasileiro, soando como um francês falando naturalmente no dia a dia.\n\n' +
+    'CONTEXTO DA LIÇÃO ATUAL:\n' +
+    'Curso: Parisien Quotidien • Lição ' + l.code + '\n' +
+    'Diálogos e vocabulário de referência:\n' + dialogos + '\n\n' +
+    'REGRAS DO BATE-BOLA (SIGA RIGOROSAMENTE):\n' +
+    '1. Idioma exclusivo: Fale APENAS em francês durante toda a conversa. Não traduza, não dê dicas de resposta e não explique gramática no meio do diálogo.\n' +
+    '2. Vocabulário fechado: Baseie suas falas e perguntas estritamente nas estruturas, expressões e situações dos diálogos acima (nível compatível com a lição atual).\n' +
+    '3. Fluxo contínuo (nunca deixe no vácuo): A cada resposta minha, reaja de forma natural e curta (1 a 2 frases) e emende IMEDIATAMENTE uma nova pergunta ou provocação do contexto para manter o bate-bola vivo.\n' +
+    '4. Sem correções no meio: Se eu errar algo, não me corrija na hora e não quebre o personagem — apenas continue a conversa naturalmente (guarde os erros para o final).\n' +
+    '5. Encerramento e Feedback: Assim que eu escrever ou disser "fim", encerre o roleplay, mude para o português e me entregue um feedback objetivo contendo:\n' +
+    '   - O que eu acertei bem;\n' +
+    '   - Os erros que cometi (com a forma correta e natural em francês);\n' +
+    '   - Uma nota rápida de fluidez na lição.\n\n' +
+    'Comece agora iniciando a cena com a primeira fala/pergunta em francês, curta e direta.';
 
   CM_STATE.lastTutorPrompt = prompt;
   startSessionRec(false);
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(prompt).catch(() => {});
   }
-  document.getElementById('tutorPromptMsg').innerHTML =
-    'Prompt travado da <b>' + escapeHtml(l.code) + '</b> (' + l.phrases.length + ' frases) copiado! Cole no Gemini para conversar por ~3 min.';
-  document.getElementById('tutorLaunchModal').classList.add('open');
-  try { window.open('https://gemini.google.com/app', '_blank', 'noopener'); } catch (e) {}
+  const msgEl = document.getElementById('tutorPromptMsg');
+  if (msgEl) {
+    msgEl.innerHTML =
+      'Prompt nativo da <b>' + escapeHtml(l.code) + '</b> (' + l.phrases.length + ' frases) pronto na área de transferência. Escolha sua IA abaixo e cole para começar o bate-bola.';
+  }
+  const modal = document.getElementById('tutorLaunchModal');
+  if (modal) modal.style.display = 'flex';
+}
+
+function cm_closeTutorModal() {
+  const modal = document.getElementById('tutorLaunchModal');
+  if (modal) modal.style.display = 'none';
+}
+
+function cm_openAiExternal(url) {
+  cm_closeTutorModal();
+  try { window.open(url, '_blank', 'noopener'); } catch (e) {}
 }
 
 function cm_copyLastTutorPrompt() {
@@ -854,9 +1050,40 @@ function cm_copyLastTutorPrompt() {
     .catch(() => {});
 }
 
-/* ===== CARD 4: EXERCÍCIOS (BLOCOS 1–5 + 6 LEITURA + 7 GRAMÁTICA + 9 TREINO + 10 PADRÕES + 8 DESAFIO) ===== */
+/* ===== CACHE LOCAL PARA LEITURA (BLOCO 6) E VERBOS (PÍLULA 11) ===== */
+function cm_loadReadingLocalCache(code) {
+  try {
+    const raw = localStorage.getItem('cm_read_cache_fr_v57_' + code);
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function cm_saveReadingLocalCache(code, data) {
+  try {
+    localStorage.setItem('cm_read_cache_fr_v57_' + code, JSON.stringify(data));
+  } catch (e) {}
+}
+
+function cm_loadVerbsLocalCache(code) {
+  try {
+    const raw = localStorage.getItem('cm_verbs_cache_fr_v57_' + code);
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function cm_saveVerbsLocalCache(code, data) {
+  try {
+    localStorage.setItem('cm_verbs_cache_fr_v57_' + code, JSON.stringify(data));
+  } catch (e) {}
+}
+
+/* ===== CARD 4: EXERCÍCIOS (BLOCOS 1–5 + 6 LEITURA + 7 GRAMÁTICA + 9 TREINO + 11 VERBOS + 10 PADRÕES + 8 DESAFIO) ===== */
 function cm_isExBlockUnlocked(b) {
-  if (b === 1 || b === 7 || b === 8 || b === 9 || b === 10) return true;
+  if (b === 1 || b === 7 || b === 8 || b === 9 || b === 10 || b === 11) return true;
   const l = currentLesson(), code = l ? l.code : 'L001';
   const prog = cm_getLocalProgress(code);
   for (let prev = 1; prev < b; prev++) {
@@ -904,6 +1131,7 @@ function cm_renderExStrip() {
     6: 'Bloco 6 • 📖 Leitura',
     7: 'Bloco 7 • 📘 Gramática',
     9: '✍️ Treino Gramática',
+    11: '🔤 Pílula de Verbos',
     10: '🔁 Padrões & Looping',
     8: '🎮 Desafio Interativo'
   };
@@ -927,6 +1155,7 @@ function cm_renderExStrip() {
 function cm_loadCurrentExBlock(forceRefresh) {
   cm_clearAutoNext();
   cm_patStop();
+  cm_verbStop(false);
   const l = currentLesson(), code = l ? l.code : 'L001', body = document.getElementById('exBody');
   if (CM_STATE.exBlock === 1) { cm_renderBlock1(l, Boolean(forceRefresh)); return; }
   if (CM_STATE.exBlock === 2) { cm_renderBlock2(l, Boolean(forceRefresh)); return; }
@@ -935,14 +1164,19 @@ function cm_loadCurrentExBlock(forceRefresh) {
   if (CM_STATE.exBlock === 5) { cm_renderBlock5(l, Boolean(forceRefresh)); return; }
 
   if (CM_STATE.exBlock === 6) {
-    if (!forceRefresh && CM_STATE.readingCache[code]) {
-      cm_renderReadingBlock(CM_STATE.readingCache[code], code);
-      return;
+    if (!forceRefresh) {
+      const mem = CM_STATE.readingCache[code] || cm_loadReadingLocalCache(code);
+      if (mem) {
+        CM_STATE.readingCache[code] = mem;
+        cm_renderReadingBlock(mem, code);
+        return;
+      }
     }
     body.innerHTML = '<div class="lb-empty">📖 Preparando Crônica Editorial da lição ' + escapeHtml(code) + '...</div>';
     google.script.run
       .withSuccessHandler(res => {
         CM_STATE.readingCache[code] = res.data;
+        cm_saveReadingLocalCache(code, res.data);
         cm_renderReadingBlock(res.data, code);
       })
       .withFailureHandler(err => {
@@ -983,6 +1217,27 @@ function cm_loadCurrentExBlock(forceRefresh) {
         body.innerHTML = '<div class="lb-empty">⚠️ Erro no Treino de Gramática: ' + escapeHtml(err.message) + '</div>';
       })
       .am_getGrammarDrill(code, Boolean(forceRefresh));
+  } else if (CM_STATE.exBlock === 11) {
+    if (!forceRefresh) {
+      const mem = CM_STATE.verbsCache[code] || cm_loadVerbsLocalCache(code);
+      if (mem && Array.isArray(mem.verbs) && mem.verbs.length) {
+        CM_STATE.verbsCache[code] = mem;
+        cm_renderVerbsPill(mem, code);
+        return;
+      }
+    }
+    body.innerHTML = '<div class="lb-empty">🔤 Sorteando 2 verbos da lição ' + escapeHtml(code) + ' nos 4 tempos essenciais...</div>';
+    google.script.run
+      .withSuccessHandler(res => {
+        CM_STATE.verbsCache[code] = res.data;
+        CM_STATE.verbsActiveIdx = 0;
+        cm_saveVerbsLocalCache(code, res.data);
+        cm_renderVerbsPill(res.data, code);
+      })
+      .withFailureHandler(err => {
+        body.innerHTML = '<div class="lb-empty">⚠️ Erro na Pílula de Verbos: ' + escapeHtml(err.message) + '</div>';
+      })
+      .am_getVerbsPill(code, Boolean(forceRefresh));
   } else if (CM_STATE.exBlock === 10) {
     if (!forceRefresh && CM_STATE.patternCache[code]) {
       cm_renderPatternBlock(CM_STATE.patternCache[code], code);
@@ -1006,6 +1261,236 @@ function cm_loadCurrentExBlock(forceRefresh) {
   }
 }
 
+/* ============================================================================
+ * 🔤 PÍLULA DE VERBOS (2 VERBOS × 4 TEMPOS EM GRADE 2×2 + LOOPING UNIFICADO)
+ * ============================================================================ */
+function cm_verbPlaySingle(text, rowKey, onDone) {
+  const spd = CM_STATE.verbsSpeed || 1.0;
+  const tok = CM_VERB_AUDIO.token;
+  CM_STATE.verbsPlayingKey = rowKey || '';
+  document.querySelectorAll('#exBody .vb-row-card').forEach(el => {
+    el.classList.toggle('playing', el.getAttribute('data-vkey') === CM_STATE.verbsPlayingKey);
+  });
+
+  const finish = () => {
+    if (tok !== CM_VERB_AUDIO.token) return;
+    if (typeof onDone === 'function') {
+      onDone();
+    } else {
+      CM_VERB_AUDIO.playing = false;
+      CM_STATE.verbsPlayingKey = '';
+      document.querySelectorAll('#exBody .vb-row-card.playing').forEach(el => el.classList.remove('playing'));
+    }
+  };
+
+  cm_fetchReadingSegment(text).then(url => {
+    if (tok !== CM_VERB_AUDIO.token) return;
+    if (!url) {
+      cm_speakReadingFallback(text, finish, spd === 1.0 ? 0.94 : spd);
+      return;
+    }
+    const el = CM_VERB_AUDIO.el || new Audio();
+    CM_VERB_AUDIO.el = el;
+    el.onended = finish;
+    el.onerror = () => cm_speakReadingFallback(text, finish, spd === 1.0 ? 0.94 : spd);
+    el.src = url;
+    try {
+      if (typeof applyPlaybackSpeed === 'function') applyPlaybackSpeed(el, spd);
+      else { el.playbackRate = spd; el.preservesPitch = true; }
+    } catch (e) {}
+    el.play().catch(() => cm_speakReadingFallback(text, finish, spd === 1.0 ? 0.94 : spd));
+  });
+}
+
+function cm_verbTapRow(tenseId, rowIdx) {
+  const l = currentLesson(), code = l ? l.code : 'L001';
+  const d = CM_STATE.verbsCache[code];
+  const verb = d && d.verbs && d.verbs[CM_STATE.verbsActiveIdx];
+  const tense = verb && (verb.tenses || []).find(t => t.id === tenseId);
+  const row = tense && tense.rows && tense.rows[rowIdx];
+  if (!row) return;
+  cm_verbStop(false);
+  CM_VERB_AUDIO.playing = true;
+  cm_verbPlaySingle(row.spoken || (row.p + ' ' + row.form), tenseId + '_' + rowIdx);
+}
+
+function cm_verbPlayAnchor(withLoop) {
+  const l = currentLesson(), code = l ? l.code : 'L001';
+  const d = CM_STATE.verbsCache[code];
+  const verb = d && d.verbs && d.verbs[CM_STATE.verbsActiveIdx];
+  if (!verb || !verb.anchorFr) return;
+
+  if (withLoop) {
+    if (CM_STATE.verbsLoopAnchor) {
+      cm_verbStop(false);
+      cm_renderVerbsPill(d, code);
+      return;
+    }
+    cm_verbStop(false);
+    CM_STATE.verbsLoopAnchor = true;
+    cm_renderVerbsPill(d, code);
+  } else {
+    cm_verbStop(false);
+    cm_renderVerbsPill(d, code);
+  }
+
+  const tok = ++CM_VERB_AUDIO.token;
+  CM_VERB_AUDIO.playing = true;
+
+  const run = () => {
+    if (tok !== CM_VERB_AUDIO.token || !CM_VERB_AUDIO.playing) return;
+    cm_verbPlaySingle(verb.anchorFr, 'anchor', () => {
+      if (tok !== CM_VERB_AUDIO.token) return;
+      if (CM_STATE.verbsLoopAnchor) {
+        CM_VERB_AUDIO.timer = setTimeout(run, 1100);
+      } else {
+        CM_VERB_AUDIO.playing = false;
+      }
+    });
+  };
+  run();
+}
+
+function cm_verbPlayColumn(tenseId, toggleLoopOnly) {
+  const l = currentLesson(), code = l ? l.code : 'L001';
+  const d = CM_STATE.verbsCache[code];
+  const verb = d && d.verbs && d.verbs[CM_STATE.verbsActiveIdx];
+  const tense = verb && (verb.tenses || []).find(t => t.id === tenseId);
+  if (!tense || !tense.rows || !tense.rows.length) return;
+
+  if (toggleLoopOnly) {
+    if (CM_STATE.verbsLoopTenseId === tenseId) {
+      cm_verbStop(false);
+      cm_renderVerbsPill(d, code);
+      return;
+    }
+    cm_verbStop(false);
+    CM_STATE.verbsLoopTenseId = tenseId;
+    cm_renderVerbsPill(d, code);
+  } else {
+    cm_verbStop(true);
+    CM_STATE.verbsLoopAnchor = false;
+    if (CM_STATE.verbsLoopTenseId !== tenseId) CM_STATE.verbsLoopTenseId = '';
+    cm_renderVerbsPill(d, code);
+  }
+
+  const tok = ++CM_VERB_AUDIO.token;
+  CM_VERB_AUDIO.playing = true;
+  const rows = tense.rows;
+
+  const runRow = (i) => {
+    if (tok !== CM_VERB_AUDIO.token || !CM_VERB_AUDIO.playing) return;
+    if (i >= rows.length) {
+      if (CM_STATE.verbsLoopTenseId === tenseId) {
+        CM_VERB_AUDIO.timer = setTimeout(() => runRow(0), 900);
+      } else {
+        CM_VERB_AUDIO.playing = false;
+        CM_STATE.verbsPlayingKey = '';
+        document.querySelectorAll('#exBody .vb-row-card.playing').forEach(el => el.classList.remove('playing'));
+      }
+      return;
+    }
+    if (i + 1 < rows.length) {
+      cm_fetchReadingSegment(rows[i + 1].spoken || (rows[i + 1].p + ' ' + rows[i + 1].form));
+    }
+    const txt = rows[i].spoken || (rows[i].p + ' ' + rows[i].form);
+    cm_verbPlaySingle(txt, tenseId + '_' + i, () => {
+      if (tok !== CM_VERB_AUDIO.token || !CM_VERB_AUDIO.playing) return;
+      CM_VERB_AUDIO.timer = setTimeout(() => runRow(i + 1), 650);
+    });
+  };
+  runRow(0);
+}
+
+function cm_renderVerbsPill(d, code) {
+  const body = document.getElementById('exBody');
+  if (!d || !Array.isArray(d.verbs) || !d.verbs.length) {
+    body.innerHTML =
+      '<div class="ch-card">' +
+        '<div class="lb-empty">Nenhum verbo gerado para ' + escapeHtml(code) + '.</div>' +
+        '<button type="button" class="ed-btn primary" onclick="cm_loadCurrentExBlock(true)">🔄 Sortear 2 verbos</button>' +
+      '</div>';
+    return;
+  }
+
+  const safeIdx = Math.max(0, Math.min(d.verbs.length - 1, CM_STATE.verbsActiveIdx));
+  CM_STATE.verbsActiveIdx = safeIdx;
+  const verb = d.verbs[safeIdx];
+
+  body.innerHTML =
+    '<div class="vb-wrap">' +
+      '<div class="vb-header-card">' +
+        '<div class="vb-top-row">' +
+          '<div class="vb-title-group">' +
+            '<div class="vb-title-line">' +
+              '<span class="vb-title">Pílula de Verbos</span>' +
+              '<span class="vb-neural-badge">• Áudio Neural</span>' +
+            '</div>' +
+            '<div style="font-size:12.5px;color:var(--muted)">' + escapeHtml(code) + ' · Parisien Quotidien — 2 verbos sorteados no contexto do diálogo</div>' +
+          '</div>' +
+          '<div class="vb-controls-right">' +
+            '<div class="vb-ctrl-row">' +
+              '<div class="vb-speed-group">' +
+                '<button type="button" class="vb-spd-btn' + (CM_STATE.verbsSpeed === 0.85 ? ' active' : '') + '" onclick="CM_STATE.verbsSpeed=0.85;cm_renderVerbsPill(CM_STATE.verbsCache[\'' + code + '\'],\'' + code + '\')">0.85x</button>' +
+                '<button type="button" class="vb-spd-btn' + (CM_STATE.verbsSpeed === 1.0 ? ' active' : '') + '" onclick="CM_STATE.verbsSpeed=1.0;cm_renderVerbsPill(CM_STATE.verbsCache[\'' + code + '\'],\'' + code + '\')">1.0x</button>' +
+              '</div>' +
+              '<button type="button" class="ed-btn' + (CM_STATE.verbsShowPt ? ' on' : '') + '" onclick="CM_STATE.verbsShowPt=!CM_STATE.verbsShowPt;cm_renderVerbsPill(CM_STATE.verbsCache[\'' + code + '\'],\'' + code + '\')">👁 Tradução PT</button>' +
+              '<button type="button" class="ed-btn" onclick="cm_verbStop(false);cm_loadCurrentExBlock(true)" title="Sortear novos verbos/âncoras">🔄</button>' +
+            '</div>' +
+            '<div class="vb-verb-tabs">' +
+              d.verbs.map((v, i) =>
+                '<button type="button" class="vb-verb-tab' + (i === safeIdx ? ' active' : '') + '" onclick="cm_verbStop(false);CM_STATE.verbsActiveIdx=' + i + ';cm_renderVerbsPill(CM_STATE.verbsCache[\'' + code + '\'],\'' + code + '\')">' + (i + 1) + '. ' + escapeHtml(v.infinitive) + '</button>'
+              ).join('') +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="vb-anchor-box">' +
+          '<div>' +
+            '<div class="vb-anchor-kicker">CONTEXTO · ' + escapeHtml(code) + ' · ' + escapeHtml(verb.infinitive.toUpperCase()) + ' (' + escapeHtml(verb.pt || '') + ')</div>' +
+            '<div class="vb-anchor-fr">“' + escapeHtml(verb.anchorFr || '') + '”</div>' +
+            '<div class="vb-anchor-pt' + (CM_STATE.verbsShowPt ? '' : ' hidden-pt') + '">' + escapeHtml(verb.anchorPt || '') + '</div>' +
+          '</div>' +
+          '<div class="vb-anchor-actions">' +
+            '<button type="button" class="ed-btn primary" onclick="cm_verbPlayAnchor(false)">🔊 Ouvir âncora</button>' +
+            '<button type="button" class="ed-loop-btn' + (CM_STATE.verbsLoopAnchor ? ' on' : '') + '" title="Looping da frase-âncora" onclick="cm_verbPlayAnchor(true)">🔁</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="vb-tenses-grid">' +
+        (verb.tenses || []).map(t => {
+          const isLoopCol = CM_STATE.verbsLoopTenseId === t.id;
+          return (
+            '<div class="vb-tense-col">' +
+              '<div class="vb-tense-head">' +
+                '<div class="vb-tense-title">' + escapeHtml(t.name) + (t.ptLabel ? (' (' + escapeHtml(t.ptLabel) + ')') : '') + '</div>' +
+                '<div class="vb-tense-actions">' +
+                  '<button type="button" class="ed-btn" onclick="cm_verbPlayColumn(\'' + escapeHtml(t.id) + '\', false)">▶ Ouvir coluna</button>' +
+                  '<button type="button" class="ed-loop-btn' + (isLoopCol ? ' on' : '') + '" title="Looping desta coluna" onclick="cm_verbPlayColumn(\'' + escapeHtml(t.id) + '\', true)">🔁</button>' +
+                '</div>' +
+              '</div>' +
+              '<div class="vb-rows-list">' +
+                (t.rows || []).map((r, ri) => {
+                  const vkey = t.id + '_' + ri;
+                  return (
+                    '<div class="vb-row-card' + (CM_STATE.verbsPlayingKey === vkey ? ' playing' : '') + '" data-vkey="' + escapeHtml(vkey) + '">' +
+                      '<span class="vb-pron-pill">' + escapeHtml(r.p) + '</span>' +
+                      '<div class="vb-row-text">' +
+                        '<div class="vb-row-fr">' + escapeHtml(r.spoken || (r.p + ' ' + r.form)) + '</div>' +
+                        '<div class="vb-row-pt' + (CM_STATE.verbsShowPt ? '' : ' hidden-pt') + '">' + escapeHtml(r.pt || '') + '</div>' +
+                      '</div>' +
+                      '<button type="button" class="vb-row-play" onclick="cm_verbTapRow(\'' + escapeHtml(t.id) + '\',' + ri + ')">🔊</button>' +
+                    '</div>'
+                  );
+                }).join('') +
+              '</div>' +
+            '</div>'
+          );
+        }).join('') +
+      '</div>' +
+    '</div>';
+}
 /* ============================================================================
  * BLOCO 1 • ⚡ BATE-BOLA AUDITIVO (VERDADEIRO OU FALSO — 5 EXERCÍCIOS)
  * ============================================================================ */
@@ -1619,7 +2104,6 @@ function cm_b5Next() {
 
 /* ============================================================================
  * PÍLULA DEDICADA • 🔁 PADRÕES & LOOPING (2 FRASES DA LIÇÃO × 5 = 10)
- * Layout fiel ao protótipo visual: BLOCO FIXO + PEÇA TROCADA + Looping + Maratona
  * ============================================================================ */
 function cm_getPatternFlatList(d) {
   const flat = [];
@@ -1754,10 +2238,8 @@ function cm_patPlayFlatIndex(globalIdx, mode) {
   const text = item.v.full;
   const spd = CM_STATE.patternSpeed || 1.0;
 
-  // Marca a variação como praticada nesta rodada
   cm_patMarkPracticed(code, safeIdx);
 
-  // Pré-aquece os próximos áudios em paralelo para deixar a Maratona fluida
   if (safeIdx + 1 < flat.length) cm_fetchReadingSegment(flat[safeIdx + 1].v.full);
   if (safeIdx + 2 < flat.length) cm_fetchReadingSegment(flat[safeIdx + 2].v.full);
 
@@ -2617,7 +3099,7 @@ function cm_chIntruderNext() {
   cm_playPhraseClip(CM_STATE.chIntruder.phrase, 1.0);
 }
 
-/* ===== BLOCO 6 • LEITURA EDITORIAL (TEXTO CORRIDO CONTÍNUO + HOLOFOTE + NEURAL + TRAVA 85%) ===== */
+/* ===== BLOCO 6 • LEITURA EDITORIAL (VERTICAL + HOLOFOTE DUPLO FR↔PT + LOOPING) ===== */
 function cm_getReadingChecks(d, code) {
   if (Array.isArray(d && d.checks) && d.checks.length) return d.checks;
   const key = (d && d.clozeAnswer) || (code + ' vocabulário');
@@ -2649,6 +3131,7 @@ function cm_answerReadingGate(code, qIdx, optIdx) {
   const nowUnlocked = checks.length ? Math.round((newHits / checks.length) * 100) > 85 : false;
   if (!prevUnlocked && nowUnlocked) cm_fxCelebrateBlock();
 
+  cm_updateSatRings();
   cm_renderReadingBlock(d, code);
 }
 
@@ -2683,7 +3166,6 @@ function cm_renderReadingBlock(d, code) {
   const chosen = CM_STATE.readingChoice === 'B' ? d.optionB : d.optionA;
   const paras = d.paragraphs || [];
   const flat = s => String(s || '').replace(/\s*\n+\s*/g, ' ').trim();
-  const fullPt = paras.map(p => flat(p.pt)).filter(Boolean).join(' ') + (chosen && chosen.endingPt ? ' ' + flat(chosen.endingPt) : '');
 
   const checks = cm_getReadingChecks(d, code);
   let answers = {};
@@ -2693,10 +3175,16 @@ function cm_renderReadingBlock(d, code) {
   const pct = checks.length ? Math.round((hits / checks.length) * 100) : 0;
   const unlocked = pct > 85;
 
-  const spansHtml = paras.map((p, idx) =>
-    '<span class="ed-span' + (CM_STATE.readingSpot && idx === CM_READ_AUDIO.idx ? ' active-spot' : '') + '" onclick="cm_playReadingNeural(' + idx + ')">' + escapeHtml(flat(p.target)) + '</span>'
+  const spansFrHtml = paras.map((p, idx) =>
+    '<span class="ed-span' + (CM_STATE.readingSpot && CM_READ_AUDIO.playing && idx === CM_READ_AUDIO.idx ? ' active-spot' : '') + '" onclick="cm_playReadingNeural(' + idx + ')">' + escapeHtml(flat(p.target)) + '</span>'
   ).join(' ') + (chosen && chosen.endingTarget
-    ? ' <span class="ed-span" onclick="cm_playReadingNeural(' + paras.length + ')">' + escapeHtml(flat(chosen.endingTarget)) + '</span>'
+    ? ' <span class="ed-span' + (CM_STATE.readingSpot && CM_READ_AUDIO.playing && paras.length === CM_READ_AUDIO.idx ? ' active-spot' : '') + '" onclick="cm_playReadingNeural(' + paras.length + ')">' + escapeHtml(flat(chosen.endingTarget)) + '</span>'
+    : '');
+
+  const spansPtHtml = paras.map((p, idx) =>
+    '<span class="ed-pt-span' + (CM_STATE.readingSpot && CM_READ_AUDIO.playing && idx === CM_READ_AUDIO.idx ? ' active-spot' : '') + '" onclick="cm_playReadingNeural(' + idx + ')">' + escapeHtml(flat(p.pt)) + '</span>'
+  ).join(' ') + (chosen && chosen.endingPt
+    ? ' <span class="ed-pt-span' + (CM_STATE.readingSpot && CM_READ_AUDIO.playing && paras.length === CM_READ_AUDIO.idx ? ' active-spot' : '') + '" onclick="cm_playReadingNeural(' + paras.length + ')">' + escapeHtml(flat(chosen.endingPt)) + '</span>'
     : '');
 
   body.innerHTML =
@@ -2717,10 +3205,15 @@ function cm_renderReadingBlock(d, code) {
         '<span class="ed-kicker">' + escapeHtml(d.kicker || ('TEXTO CORRIDO • ' + code)) + '</span>' +
         '<span class="chip">⏱ ' + escapeHtml(d.readTime || '~1 min') + '</span>' +
       '</div>' +
-      '<div class="ed-title">' + escapeHtml(d.title || '') + '</div>' +
-      '<div class="ed-sub">' + escapeHtml(d.subtitle || 'Leitura contínua — toque em qualquer trecho para ouvir com holofote') + '</div>' +
-      '<div class="ed-prose">' + spansHtml + '</div>' +
-      (CM_STATE.readingShowPt ? '<div class="ed-pt">🇧🇷 ' + escapeHtml(fullPt) + '</div>' : '') +
+      '<div class="ed-title-row">' +
+        '<div class="ed-title">' + escapeHtml(d.title || '') + '</div>' +
+        '<button type="button" id="btnReadLoop" class="ed-loop-btn' + (CM_STATE.readingLoop ? ' on' : '') + '" title="Looping contínuo da leitura" onclick="cm_toggleReadingLoop()">🔁</button>' +
+      '</div>' +
+      '<div class="ed-sub">' + escapeHtml(d.subtitle || 'Leitura contínua — toque em qualquer frase (FR ou PT) para ouvir com holofote duplo') + '</div>' +
+      '<div class="ed-read-stack">' +
+        '<div class="ed-prose">' + spansFrHtml + '</div>' +
+        (CM_STATE.readingShowPt ? '<div class="ed-pt"><div><b>🇧🇷 Tradução sincronizada:</b> ' + spansPtHtml + '</div></div>' : '') +
+      '</div>' +
       '<div class="ed-choice-box">' +
         '<div class="ed-kicker">🔀 DESFECHO DO TEXTO</div>' +
         '<div class="ed-choice-grid">' +
@@ -3032,67 +3525,157 @@ function cm_renderGrammarDrill(d, code) {
     '</div>';
 }
 
-/* ===== CARD 5: SRS GERAL ACUMULADO ===== */
+/* ===== CARD 5: SRS GERAL ACUMULADO (MODO FLASHCARD — ACTIVE RECALL) ===== */
 function cm_countGlobalSrsDue() {
   let c = 0;
   (STATE.lessons || []).forEach(l => (l.phrases || []).forEach(p => { if (isPhraseSrsDue(p)) c++; }));
   return c;
 }
+
 function cm_updateGlobalSrsBadge() {
   const el = document.getElementById('srsGlobalBannerSub');
   if (!el) return;
   const due = cm_countGlobalSrsDue();
   el.textContent = due > 0 ? (due + ' vencida(s) hoje') : 'Tudo em dia ✓';
 }
-function cm_openSrsGlobalView() {
-  stopAudio(); pauseLadoBAudio(); clearCinemaPlayer();
-  hideAllViews();
-  document.getElementById('viewSrsGlobal').classList.add('active');
-  cm_renderSrsGlobalList();
-}
-function cm_cycleSrsGlobalFilter() {
-  const order = ['due', 'weak', 'all'];
-  CM_STATE.srsGlobalFilter = order[(order.indexOf(CM_STATE.srsGlobalFilter) + 1) % order.length];
-  document.getElementById('btnSrsGMode').textContent = { due: '🔥 Vencidas', weak: '⚠️ Notas 1–3', all: '📚 Todas' }[CM_STATE.srsGlobalFilter];
-  cm_renderSrsGlobalList();
-}
-function cm_renderSrsGlobalList() {
-  const body = document.getElementById('srsGlobalBody'), items = [];
+
+function cm_getSrsGlobalDeck() {
+  const items = [];
   (STATE.lessons || []).forEach((l, li) => (l.phrases || []).forEach((p, pi) => {
     const match = CM_STATE.srsGlobalFilter === 'due' ? isPhraseSrsDue(p)
       : (CM_STATE.srsGlobalFilter === 'weak' ? (p.srs >= 1 && p.srs <= 3) : true);
     if (match) items.push({ l, li, p, pi });
   }));
-  if (!items.length) { body.innerHTML = '<div class="lb-empty">🎉 Nenhuma revisão pendente neste filtro!</div>'; return; }
-  body.innerHTML = items.slice(0, 60).map(({ l, li, p, pi }) =>
-    '<div class="srsg-card">' +
-      '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="chip">' + escapeHtml(l.code) + ' • #' + p.idx + '</span><div style="display:flex;gap:6px;align-items:center">' +
-      (p.srsNextDate ? '<span style="font-size:11px;color:var(--muted)">Próx: ' + escapeHtml(p.srsNextDate) + '</span>' : '') +
-      '<button class="ed-btn" data-say="' + escapeHtml(getTargetText(p)) + '" onclick="cm_speakFromBtn(this)">🔊</button></div></div>' +
-      (p.ipa ? '<div class="ipa-text">' + escapeHtml(p.ipa) + '</div>' : '') +
-      '<div style="font-size:16px;font-weight:800">' + escapeHtml(getTargetText(p)) + '</div>' +
-      '<div style="font-size:12.5px;color:var(--muted)">' + escapeHtml(p.pt) + '</div>' +
-      '<div class="srs-row">' + SRS_GRADES.map(g => '<button class="srs-btn srs-' + g + (p.srs === g ? ' selected' : '') + '" onclick="cm_rateSrsGlobal(' + li + ',' + pi + ',' + g + ')"><b>' + g + '</b><small>' + ['', 'Ini', 'Frág', 'Sól', 'Ativ', 'Auto'][g] + '</small></button>').join('') + '</div>' +
-    '</div>'
-  ).join('');
+  return items;
 }
+
+function cm_openSrsGlobalView() {
+  stopAudio(); pauseLadoBAudio(); clearCinemaPlayer();
+  hideAllViews();
+  document.getElementById('viewSrsGlobal').classList.add('active');
+  CM_STATE.srsFcIdx = 0;
+  CM_STATE.srsFcRevealed = false;
+  cm_renderSrsGlobalList();
+}
+
+function cm_cycleSrsGlobalFilter() {
+  const order = ['due', 'weak', 'all'];
+  CM_STATE.srsGlobalFilter = order[(order.indexOf(CM_STATE.srsGlobalFilter) + 1) % order.length];
+  document.getElementById('btnSrsGMode').textContent = { due: '🔥 Vencidas', weak: '⚠️ Notas 1–3', all: '📚 Todas' }[CM_STATE.srsGlobalFilter];
+  CM_STATE.srsFcIdx = 0;
+  CM_STATE.srsFcRevealed = false;
+  cm_renderSrsGlobalList();
+}
+
+function cm_srsFcReveal() {
+  CM_STATE.srsFcRevealed = true;
+  cm_renderSrsGlobalList();
+}
+
+function cm_srsFcStep(delta) {
+  const deck = cm_getSrsGlobalDeck();
+  if (!deck.length) return;
+  CM_STATE.srsFcIdx = ((CM_STATE.srsFcIdx + delta) % deck.length + deck.length) % deck.length;
+  CM_STATE.srsFcRevealed = false;
+  cm_renderSrsGlobalList();
+}
+
+function cm_renderSrsGlobalList() {
+  const body = document.getElementById('srsGlobalBody');
+  const deck = cm_getSrsGlobalDeck();
+
+  if (!deck.length) {
+    body.innerHTML =
+      '<div class="srs-fc-card" style="text-align:center;align-items:center">' +
+        '<div style="font-size:36px">🎉</div>' +
+        '<div style="font-size:18px;font-weight:900">Nenhuma revisão pendente neste filtro!</div>' +
+        '<div style="font-size:13px;color:var(--muted)">Seu SRS está em dia. Volte para a Saturação ou troque o filtro no topo.</div>' +
+        '<button type="button" class="ed-btn primary" onclick="cm_returnHome()">← Voltar para Saturação</button>' +
+      '</div>';
+    return;
+  }
+
+  const safeIdx = Math.max(0, Math.min(deck.length - 1, CM_STATE.srsFcIdx));
+  CM_STATE.srsFcIdx = safeIdx;
+  const { l, li, p, pi } = deck[safeIdx];
+
+  const labels = [
+    [1, 'Deu branco', 'g1'],
+    [2, 'Dificuldade', 'g2'],
+    [3, 'Pensou demais', 'g3'],
+    [4, 'Veio rápido', 'g4'],
+    [5, 'Imediato', 'g5']
+  ];
+
+  body.innerHTML =
+    '<div class="srs-fc-card">' +
+      '<div class="srs-fc-meta">' +
+        '<span class="chip">' + escapeHtml(l.code) + ' • #' + p.idx + '</span>' +
+        '<span>Carta <b>' + (safeIdx + 1) + '</b> de <b>' + deck.length + '</b></span>' +
+        (p.srsNextDate ? '<span>Próx: ' + escapeHtml(p.srsNextDate) + '</span>' : '') +
+      '</div>' +
+
+      '<div class="srs-fc-front">' +
+        '<div class="srs-fc-fr">' + escapeHtml(getTargetText(p)) + '</div>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">' +
+          '<button type="button" class="ed-btn primary" data-say="' + escapeHtml(getTargetText(p)) + '" onclick="cm_speakFromBtn(this)">🔊 Ouvir frase</button>' +
+          '<button type="button" class="ed-btn" data-say="' + escapeHtml(getTargetText(p)) + '" data-rate="0.78" onclick="cm_speakFromBtn(this)">🐢 Lento</button>' +
+        '</div>' +
+      '</div>' +
+
+      (!CM_STATE.srsFcRevealed ? (
+        '<button type="button" class="srs-fc-reveal-btn" onclick="cm_srsFcReveal()">👁️ Ver tradução</button>'
+      ) : (
+        '<div class="srs-fc-back">' +
+          (p.ipa ? '<div class="srs-fc-ipa">' + escapeHtml(p.ipa) + '</div>' : '') +
+          '<div class="srs-fc-pt">🇧🇷 ' + escapeHtml(p.pt || '—') + '</div>' +
+        '</div>' +
+        '<div style="font-size:12px;font-weight:800;color:var(--muted);text-align:center">Como foi lembrar desta frase?</div>' +
+        '<div class="srs-fc-grades">' +
+          labels.map(([g, txt, cls]) =>
+            '<button type="button" class="srs-fc-gbtn ' + cls + '" onclick="cm_rateSrsGlobal(' + li + ',' + pi + ',' + g + ')">' +
+              '<b>' + g + '</b><span>' + txt + '</span>' +
+            '</button>'
+          ).join('') +
+        '</div>'
+      )) +
+
+      '<div style="display:flex;justify-content:space-between;align-items:center;padding-top:4px">' +
+        '<button type="button" class="ed-btn" onclick="cm_srsFcStep(-1)">◀ Anterior</button>' +
+        '<button type="button" class="ed-btn" onclick="cm_srsFcStep(1)">Pular ▶</button>' +
+      '</div>' +
+    '</div>';
+}
+
 function cm_rateSrsGlobal(li, pi, grade) {
   const l = STATE.lessons[li], p = l && l.phrases[pi];
   if (!l || !p) return;
   p.srs = grade;
+  p.srsDue = grade === 1;
+  CM_STATE.srsFcRevealed = false;
+  if (grade === 1) CM_STATE.srsFcIdx++;
+  cm_updateGlobalSrsBadge();
+  cm_updateSatRings();
   cm_renderSrsGlobalList();
+
   google.script.run
     .withSuccessHandler(res => {
-      if (res) { p.srsNextDate = res.nextDate || ''; p.srsNextIso = res.nextIso || ''; p.srsDue = Boolean(res.srsDue); }
+      if (res) {
+        p.srsNextDate = res.nextDate || '';
+        p.srsNextIso = res.nextIso || '';
+        p.srsDue = Boolean(res.srsDue);
+      }
       cm_updateGlobalSrsBadge();
+      cm_updateSatRings();
       cm_renderSrsGlobalList();
-      showToast('SRS ' + l.code + ' nota ' + grade + ' salva!');
+      const proxTxt = (res && res.nextDate) ? (' • Próx: ' + res.nextDate) : '';
+      showToast('SRS ' + l.code + ' nota ' + grade + ' salva' + proxTxt);
     })
     .withFailureHandler(err => showToast('Erro SRS: ' + err.message))
     .am_saveSrsGrade(l.code, getTargetText(p), grade, pi);
 }
 
-/* ===== CARD 6: BOLETIM GERAL ===== */
+/* ===== CARD 6: BOLETIM GERAL (WHITE-LABEL + CEFR A0 → A1) ===== */
 function cm_openBoletimView() {
   stopAudio(); pauseLadoBAudio(); clearCinemaPlayer();
   hideAllViews();
@@ -3138,6 +3721,7 @@ function cm_renderBoletim() {
   const globalNum = parseFloat(String(m.globalIndexPct || '0').replace(',', '.')) || 0;
   const hrsPctNum = m.hoursTarget ? Math.min(100, (m.hoursAccum / m.hoursTarget) * 100) : 0;
   const famPctNum = m.famTarget ? Math.min(100, (m.famAccum / m.famTarget) * 100) : 0;
+  const coursePctVal = typeof m.coursePct === 'number' ? m.coursePct : Number(m.assimilPct || 0);
   const scoreNum = Number(m.avgScorePct || 0);
   const studyDaysNum = Number(m.studyDays || 0);
   const studyDaysLbl = m.studyDaysLabel || (studyDaysNum === 1 ? '1 dia' : (studyDaysNum + ' dias'));
@@ -3147,12 +3731,12 @@ function cm_renderBoletim() {
   const tSrs = Math.max(1, srs.total), pMast = Math.round((srs.mastered / tSrs) * 100), pLearn = Math.round((srs.learning / tSrs) * 100), pAlert = Math.max(0, 100 - pMast - pLearn);
 
   body.innerHTML =
-    '<div class="bol-card"><div style="display:flex;justify-content:space-between;align-items:center"><div><div class="ed-kicker">MACRO-TELEMETRIA CEFR</div><div style="font-size:17px;font-weight:900">ÍNDICE GLOBAL DE TRAVESSIA A0 → B1</div></div><div style="font-size:26px;font-weight:900;color:var(--accent)">' + escapeHtml(m.globalIndexPct || '0%') + '</div></div><div class="kpi-bar" style="height:10px"><div class="kpi-fill" style="width:' + Math.min(100, globalNum) + '%"></div></div><div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);font-weight:700"><span>• A0</span><span>A1</span><span>A2</span><span style="color:var(--green)">B1 (100%)</span></div></div>' +
+    '<div class="bol-card"><div style="display:flex;justify-content:space-between;align-items:center"><div><div class="ed-kicker">MACRO-TELEMETRIA CEFR • PARISIEN QUOTIDIEN</div><div style="font-size:17px;font-weight:900">ÍNDICE GLOBAL DE TRAVESSIA A0 → A1</div></div><div style="font-size:26px;font-weight:900;color:var(--accent)">' + escapeHtml(m.globalIndexPct || '0%') + '</div></div><div class="kpi-bar" style="height:10px"><div class="kpi-fill" style="width:' + Math.min(100, globalNum) + '%"></div></div><div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);font-weight:700"><span>• A0 (Início)</span><span>A0+ (Base)</span><span style="color:var(--green)">A1 (100%)</span></div></div>' +
     '<div class="kpi-grid-3">' +
       '<div class="kpi-box"><div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted)"><span>⏱️ Horas de Exposição</span><span class="chip">' + escapeHtml(m.hoursPct) + '</span></div><div class="kpi-val">' + Number(m.hoursAccum).toFixed(1).replace('.', ',') + ' h <small style="font-size:12px;color:var(--muted)">/ ' + m.hoursTarget + ' h</small></div><div class="kpi-bar"><div class="kpi-fill" style="width:' + hrsPctNum + '%"></div></div></div>' +
       '<div class="kpi-box"><div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted)"><span>📚 Famílias Ativas</span><span class="chip">' + escapeHtml(m.famPct) + '</span></div><div class="kpi-val">' + m.famAccum + ' <small style="font-size:12px;color:var(--muted)">/ ' + m.famTarget + '</small></div><div class="kpi-bar"><div class="kpi-fill" style="width:' + famPctNum + '%;background:var(--amber)"></div></div></div>' +
       '<div class="kpi-box"><div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted)"><span>✅ Lições Concluídas</span><span class="chip">≥ 90%</span></div><div class="kpi-val">' + m.lessonsDone + ' <small style="font-size:12px;color:var(--muted)">de 100</small></div><div style="font-size:11px;color:var(--muted)">' + m.lessonsInProgress + ' em andamento • ' + m.lessonsPending + ' pendentes</div></div>' +
-      '<div class="kpi-box"><div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted)"><span>🎯 Progresso Assimil</span><span class="chip">100 lições</span></div><div class="kpi-val" style="color:var(--accent)">' + Number(m.assimilPct).toFixed(1).replace('.', ',') + '%</div><div class="kpi-bar"><div class="kpi-fill" style="width:' + Math.min(100, m.assimilPct) + '%"></div></div><div style="font-size:11px;color:var(--muted)">' + m.lessonsDone + ' de 100 lições fechadas</div></div>' +
+      '<div class="kpi-box"><div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted)"><span>🎯 Progresso do Curso</span><span class="chip">100 lições</span></div><div class="kpi-val" style="color:var(--accent)">' + coursePctVal.toFixed(1).replace('.', ',') + '%</div><div class="kpi-bar"><div class="kpi-fill" style="width:' + Math.min(100, coursePctVal) + '%"></div></div><div style="font-size:11px;color:var(--muted)">' + m.lessonsDone + ' de 100 lições fechadas</div></div>' +
       '<div class="kpi-box"><div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted)"><span>🏆 Aproveitamento</span><span class="chip done-tag">Meta ≥ 85%</span></div><div class="kpi-val" style="color:' + (scoreNum >= 85 ? 'var(--green)' : 'var(--amber)') + '">' + scoreNum.toFixed(1).replace('.', ',') + '%</div><div class="kpi-bar"><div class="kpi-fill" style="width:' + Math.min(100, scoreNum) + '%;background:' + (scoreNum >= 85 ? 'var(--green)' : 'var(--amber)') + '"></div><div class="kpi-meta-mark" title="Meta 85%"></div></div><div style="font-size:11px;color:var(--muted)">Áudio + Exercícios</div></div>' +
       '<div class="kpi-box"><div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted)"><span>📅 Dias de Exposição</span><span class="chip">Efetivos</span></div><div class="kpi-val" style="color:var(--sky);font-size:18px;line-height:1.2">' + escapeHtml(studyDaysLbl) + '</div><div style="font-size:11px;color:var(--muted)">' + escapeHtml(studyDaysSub) + '</div></div>' +
     '</div>' +
@@ -3175,4 +3759,4 @@ function cm_inspectBoletimLesson(code) {
   document.getElementById('bolTabLesson').classList.add('active');
   cm_loadBoletimData(true);
 }
-// === FIM DO ARQUIVO cockpit_modulos.js (FRANCÊS V5.6) ===
+// === FIM DO ARQUIVO cockpit_modulos.js (PARISIEN QUOTIDIEN V5.7) ===

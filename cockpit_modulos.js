@@ -3759,4 +3759,241 @@ function cm_inspectBoletimLesson(code) {
   document.getElementById('bolTabLesson').classList.add('active');
   cm_loadBoletimData(true);
 }
+/* ============================================================================
+ * 🎙️ DIÁRIO DE CONVERSAÇÃO (PROMPT [DIARIO] + REGISTRO + BOLETIM) — V5.7.2
+ * ============================================================================ */
+CM_STATE.diaryData = null;
+
+(function cm_initDiaryModule() {
+  // 1. Injeta botão "Registrar Feedback" no modal do Tutor IA
+  const tutorCard = document.querySelector('#tutorLaunchModal .ai-modal-card');
+  if (tutorCard && !document.getElementById('btnOpenDiaryModal')) {
+    const actionsRow = tutorCard.querySelector('.ai-modal-actions');
+    if (actionsRow) {
+      actionsRow.insertAdjacentHTML(
+        'afterend',
+        '<button type="button" id="btnOpenDiaryModal" class="ai-modal-btn diary-btn" onclick="cm_openDiaryModal()">💾 Registrar Feedback da Conversa</button>'
+      );
+    }
+  }
+
+  // 2. Cria o modal de colagem/registro do feedback
+  const appEl = document.querySelector('.app');
+  if (appEl && !document.getElementById('diaryFeedbackModal')) {
+    appEl.insertAdjacentHTML(
+      'beforeend',
+      '<div id="diaryFeedbackModal" class="ai-modal-backdrop" style="display:none" onclick="if(event.target===this)cm_closeDiaryModal()">' +
+        '<div class="ai-modal-card" style="max-width:480px;max-height:90dvh;overflow-y:auto">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center">' +
+            '<h3 style="margin:0;font-size:17px;font-weight:900">💾 Registrar Feedback • <span id="diaryLessonTag">L001</span></h3>' +
+            '<button type="button" class="ed-btn" onclick="cm_closeDiaryModal()">✕</button>' +
+          '</div>' +
+          '<div class="diary-form">' +
+            '<div>' +
+              '<label class="diary-lbl">1. Cole aqui a resposta final do Gemini ou Claude (leitura automática):</label>' +
+              '<textarea id="diaryRawInput" class="diary-textarea" placeholder="Cole o feedback completo (ou o bloco [DIARIO])..." oninput="cm_parseDiaryPaste()"></textarea>' +
+            '</div>' +
+            '<div class="diary-row">' +
+              '<div>' +
+                '<label class="diary-lbl">IA utilizada</label>' +
+                '<select id="diaryAiSelect" class="diary-input"><option value="Gemini">Gemini</option><option value="Claude">Claude</option></select>' +
+              '</div>' +
+              '<div>' +
+                '<label class="diary-lbl">Nota (0 a 10)</label>' +
+                '<input id="diaryScoreInput" class="diary-input" type="number" step="0.1" min="0" max="10" placeholder="7.5" />' +
+              '</div>' +
+            '</div>' +
+            '<div>' +
+              '<label class="diary-lbl">Pontos Fortes</label>' +
+              '<input id="diaryStrengthsInput" class="diary-input" type="text" placeholder="O que foi bem..." />' +
+            '</div>' +
+            '<div>' +
+              '<label class="diary-lbl">Erros / Correções</label>' +
+              '<input id="diaryErrorsInput" class="diary-input" type="text" placeholder="O que precisa ajustar..." />' +
+            '</div>' +
+            '<div>' +
+              '<label class="diary-lbl">Próximo Foco</label>' +
+              '<input id="diaryFocusInput" class="diary-input" type="text" placeholder="Principal ponto para a próxima conversa..." />' +
+            '</div>' +
+          '</div>' +
+          '<div style="display:flex;gap:8px;margin-top:4px">' +
+            '<button type="button" id="btnSaveDiary" class="ed-btn primary" style="flex:1;justify-content:center;min-height:46px" onclick="cm_submitDiaryFeedback()">💾 Salvar na Planilha</button>' +
+            '<button type="button" class="ed-btn" style="min-height:46px" onclick="cm_closeDiaryModal()">Cancelar</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+})();
+
+// Atualiza o prompt do Tutor IA para incluir o bloco [DIARIO] ao dizer "fim"
+const cm_origLaunchTutor = cm_launchTutorGemini;
+cm_launchTutorGemini = function() {
+  const l = currentLesson();
+  if (!l) { showToast('Aguarde as lições carregarem.'); return; }
+  const dialogos = l.phrases.map(p => '- ' + getTargetText(p)).join('\n');
+  const prompt =
+    'Você é um falante nativo da França (francês metropolitano/parisiense autêntico), atuando como parceiro de conversação em um roleplay interativo e dinâmico. Use exclusivamente sotaque, pronúncia, ritmo e entonação 100% nativos da França — sem nenhum sotaque estrangeiro ou brasileiro, soando como um francês falando naturalmente no dia a dia.\n\n' +
+    'CONTEXTO DA LIÇÃO ATUAL:\n' +
+    'Curso: Parisien Quotidien • Lição ' + l.code + '\n' +
+    'Diálogos e vocabulário de referência:\n' + dialogos + '\n\n' +
+    'REGRAS DO BATE-BOLA (SIGA RIGOROSAMENTE):\n' +
+    '1. Idioma exclusivo: Fale APENAS em francês durante toda a conversa. Não traduza, não dê dicas de resposta e não explique gramática no meio do diálogo.\n' +
+    '2. Vocabulário fechado: Baseie suas falas e perguntas estritamente nas estruturas, expressões e situações dos diálogos acima (nível compatível com a lição atual).\n' +
+    '3. Fluxo contínuo (nunca deixe no vácuo): A cada resposta minha, reaja de forma natural e curta (1 a 2 frases) e emende IMEDIATAMENTE uma nova pergunta ou provocação do contexto para manter o bate-bola vivo.\n' +
+    '4. Sem correções no meio: Se eu errar algo, não me corrija na hora e não quebre o personagem — apenas continue a conversa naturalmente (guarde os erros para o final).\n' +
+    '5. Encerramento e Feedback: Assim que eu escrever ou disser "fim", encerre o roleplay, mude para o português e me entregue um feedback objetivo contendo:\n' +
+    '   - O que eu acertei bem;\n' +
+    '   - Os erros que cometi (com a forma correta e natural em francês);\n' +
+    '   - Uma nota de 0 a 10 para a minha fluidez na lição.\n' +
+    '   - Ao final, inclua exatamente este bloco de resumo para eu salvar no meu diário:\n' +
+    '[DIARIO]\n' +
+    'Nota: X.X/10\n' +
+    'Acertos: resumo curto\n' +
+    'Erros: resumo curto\n' +
+    'Foco: principal ponto de melhoria\n' +
+    '[/DIARIO]\n\n' +
+    'Comece agora iniciando a cena com a primeira fala/pergunta em francês, curta e direta.';
+
+  CM_STATE.lastTutorPrompt = prompt;
+  startSessionRec(false);
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(prompt).catch(() => {});
+  }
+  const msgEl = document.getElementById('tutorPromptMsg');
+  if (msgEl) {
+    msgEl.innerHTML = 'Prompt nativo da <b>' + escapeHtml(l.code) + '</b> (' + l.phrases.length + ' frases) copiado com bloco <b>[DIARIO]</b>. Escolha sua IA abaixo e, ao terminar, volte e toque em <b>Registrar Feedback</b>.';
+  }
+  const modal = document.getElementById('tutorLaunchModal');
+  if (modal) modal.style.display = 'flex';
+};
+window.openTutorView = cm_launchTutorGemini;
+
+function cm_openDiaryModal() {
+  cm_closeTutorModal();
+  const l = currentLesson(), code = l ? l.code : 'L001';
+  const tag = document.getElementById('diaryLessonTag');
+  if (tag) tag.textContent = code;
+  ['diaryRawInput', 'diaryScoreInput', 'diaryStrengthsInput', 'diaryErrorsInput', 'diaryFocusInput'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  const modal = document.getElementById('diaryFeedbackModal');
+  if (modal) modal.style.display = 'flex';
+}
+
+function cm_closeDiaryModal() {
+  const modal = document.getElementById('diaryFeedbackModal');
+  if (modal) modal.style.display = 'none';
+}
+
+function cm_parseDiaryPaste() {
+  const raw = String((document.getElementById('diaryRawInput') && document.getElementById('diaryRawInput').value) || '');
+  if (!raw.trim()) return;
+
+  const notaMatch = raw.match(/nota\s*[:\-]\s*(\d+(?:[.,]\d+)?)/i) || raw.match(/(\d+(?:[.,]\d+)?)\s*(?:\/\s*10|de\s*10)/i);
+  const acertosMatch = raw.match(/(?:acertos|pontos\s*fortes)\s*[:\-]\s*(.+)/i);
+  const errosMatch = raw.match(/(?:erros|corre[çc][õo]es)\s*[:\-]\s*(.+)/i);
+  const focoMatch = raw.match(/(?:foco|pr[óo]ximo\s*foco|melhoria)\s*[:\-]\s*(.+)/i);
+
+  if (notaMatch) {
+    const num = parseFloat(notaMatch[1].replace(',', '.'));
+    if (!isNaN(num) && num <= 10) document.getElementById('diaryScoreInput').value = num.toFixed(1);
+  }
+  if (acertosMatch) document.getElementById('diaryStrengthsInput').value = acertosMatch[1].replace(/[*_]+/g, '').trim();
+  if (errosMatch) document.getElementById('diaryErrorsInput').value = errosMatch[1].replace(/[*_]+/g, '').trim();
+  if (focoMatch) document.getElementById('diaryFocusInput').value = focoMatch[1].replace(/[*_]+/g, '').trim();
+}
+
+function cm_submitDiaryFeedback() {
+  const l = currentLesson(), code = l ? l.code : 'L001';
+  const btn = document.getElementById('btnSaveDiary');
+  const payload = {
+    lessonCode: code,
+    aiName: (document.getElementById('diaryAiSelect') && document.getElementById('diaryAiSelect').value) || 'Gemini',
+    score: (document.getElementById('diaryScoreInput') && document.getElementById('diaryScoreInput').value) || '0',
+    strengths: (document.getElementById('diaryStrengthsInput') && document.getElementById('diaryStrengthsInput').value) || '',
+    errors: (document.getElementById('diaryErrorsInput') && document.getElementById('diaryErrorsInput').value) || '',
+    focus: (document.getElementById('diaryFocusInput') && document.getElementById('diaryFocusInput').value) || '',
+    rawText: (document.getElementById('diaryRawInput') && document.getElementById('diaryRawInput').value) || ''
+  };
+
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ Salvando...'; }
+
+  google.script.run
+    .withSuccessHandler(res => {
+      if (btn) { btn.disabled = false; btn.textContent = '💾 Salvar na Planilha'; }
+      cm_closeDiaryModal();
+      CM_STATE.diaryData = null;
+      cm_playFxTone(true);
+      showToast('✅ Diário ' + res.lessonCode + ' (Tentativa #' + res.attempt + ' • Nota ' + Number(res.score).toFixed(1) + ') salvo na aba 6_Diario_Conversacao!');
+    })
+    .withFailureHandler(err => {
+      if (btn) { btn.disabled = false; btn.textContent = '💾 Salvar na Planilha'; }
+      showToast('Erro ao salvar Diário: ' + err.message);
+    })
+    .am_saveConversationFeedback(payload);
+}
+
+// Integra o Diário de Conversação dentro do Boletim (Macro e Raio-X da Lição)
+const cm_origLoadBoletimData = cm_loadBoletimData;
+cm_loadBoletimData = function(force) {
+  const l = currentLesson(), code = l ? l.code : 'L001';
+  if (force || !CM_STATE.diaryData || CM_STATE.diaryData._code !== code) {
+    google.script.run
+      .withSuccessHandler(d => {
+        CM_STATE.diaryData = d || { total: 0, avgScore: 0, recent: [], byLesson: [], lessonAvg: 0 };
+        CM_STATE.diaryData._code = code;
+        cm_injectDiaryInBoletim();
+      })
+      .withFailureHandler(() => {})
+      .am_getConversationDiary(code);
+  }
+  cm_origLoadBoletimData(force);
+};
+
+const cm_origRenderBoletim = cm_renderBoletim;
+cm_renderBoletim = function() {
+  cm_origRenderBoletim();
+  cm_injectDiaryInBoletim();
+};
+
+function cm_injectDiaryInBoletim() {
+  const body = document.getElementById('bolBody');
+  const d = CM_STATE.diaryData;
+  if (!body || !d || document.getElementById('bolDiaryCard')) return;
+
+  const isLesson = CM_STATE.boletimTab === 'lesson';
+  const list = isLesson ? (d.byLesson || []) : (d.recent || []);
+  const avg = isLesson ? d.lessonAvg : d.avgScore;
+  const title = isLesson
+    ? ('🎙️ Evolução na Fala • ' + escapeHtml(d._code || 'L001') + ' (' + list.length + ' tentativa' + (list.length === 1 ? '' : 's') + ')')
+    : ('🎙️ Diário de Conversação (' + d.total + ' sessão' + (d.total === 1 ? '' : 'ões') + ')');
+
+  const itemsHtml = list.length
+    ? list.slice(0, 6).map(it =>
+        '<div class="diary-item">' +
+          '<div class="diary-item-top">' +
+            '<b>' + escapeHtml(it.lessonCode) + ' • #' + it.attempt + ' (' + escapeHtml(it.aiName) + ')</b>' +
+            '<span style="color:var(--muted)">' + escapeHtml(it.date) + '</span>' +
+            '<span class="diary-score">' + Number(it.score).toFixed(1).replace('.', ',') + '/10</span>' +
+          '</div>' +
+          (it.strengths ? '<div><b>✓</b> ' + escapeHtml(it.strengths) + '</div>' : '') +
+          (it.errors ? '<div style="color:var(--muted)"><b>⚠</b> ' + escapeHtml(it.errors) + '</div>' : '') +
+          (it.focus ? '<div style="color:var(--accent)"><b>🎯 Foco:</b> ' + escapeHtml(it.focus) + '</div>' : '') +
+        '</div>'
+      ).join('')
+    : '<div style="font-size:12px;color:var(--muted)">Nenhuma conversa registrada ainda. Ao terminar um diálogo no Gemini ou Claude, toque em <b>Tutor IA → 💾 Registrar Feedback</b>.</div>';
+
+  body.insertAdjacentHTML(
+    'beforeend',
+    '<div id="bolDiaryCard" class="bol-card">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">' +
+        '<b style="font-size:13.5px">' + title + '</b>' +
+        '<span class="chip done-tag">Média: ' + Number(avg || 0).toFixed(1).replace('.', ',') + '/10</span>' +
+      '</div>' +
+      itemsHtml +
+    '</div>'
+  );
+}
 // === FIM DO ARQUIVO cockpit_modulos.js (PARISIEN QUOTIDIEN V5.7) ===

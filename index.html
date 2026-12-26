@@ -11,7 +11,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="stylesheet" href="cockpit_modulos.css?v=5.7" />
+  <link rel="stylesheet" href="cockpit_modulos.css?v=5.7.3" />
   <style>
     :root {
       --bg: #0b1120;
@@ -2159,8 +2159,16 @@
 
           <div id="phraseZone" class="phrase-zone">
             <div id="ipaText" class="ipa-text is-hidden"></div>
-            <div id="deText" class="de-text">CARREGANDO...</div>
-            <div id="ptText" class="pt-text">Aguarde um instante</div>
+            <div id="deText" class="de-text">
+              <div id="bootLoader" class="boot-loader">
+                <div class="boot-label">CARREGANDO...</div>
+                <div class="boot-bar-row">
+                  <div class="boot-bar"><div id="bootBarFill" class="boot-bar-fill"></div></div>
+                  <span id="bootPct" class="boot-pct">0%</span>
+                </div>
+              </div>
+            </div>
+            <div id="ptText" class="pt-text">Conectando à planilha...</div>
             <div class="eq-wrap">
               <div id="eqBars" class="eq-bars"><span></span><span></span><span></span><span></span></div>
               <div class="audio-prog"><div id="audioProgFill" class="audio-prog-fill"></div></div>
@@ -2398,7 +2406,7 @@
     <div id="toast" class="toast"></div>
   </div>
   <script>
-    /* ===== PONTE GITHUB PAGES → GOOGLE APPS SCRIPT (PARISIEN QUOTIDIEN V5.7) ===== */
+    /* ===== PONTE GITHUB PAGES → GOOGLE APPS SCRIPT (PARISIEN QUOTIDIEN V5.7.3) ===== */
     const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbxQVj8hkPQlH8voX-bH_vEC66v8u3Me1-DuWcdr5iwTKASf3n9l1y7uf3z-dZOcsJgHJg/exec';
 
     if (typeof google === 'undefined' || !google.script || !google.script.run) {
@@ -2878,34 +2886,71 @@
       btn.classList.toggle('hidden-pt', STATE.hidePt);
     }
 
+    /* ===== BARRA DE CARREGAMENTO PROPORCIONAL A "CARREGANDO..." (V5.7.3) ===== */
+    let bootProgTimer = null;
+    let bootProgPct = 0;
+
+    function setBootProgress(pct, isDone) {
+      bootProgPct = Math.max(0, Math.min(100, Math.round(pct)));
+      const fill = document.getElementById('bootBarFill');
+      const lbl = document.getElementById('bootPct');
+      if (fill) {
+        fill.style.width = bootProgPct + '%';
+        fill.classList.toggle('done', Boolean(isDone));
+      }
+      if (lbl) lbl.textContent = bootProgPct + '%';
+    }
+
+    function startBootProgress() {
+      clearInterval(bootProgTimer);
+      setBootProgress(8, false);
+      bootProgTimer = setInterval(() => {
+        if (bootProgPct >= 92) return;
+        const step = Math.max(1, (92 - bootProgPct) * 0.14);
+        setBootProgress(Math.min(92, bootProgPct + step), false);
+      }, 140);
+    }
+
+    function finishBootProgress(onReady) {
+      clearInterval(bootProgTimer);
+      setBootProgress(100, true);
+      setTimeout(() => {
+        if (typeof onReady === 'function') onReady();
+      }, 180);
+    }
+
     function loadFromSheet() {
+      startBootProgress();
       google.script.run
         .withSuccessHandler(data => {
-          STATE.lessons = data.lessons || [];
-          STATE.todayIso = data.todayIso || '';
-          STATE.todayStr = data.todayStr || '';
-          const sel = document.getElementById('lessonSelect');
-          sel.innerHTML = '';
-          if (!STATE.lessons.length) {
-            document.getElementById('deText').textContent = 'Nenhuma lição encontrada na aba 5_Transcricao_Cobertura.';
-            document.getElementById('ptText').textContent = 'Verifique se há dados a partir da linha 6.';
-            return;
-          }
-          STATE.lessons.forEach((l, i) => {
-            const opt = document.createElement('option');
-            opt.value = i;
-            opt.textContent = '🇫🇷 ' + l.code + ' (' + l.phrases.length + ' falas)';
-            sel.appendChild(opt);
-          });
-          sel.onchange = () => selectLesson(Number(sel.value));
+          finishBootProgress(() => {
+            STATE.lessons = data.lessons || [];
+            STATE.todayIso = data.todayIso || '';
+            STATE.todayStr = data.todayStr || '';
+            const sel = document.getElementById('lessonSelect');
+            sel.innerHTML = '';
+            if (!STATE.lessons.length) {
+              document.getElementById('deText').textContent = 'Nenhuma lição encontrada na aba 5_Transcricao_Cobertura.';
+              document.getElementById('ptText').textContent = 'Verifique se há dados a partir da linha 6.';
+              return;
+            }
+            STATE.lessons.forEach((l, i) => {
+              const opt = document.createElement('option');
+              opt.value = i;
+              opt.textContent = '🇫🇷 ' + l.code + ' (' + l.phrases.length + ' falas)';
+              sel.appendChild(opt);
+            });
+            sel.onchange = () => selectLesson(Number(sel.value));
 
-          const savedCode = localStorage.getItem('am_last_lesson_fr') || '';
-          const foundIdx = savedCode ? STATE.lessons.findIndex(l => l.code === savedCode) : -1;
-          const startIdx = foundIdx >= 0 ? foundIdx : 0;
-          sel.value = String(startIdx);
-          selectLesson(startIdx);
+            const savedCode = localStorage.getItem('am_last_lesson_fr') || '';
+            const foundIdx = savedCode ? STATE.lessons.findIndex(l => l.code === savedCode) : -1;
+            const startIdx = foundIdx >= 0 ? foundIdx : 0;
+            sel.value = String(startIdx);
+            selectLesson(startIdx);
+          });
         })
         .withFailureHandler(err => {
+          clearInterval(bootProgTimer);
           showToast('Erro ao ler planilha: ' + err.message);
         })
         .am_getInitialData();
@@ -5483,7 +5528,7 @@
       toastTimer = setTimeout(() => t.classList.remove('show'), 5000);
     }
   </script>
-  <script src="cockpit_modulos.js?v=5.7"></script>
+  <script src="cockpit_modulos.js?v=5.7.3"></script>
 </body>
 </html>
-<!-- === FIM DO ARQUIVO index.html (PARISIEN QUOTIDIEN V5.7) === -->
+<!-- === FIM DO ARQUIVO index.html (PARISIEN QUOTIDIEN V5.7.3) === -->

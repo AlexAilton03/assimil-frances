@@ -1,12 +1,13 @@
 /* ============================================================================
- * COCKPIT MODULOS CSS — PARISIEN QUOTIDIEN (V5.7)
+ * COCKPIT MODULOS CSS — PARISIEN QUOTIDIEN (V5.7.3)
  * Estiliza Cards extras, Anéis Circulares na Saturação, Trimmer Unificado,
  * Exercícios (Blocos 1–5 com ergonomia touch tablet), Meio-termo tablet,
  * Leitura Editorial (Bloco 6 vertical + Holofote Duplo + Looping),
  * Gramática Editorial (Bloco 7), Treino de Gramática, Pílula de Verbos
  * (4 Tempos em grade 2×2 claro/escuro), Padrões & Looping (2×5=10),
  * Desafio Interativo (8), SRS Geral (Flashcard), Filtro Podcast,
- * Modal Tutor IA (Gemini/Claude), Boletim Geral e Festa Colorida.
+ * Modal Tutor IA (Gemini/Claude), Diário de Conversação, Boletim Geral,
+ * Festa Colorida e Barra de Carregamento proporcional (V5.7.3).
  * ============================================================================ */
 
 /* ===== HERO CARDS EXTRAS (EXERCÍCIOS, SRS GERAL, BOLETIM) ===== */
@@ -3249,6 +3250,7 @@
   .ch-order-item { padding: 12px 14px; font-size: 15px; }
   .ch-word-btn { padding: 9px 14px; font-size: 16.5px; }
 }
+
 /* ===== AJUSTE V5.7.1: TRIMMER COMPACTO + BLINDAGEM CONTRA ESMAGAMENTO ===== */
 #cutDrawer.cut-drawer {
   padding: 7px 9px;
@@ -3303,6 +3305,7 @@
 #viewSat .focus-card {
   flex: 1 0 auto;
 }
+
 /* ===== DIÁRIO DE CONVERSAÇÃO (MODAL + BOLETIM) — V5.7.2 ===== */
 .ai-modal-btn.diary-btn {
   width: 100%;
@@ -3381,4 +3384,54 @@
   background: var(--accent-soft);
   color: var(--accent);
 }
-/* === FIM DO ARQUIVO cockpit_modulos.css (V5.7) === */
+
+/* ===== BARRA DE CARREGAMENTO PROPORCIONAL A "CARREGANDO..." (V5.7.3) ===== */
+.boot-loader {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 7px;
+  max-width: 100%;
+}
+
+.boot-label {
+  letter-spacing: 0.5px;
+}
+
+.boot-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+}
+
+.boot-bar {
+  flex: 1;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.boot-bar-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent), var(--sky));
+  transition: width 0.16s ease, background 0.2s ease;
+}
+
+.boot-bar-fill.done {
+  background: var(--green);
+}
+
+.boot-pct {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  min-width: 32px;
+  text-align: right;
+}
+/* === FIM DO ARQUIVO cockpit_modulos.css (PARISIEN QUOTIDIEN V5.7.3) === */

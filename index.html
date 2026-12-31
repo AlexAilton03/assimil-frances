@@ -11,7 +11,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="stylesheet" href="cockpit_modulos.css?v=5.7.3" />
+  <link rel="stylesheet" href="cockpit_modulos.css?v=6.0.6" />
   <style>
     :root {
       --bg: #0b1120;
@@ -80,6 +80,93 @@
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    /* SPLASH SCREEN V6.0.6 (TRANSPARENTE, AMPLIADO, 4.5s) */
+    .splash-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(11, 17, 32, 0.28);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      padding: 24px;
+      text-align: center;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+
+    .splash-screen.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .splash-skip {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      height: 34px;
+      padding: 0 14px;
+      border-radius: 99px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(15, 23, 42, 0.65);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .splash-core {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      transform: scale(1.65);
+      transform-origin: center center;
+    }
+
+    .splash-line {
+      font-size: clamp(22px, 5vw, 30px);
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      color: #fff;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.55);
+      line-height: 1.08;
+    }
+
+    .splash-lang {
+      font-size: clamp(18px, 4vw, 24px);
+      font-weight: 800;
+      font-style: italic;
+      background: linear-gradient(90deg, #60a5fa, #ffffff, #f43f5e);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.45));
+    }
+
+    .splash-bar {
+      width: 140px;
+      height: 4px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.22);
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .splash-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #2563eb, #ffffff, #ef4444);
+      animation: splashBarFill 4.5s linear forwards;
+    }
+
+    @keyframes splashBarFill {
+      from { width: 0%; }
+      to { width: 100%; }
     }
 
     .app {
@@ -284,6 +371,22 @@
       flex-shrink: 0;
     }
 
+    .ex-ico, .srsg-ico, .bol-ico {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .ex-ico { background: linear-gradient(135deg, #10b981, #059669); }
+    .srsg-ico { background: linear-gradient(135deg, #a855f7, #7c3aed); }
+    .bol-ico { background: linear-gradient(135deg, #0ea5e9, #0284c7); }
+
     .tutor-title {
       font-size: 11.5px;
       font-weight: 800;
@@ -301,6 +404,80 @@
       overflow: hidden;
       text-overflow: ellipsis;
       width: 100%;
+    }
+
+    /* CRONOGRAMA HEADER BAR */
+    .crono-summary-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    .crono-sum-kicker {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .crono-sum-count {
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--text);
+      margin-top: 2px;
+    }
+
+    .crono-sum-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .crono-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .crono-card.done {
+      border-color: var(--green);
+      background: linear-gradient(135deg, var(--green-soft), var(--surface));
+    }
+
+    .crono-check {
+      border-radius: 8px;
+      border: 2px solid var(--border);
+      background: var(--surface-2);
+      color: transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    .crono-card.done .crono-check {
+      background: var(--green);
+      border-color: var(--green);
+      color: #fff;
+    }
+
+    .crono-tag {
+      border-radius: 99px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(99, 102, 241, 0.25);
+      white-space: nowrap;
     }
 
     /* 5 UTILITÁRIOS (DRIVE, SRS, CORTE, TELA ATIVA, TEMA) */
@@ -1368,7 +1545,7 @@
       color: var(--green);
     }
 
-    /* ==================== VIEW 4: MODO CINEMA (YOUTUBE + CONTROLES HTML) ==================== */
+    /* ==================== VIEW 4: MODO CINEMA (VÍDEO FIXO + ROTEIRO COM ROLAGEM INTERNA) ==================== */
     .cin-head-title {
       font-size: 13.5px;
       font-weight: 800;
@@ -1380,17 +1557,19 @@
 
     .cin-body {
       flex: 1;
-      overflow-y: auto;
+      min-height: 0;
+      overflow: hidden;
       padding: 10px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
     }
 
     .cin-bar {
       display: flex;
       gap: 6px;
       align-items: center;
+      flex-shrink: 0;
     }
 
     .cin-select {
@@ -1427,6 +1606,7 @@
     .cin-player-wrap {
       width: 100%;
       aspect-ratio: 16 / 9;
+      max-height: 36dvh;
       background: #050811;
       border: 1px solid var(--border);
       border-radius: 14px;
@@ -1462,10 +1642,10 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 10px 11px;
+      padding: 8px 11px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
       flex-shrink: 0;
     }
 
@@ -1551,7 +1731,7 @@
     }
 
     .cin-btn {
-      height: 38px;
+      height: 36px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--surface-2);
@@ -1592,7 +1772,7 @@
     }
 
     .cin-ab-btn {
-      height: 34px;
+      height: 32px;
       border-radius: 9px;
       border: 1px solid var(--border);
       background: var(--surface-2);
@@ -1612,7 +1792,7 @@
     }
 
     .cin-loop-pill {
-      height: 34px;
+      height: 32px;
       padding: 0 10px;
       border-radius: 9px;
       border: 1px solid var(--border);
@@ -1634,7 +1814,7 @@
     }
 
     .cin-ab-clear {
-      height: 34px;
+      height: 32px;
       width: 38px;
       border-radius: 9px;
       border: 1px solid var(--border);
@@ -1655,7 +1835,7 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 13px;
-      padding: 10px 12px;
+      padding: 8px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -1708,7 +1888,10 @@
       cursor: not-allowed;
     }
 
+    /* CARTÃO DE FALAS COM ROLAGEM INTERNA (VÍDEO FIXO ACIMA) */
     .cin-script-box {
+      flex: 1 1 auto;
+      min-height: 140px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 13px;
@@ -1716,31 +1899,53 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
+      overflow: hidden;
     }
 
     .cin-script-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
       font-size: 11px;
       font-weight: 700;
       color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .cin-script-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .cin-script-scroll {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding-right: 4px;
     }
 
     .cin-line {
-      padding: 7px 9px;
+      padding: 8px 10px;
       border-radius: 9px;
       background: var(--surface-2);
       border: 1px solid var(--border);
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 3px;
     }
 
     .cin-line-de {
-      font-size: 13px;
+      font-size: 13.5px;
       font-weight: 700;
       color: var(--text);
+      line-height: 1.45;
     }
 
     .cin-line-pt {
@@ -1753,6 +1958,70 @@
       display: none;
     }
 
+    /* DESTAQUES CLICÁVEIS DAS 6 CATEGORIAS DO FRANCÊS (CINEMA → SRS GERAL) */
+    .cin-hl {
+      display: inline;
+      padding: 1px 5px;
+      border-radius: 6px;
+      font-weight: 800;
+      cursor: pointer;
+      border-bottom: 2px solid currentColor;
+      transition: filter 0.12s ease, transform 0.12s ease;
+    }
+
+    .cin-hl:hover { filter: brightness(1.12); }
+
+    .cin-hl-expressao { color: #d97706; background: rgba(217, 119, 6, 0.15); }
+    .cin-hl-liaison   { color: #4f46e5; background: rgba(79, 70, 229, 0.15); }
+    .cin-hl-oral      { color: #059669; background: rgba(5, 150, 105, 0.15); }
+    .cin-hl-eny       { color: #0284c7; background: rgba(2, 132, 199, 0.15); }
+    .cin-hl-giria     { color: #7c3aed; background: rgba(124, 58, 237, 0.15); }
+    .cin-hl-armadilha { color: #e11d48; background: rgba(225, 29, 72, 0.15); }
+
+    .cin-cat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 10px;
+      font-weight: 800;
+      border: 1px solid currentColor;
+      white-space: nowrap;
+    }
+
+    .cin-term-links {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    .cin-ext-tool {
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 800;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .cin-term-quote {
+      background: var(--surface-2);
+      border-left: 3px solid var(--accent);
+      border-radius: 8px;
+      padding: 9px 11px;
+      margin: 8px 0;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
     /* MODAIS E TOAST */
     .modal-bg {
       position: fixed;
@@ -1762,14 +2031,14 @@
       align-items: center;
       justify-content: center;
       padding: 16px;
-      z-index: 50;
+      z-index: 160;
     }
 
     .modal-bg.open { display: flex; }
 
     .modal {
       width: 100%;
-      max-width: 380px;
+      max-width: 400px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
@@ -1848,7 +2117,7 @@
       font-size: 12px;
       font-weight: 600;
       display: none;
-      z-index: 60;
+      z-index: 200;
       width: 92%;
       max-width: 420px;
       text-align: center;
@@ -1874,6 +2143,10 @@
 
     /* ===== ADAPTAÇÃO AUTOMÁTICA PARA TABLET (11 POLEGADAS) ===== */
     @media (min-width: 600px) {
+      .splash-core {
+        transform: scale(2.25);
+      }
+
       .app {
         max-width: 100%;
       }
@@ -2027,19 +2300,20 @@
       .lb-dbtn.primary { font-size: 15px; }
 
       /* Cinema no Tablet */
-      .cin-body { padding: 16px 22px; gap: 14px; }
-      .cin-select, .cin-ext-btn { height: 44px; font-size: 14px; }
-      .cin-player-wrap { max-width: 860px; width: 100%; align-self: center; border-radius: 16px; }
-      .cin-ctrl-card { max-width: 860px; width: 100%; align-self: center; padding: 13px 16px; gap: 10px; border-radius: 16px; }
+      .cin-body { padding: 14px 22px; gap: 10px; }
+      .cin-select, .cin-ext-btn { height: 42px; font-size: 14px; }
+      .cin-player-wrap { max-width: 780px; max-height: 38dvh; width: 100%; align-self: center; border-radius: 16px; }
+      .cin-ctrl-card { max-width: 780px; width: 100%; align-self: center; padding: 11px 15px; gap: 8px; border-radius: 16px; }
+      .cin-meta-card, .cin-script-box { max-width: 920px; width: 100%; align-self: center; }
       .cin-time-lbl { font-size: 13px; min-width: 96px; }
       .cin-play-row { grid-template-columns: 88px 1fr 88px 78px; gap: 9px; }
-      .cin-btn { height: 46px; font-size: 14px; border-radius: 12px; }
-      .cin-btn.primary { font-size: 15.5px; }
+      .cin-btn { height: 42px; font-size: 14px; border-radius: 12px; }
+      .cin-btn.primary { font-size: 15px; }
       .cin-ab-row { grid-template-columns: 1fr 1fr auto 46px; gap: 9px; }
-      .cin-ab-btn, .cin-loop-pill, .cin-ab-clear { height: 40px; font-size: 13px; border-radius: 10px; }
+      .cin-ab-btn, .cin-loop-pill, .cin-ab-clear { height: 38px; font-size: 13px; border-radius: 10px; }
       .cin-ab-clear { width: 46px; font-size: 15px; }
-      .cin-title { font-size: 16px; }
-      .cin-sub { font-size: 13px; }
+      .cin-title { font-size: 15.5px; }
+      .cin-sub { font-size: 12.5px; }
       .cin-watch-btn { padding: 5px 13px; font-size: 13px; }
       .cin-line-de { font-size: 15px; }
       .cin-line-pt { font-size: 13px; }
@@ -2047,22 +2321,36 @@
   </style>
 </head>
 <body>
+  <!-- ==================== SPLASH SCREEN (4.5s) ==================== -->
+  <div id="splashScreen" class="splash-screen">
+    <button type="button" class="splash-skip" onclick="dismissSplash()">Pular ↗</button>
+    <div class="splash-core">
+      <div class="splash-line">PARISIEN ✨</div>
+      <div class="splash-line">QUOTIDIEN</div>
+      <div class="splash-lang">French</div>
+      <div class="splash-bar"><div class="splash-bar-fill"></div></div>
+    </div>
+  </div>
+
   <div class="app">
     <audio id="satAudioPlayer" playsinline webkit-playsinline preload="auto" style="display:none"></audio>
     <audio id="tutorAudioPlayer" playsinline webkit-playsinline preload="none" style="display:none"></audio>
     <audio id="ladoBAudioPlayer" playsinline webkit-playsinline preload="auto" style="display:none"></audio>
 
+    <!-- ==================== BARRA SUPERIOR FIXA GLOBAL (PONTA A PONTA) ==================== -->
+    <div class="topbar cm-global-topbar">
+      <select id="lessonSelect" class="lesson-select cm-lesson-select-compact"></select>
+      <button type="button" id="btnNavDeep" class="cm-nav-pill deep" onclick="openDeepView()">⚡ Painel Deep</button>
+      <button type="button" id="btnNavCrono" class="cm-nav-pill crono" onclick="openCronoView()">📅 Cronograma</button>
+      <div id="timerPill" class="timer-pill">
+        <span class="timer-dot"></span>
+        <span id="timerText">00:00</span>
+      </div>
+      <button id="btnSave" class="btn-save" onclick="handleRecClick()">⏺️ Gravar</button>
+    </div>
+
     <!-- ==================== VIEW 1: SATURAÇÃO ==================== -->
     <div id="viewSat" class="view active">
-      <div class="topbar">
-        <select id="lessonSelect" class="lesson-select"></select>
-        <div id="timerPill" class="timer-pill">
-          <span class="timer-dot"></span>
-          <span id="timerText">00:00</span>
-        </div>
-        <button id="btnSave" class="btn-save" onclick="handleRecClick()">⏺️ Gravar</button>
-      </div>
-
       <div class="sat-body">
         <!-- 3 CARDS NO TOPO: TUTOR IA + PODCAST & CANÇÃO + CINEMA -->
         <div class="hero-grid">
@@ -2217,6 +2505,101 @@
       </div>
     </div>
 
+    <!-- ==================== VIEW DEEP: PAINEL DEEP (GRADE 2×3) ==================== -->
+    <div id="viewDeep" class="view">
+      <div class="tutor-top">
+        <button class="t-back" onclick="closeDeepView()">← Saturação</button>
+        <div class="lb-head-title" style="color:var(--accent)">⚡ Painel Deep • <span id="deepLessonCode">L001</span></div>
+        <div style="display:flex;gap:5px;">
+          <button class="t-back" onclick="openCronoView()">📅 Seg–Sáb</button>
+          <button class="t-back" id="btnThemeDeep" onclick="toggleTheme()">☀️</button>
+        </div>
+      </div>
+
+      <div class="deep-body">
+        <div class="deep-grid-6">
+          <div id="deepCardTutor" class="hero-card" onclick="openTutorView()">
+            <div class="hero-head">
+              <div class="tutor-ico">🎙️</div>
+              <div class="tutor-title">Tutor IA</div>
+            </div>
+            <div class="tutor-sub">Praktika • Gemini • Claude</div>
+          </div>
+
+          <div id="deepCardLadoB" class="hero-card" onclick="openLadoBView()">
+            <div class="hero-head">
+              <div class="lb-ico">🎧</div>
+              <div class="tutor-title">Podcast &amp; Canção</div>
+            </div>
+            <div class="tutor-sub" id="deepLadoBSub">Áudio imersivo</div>
+            <div class="sat-ring" id="deepRingLadoB"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="rgba(148,163,184,0.25)" stroke-width="3.2"/><circle class="ring-fg" cx="18" cy="18" r="15" fill="none" stroke="#f59e0b" stroke-width="3.2" stroke-dasharray="94.2" stroke-dashoffset="94.2" transform="rotate(-90 18 18)"/></svg><span class="sat-ring-txt">0%</span></div>
+          </div>
+
+          <div id="deepCardCinema" class="hero-card" onclick="openCinemaView()">
+            <div class="hero-head">
+              <div class="cin-ico">🎬</div>
+              <div class="tutor-title">Cinema</div>
+            </div>
+            <div class="tutor-sub" id="deepCinemaSub">Episódios da lição</div>
+            <div class="sat-ring" id="deepRingCinema"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="rgba(148,163,184,0.25)" stroke-width="3.2"/><circle class="ring-fg" cx="18" cy="18" r="15" fill="none" stroke="#ec4899" stroke-width="3.2" stroke-dasharray="94.2" stroke-dashoffset="94.2" transform="rotate(-90 18 18)"/></svg><span class="sat-ring-txt">0%</span></div>
+          </div>
+
+          <div id="deepCardExercicios" class="hero-card" onclick="openExercisesFromDeep()">
+            <div class="hero-head">
+              <div class="ex-ico">🎯</div>
+              <div class="tutor-title">Exercícios</div>
+            </div>
+            <div class="tutor-sub">11 pílulas • 10q</div>
+            <div class="sat-ring" id="deepRingEx"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="rgba(148,163,184,0.25)" stroke-width="3.2"/><circle class="ring-fg" cx="18" cy="18" r="15" fill="none" stroke="#10b981" stroke-width="3.2" stroke-dasharray="94.2" stroke-dashoffset="94.2" transform="rotate(-90 18 18)"/></svg><span class="sat-ring-txt">0%</span></div>
+          </div>
+
+          <div id="deepCardSrsGeral" class="hero-card" onclick="openSrsGeralFromDeep()">
+            <div class="hero-head">
+              <div class="srsg-ico">🧠</div>
+              <div class="tutor-title">SRS Geral</div>
+            </div>
+            <div class="tutor-sub" id="deepSrsSub">0 vencida(s) hoje</div>
+            <div class="sat-ring" id="deepRingSrs"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="rgba(148,163,184,0.25)" stroke-width="3.2"/><circle class="ring-fg" cx="18" cy="18" r="15" fill="none" stroke="#a855f7" stroke-width="3.2" stroke-dasharray="94.2" stroke-dashoffset="94.2" transform="rotate(-90 18 18)"/></svg><span class="sat-ring-txt">0%</span></div>
+          </div>
+
+          <div id="deepCardBoletim" class="hero-card" onclick="openBoletimFromDeep()">
+            <div class="hero-head">
+              <div class="bol-ico">📊</div>
+              <div class="tutor-title">Boletim</div>
+            </div>
+            <div class="tutor-sub">Telemetria A0–A1</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== VIEW CRONO: CRONOGRAMA SEG–SÁB (GRADE 2×3) ==================== -->
+    <div id="viewCrono" class="view">
+      <div class="tutor-top">
+        <button class="t-back" onclick="closeCronoView()">← Saturação</button>
+        <div class="lb-head-title" style="color:var(--green)">📅 Cronograma • Seg–Sáb</div>
+        <div style="display:flex;gap:5px;">
+          <button class="t-back" onclick="openDeepView()">⚡ Deep</button>
+          <button class="t-back" id="btnThemeCrono" onclick="toggleTheme()">☀️</button>
+        </div>
+      </div>
+
+      <div class="crono-body">
+        <div class="crono-summary-bar">
+          <div>
+            <div class="crono-sum-kicker">CADÊNCIA SEMANAL • <span id="cronoLessonCode">L001</span></div>
+            <div class="crono-sum-count" id="cronoDoneCount">0/6 dias concluídos</div>
+          </div>
+          <div class="crono-sum-actions">
+            <button class="t-back" onclick="closeCronoView()">← Saturação</button>
+            <button class="t-back" style="background:var(--accent);color:#fff;border-color:var(--accent);" onclick="openDeepView()">⚡ Painel Deep</button>
+          </div>
+        </div>
+
+        <div id="cronoGrid" class="crono-grid-pairs"></div>
+      </div>
+    </div>
+
     <!-- ==================== VIEW 2: TUTOR IA (MODO TURBO) ==================== -->
     <div id="viewTutor" class="view">
       <div class="tutor-top">
@@ -2301,7 +2684,7 @@
       </div>
     </div>
 
-    <!-- ==================== VIEW 4: MODO CINEMA (YOUTUBE + CONTROLES HTML) ==================== -->
+    <!-- ==================== VIEW 4: MODO CINEMA (VÍDEO FIXO + ROTEIRO COM ROLAGEM + RADAR FR) ==================== -->
     <div id="viewCinema" class="view">
       <div class="tutor-top">
         <button class="t-back" onclick="closeCinemaView()">← Saturação</button>
@@ -2366,10 +2749,38 @@
 
         <div class="cin-script-box">
           <div class="cin-script-head">
-            <span>ROTEIRO DA LIÇÃO (ESCUTA ATIVA)</span>
+            <span>ROTEIRO DA LIÇÃO (TOQUE NOS DESTAQUES COLORIDOS)</span>
             <span id="cinemaLineCount">0 falas</span>
           </div>
-          <div id="cinemaScriptList"></div>
+          <div class="cin-script-legend">
+            <span class="cin-cat-pill" style="color:#d97706;background:rgba(217,119,6,0.12)">Expressão</span>
+            <span class="cin-cat-pill" style="color:#4f46e5;background:rgba(79,70,229,0.12)">Liaison</span>
+            <span class="cin-cat-pill" style="color:#059669;background:rgba(5,150,105,0.12)">Fala Oral</span>
+            <span class="cin-cat-pill" style="color:#0284c7;background:rgba(2,132,199,0.12)">en / y</span>
+            <span class="cin-cat-pill" style="color:#7c3aed;background:rgba(124,58,237,0.12)">Gíria</span>
+            <span class="cin-cat-pill" style="color:#e11d48;background:rgba(225,29,72,0.12)">Armadilha PT-BR</span>
+          </div>
+          <div id="cinemaScriptList" class="cin-script-scroll"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL DETALHE DO DESTAQUE FRANCÊS (REVERSO + YOUGLISH + ENVIAR AO SRS GERAL) -->
+    <div id="cinTermModal" class="modal-bg" onclick="if(event.target===this)closeModal('cinTermModal')">
+      <div class="modal">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+          <h3 id="cinTermTitle" style="margin:0;">Destaque</h3>
+          <span id="cinTermPill" class="cin-cat-pill">Expressão</span>
+        </div>
+        <p id="cinTermExplain" style="margin-bottom:8px;"></p>
+        <div id="cinTermQuote" class="cin-term-quote"></div>
+        <div class="cin-term-links">
+          <a id="cinTermReverso" class="cin-ext-tool" href="#" target="_blank" rel="noopener">📖 Reverso FR→PT</a>
+          <a id="cinTermYouglish" class="cin-ext-tool" href="#" target="_blank" rel="noopener">🎬 YouGlish FR</a>
+        </div>
+        <div class="modal-btns">
+          <button class="m-btn" onclick="closeModal('cinTermModal')">Fechar</button>
+          <button id="cinTermAddSrsBtn" class="m-btn primary" onclick="saveCinemaHighlightToSrs()">🧠 Enviar ao SRS Geral</button>
         </div>
       </div>
     </div>
@@ -2406,7 +2817,7 @@
     <div id="toast" class="toast"></div>
   </div>
   <script>
-    /* ===== PONTE GITHUB PAGES → GOOGLE APPS SCRIPT (PARISIEN QUOTIDIEN V5.7.3) ===== */
+    /* ===== PONTE GITHUB PAGES → GOOGLE APPS SCRIPT (PARISIEN QUOTIDIEN V6.0.6) ===== */
     const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbxQVj8hkPQlH8voX-bH_vEC66v8u3Me1-DuWcdr5iwTKASf3n9l1y7uf3z-dZOcsJgHJg/exec';
 
     if (typeof google === 'undefined' || !google.script || !google.script.run) {
@@ -2456,6 +2867,14 @@
       });
     }
 
+    /* ===== SPLASH SCREEN (4,5s) ===== */
+    let splashTimer = null;
+    function dismissSplash() {
+      clearTimeout(splashTimer);
+      const sp = document.getElementById('splashScreen');
+      if (sp) sp.classList.add('hide');
+    }
+
     const SRS_GRADES = [1, 2, 3, 4, 5];
     const SRS_LABELS = {
       0: 'Novo',
@@ -2465,6 +2884,34 @@
       4: '4 • Domínio ativo',
       5: '5 • Assimilado automático'
     };
+
+    const CRONO_DAYS_FR = [
+      { day: 'Segunda-feira', tag: 'Saturação + SRS', desc: 'Saturação em looping da lição ativa + notas iniciais no SRS (1–5) + caderno manuscrito.' },
+      { day: 'Terça-feira', tag: 'Blocos 1–3', desc: 'Revisão SRS vencido + Blocos 1 (V/F), 2 (Radar) e 3 (Fatiar) com 10 exercícios cada.' },
+      { day: 'Quarta-feira', tag: 'Memória + Eco', desc: 'Bloco 4 (Memória Auditiva 10 pares) + Bloco 5 (Eco/Microfone) + Tutor IA 70/30.' },
+      { day: 'Quinta-feira', tag: 'Leitura + Gramática', desc: 'Bloco 6 (Leitura com Holofote) + Bloco 7 (Gramática) + Pílula de Verbos.' },
+      { day: 'Sexta-feira', tag: 'Padrões + Prova', desc: 'Padrões & Looping (10 frases) + Desafio Interativo na planilha (meta ≥ 85%).' },
+      { day: 'Sábado', tag: 'Consolidar + Cinema', desc: 'Zerar SRS Geral (notas 1–3) + Podcast/Cinema com Radar FR + Check-in semanal (2 min).' }
+    ];
+
+    /* ===== RADAR FRANCÊS (6 CATEGORIAS: CINEMA → SRS GERAL) ===== */
+    const FR_HIGHLIGHT_CATS = {
+      expressao: { label: 'Expressão', color: '#d97706', bg: 'rgba(217,119,6,0.14)', cls: 'cin-hl-expressao', hint: 'Expressão idiomática francesa (não traduza ao pé da letra).' },
+      liaison:   { label: 'Liaison', color: '#4f46e5', bg: 'rgba(79,70,229,0.14)', cls: 'cin-hl-liaison', hint: 'Ligação sonora (liaison/encadeamento) entre consoante final e vogal seguinte.' },
+      oral:      { label: 'Fala Oral', color: '#059669', bg: 'rgba(5,150,105,0.14)', cls: 'cin-hl-oral', hint: 'Redução ou contração típica do francês falado no dia a dia.' },
+      eny:       { label: 'en / y', color: '#0284c7', bg: 'rgba(2,132,199,0.14)', cls: 'cin-hl-eny', hint: 'Uso dos pronomes en / y, muito frequentes no francês real.' },
+      giria:     { label: 'Gíria', color: '#7c3aed', bg: 'rgba(124,58,237,0.14)', cls: 'cin-hl-giria', hint: 'Gíria ou verlan comum em filmes e conversas informais.' },
+      armadilha: { label: 'Armadilha PT-BR', color: '#e11d48', bg: 'rgba(225,29,72,0.14)', cls: 'cin-hl-armadilha', hint: 'Falso cognato ou estrutura invertida que costuma confundir brasileiros.' }
+    };
+
+    const FR_RADAR_RULES = [
+      { cat: 'expressao', rx: /\b(ça marche|c['’]est parti|pas mal|quand même|tout de suite|du coup|avoir beau|en fait|au fait|bien sûr|de rien|s['’]il vous plaît|s['’]il te plaît|à tout à l['’]heure|bonne journée|bon appétit|ça va|ça y est|tant pis|pas du tout|n['’]importe quoi|ça dépend|ça m['’]est égal)\b/gi },
+      { cat: 'armadilha', rx: /\b(tu me manques|vous me manquez|je viens de|tu viens de|il vient de|elle vient de|nous venons de|ils viennent de|attendre|attends|entendre|entends|pousser|pousse|actuellement|formidable|préjudice|bureau|lunettes|salade|exquis|sensible|assister)\b/gi },
+      { cat: 'eny', rx: /\b(j['’]y\s+\w+|j['’]en\s+\w+|il y en a|y en a|on y va|vas-y|allez-y|allons-y|n['’]y\s+\w+|n['’]en\s+\w+|en vouloir|en avoir|s['’]en aller)\b/gi },
+      { cat: 'giria', rx: /\b(ouf|meuf|relou|truc|boulot|mec|kiffer|kiffe|grave|chelou|vénère|bagnole|frigo|bouffer|bouffe|flic|pote|thune|galère|sympa)\b/gi },
+      { cat: 'oral', rx: /\b(chuis|t['’]as|t['’]es|y['’]a|j['’]sais pas|je sais pas|c['’]est pas|j['’]peux pas|p['’]tit|p['’]tite|qu['’]est-ce que|qu['’]est-ce qui|ben|ouais|bah|bof)\b/gi },
+      { cat: 'liaison', rx: /\b((?:les|des|ces|mes|tes|ses|nos|vos|leurs|aux|un|en|on|nous|vous|ils|elles|très|plus|tout|petit|grand|bon|c['’]est|est)\s+[aeiouyhàâäéèêëîïôöùûüœ]\w*)\b/gi }
+    ];
 
     const STATE = {
       lessons: [],
@@ -2538,10 +2985,11 @@
       lbSpeeds: [1.0, 1.15, 1.25, 1.5, 0.85],
       lbSpeedIdx: 0,
 
-      // Cinema + YouTube IFrame API
+      // Cinema + YouTube IFrame API + Radar FR
       cinemaCode: '',
       cinemaHideDe: false,
       cinemaHidePt: false,
+      activeCinHighlight: null,
       ytApiLoading: false,
       ytApiReady: false,
       ytPlayer: null,
@@ -2589,6 +3037,289 @@
       if (/^[a-zA-Z0-9_-]{11}$/.test(str)) return str;
       const m = str.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?.*v=|embed\/|shorts\/|live\/))([a-zA-Z0-9_-]{11})/);
       return m ? m[1] : '';
+    }
+
+    /* ===== PAINEL DEEP & CRONOGRAMA (V6.0.6) ===== */
+    function setRingPercent(ringId, pct) {
+      const el = document.getElementById(ringId);
+      if (!el) return;
+      const val = Math.max(0, Math.min(100, Math.round(Number(pct) || 0)));
+      const fg = el.querySelector('.ring-fg');
+      const txt = el.querySelector('.sat-ring-txt');
+      if (fg) fg.setAttribute('stroke-dashoffset', String(94.2 - (94.2 * val) / 100));
+      if (txt) txt.textContent = val + '%';
+    }
+
+    function renderDeepView() {
+      const l = currentLesson();
+      const code = l ? l.code : 'L001';
+      const codeEl = document.getElementById('deepLessonCode');
+      if (codeEl) codeEl.textContent = code;
+
+      // Podcast & Canção
+      const lbItem = STATE.lbItems.find(x => x.code === code);
+      let lbPct = 0;
+      if (lbItem) {
+        const tot = (lbItem.podcastFileId ? 1 : 0) + (lbItem.musicFileId ? 1 : 0);
+        const done = (lbItem.podcastHeard ? 1 : 0) + (lbItem.musicHeard ? 1 : 0);
+        lbPct = tot > 0 ? Math.round((done / tot) * 100) : 0;
+      }
+      setRingPercent('deepRingLadoB', lbPct);
+
+      // Cinema
+      const cinPct = lbItem && lbItem.videoWatched ? 100 : 0;
+      setRingPercent('deepRingCinema', cinPct);
+
+      // SRS Geral (lição + destaques do Cinema salvos)
+      const dueLesson = l ? l.phrases.filter(x => isPhraseSrsDue(x)).length : 0;
+      const cinemaSrs = getCinemaSrsItems();
+      const totalDue = dueLesson + cinemaSrs.length;
+      const srsSub = document.getElementById('deepSrsSub');
+      if (srsSub) srsSub.textContent = totalDue + ' vencida(s) hoje';
+      const srsPct = l && l.phrases.length ? Math.round(((l.phrases.length - dueLesson) / l.phrases.length) * 100) : 0;
+      setRingPercent('deepRingSrs', srsPct);
+
+      // Exercícios (progresso local)
+      let exPct = 0;
+      if (typeof cm_getLocalProgress === 'function') {
+        const prog = cm_getLocalProgress(code) || {};
+        let passed = 0;
+        for (let b = 1; b <= 5; b++) if (prog[b] && prog[b].passed) passed++;
+        exPct = Math.round((passed / 5) * 100);
+      }
+      setRingPercent('deepRingEx', exPct);
+    }
+
+    function openDeepView() {
+      stopAudio();
+      stopTutorSpeech();
+      stopMicRecording(true);
+      clearCinemaPlayer();
+      hideAllViews();
+      const v = document.getElementById('viewDeep');
+      if (v) v.classList.add('active');
+      renderDeepView();
+    }
+
+    function closeDeepView() {
+      hideAllViews();
+      document.getElementById('viewSat').classList.add('active');
+      syncRecButton();
+      renderAll();
+    }
+
+    function openExercisesFromDeep() {
+      if (typeof cm_openExercises === 'function') { cm_openExercises(); return; }
+      const card = document.getElementById('cardExercicios');
+      if (card) { card.click(); return; }
+      showToast('Módulo de Exercícios sendo carregado...');
+    }
+
+    function openSrsGeralFromDeep() {
+      if (typeof cm_openSrsGeral === 'function') { cm_openSrsGeral(); return; }
+      const card = document.getElementById('cardSrsGeral');
+      if (card) { card.click(); return; }
+      showToast('Módulo SRS Geral sendo carregado...');
+    }
+
+    function openBoletimFromDeep() {
+      if (typeof cm_openBoletim === 'function') { cm_openBoletim(); return; }
+      const card = document.getElementById('cardBoletim');
+      if (card) { card.click(); return; }
+      showToast('Módulo Boletim sendo carregado...');
+    }
+
+    function getCronoKey(code) {
+      return 'am_crono_fr_' + (code || 'L001');
+    }
+
+    function loadCronoChecks(code) {
+      try {
+        const raw = localStorage.getItem(getCronoKey(code));
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function toggleCronoDay(idx) {
+      const l = currentLesson();
+      const code = l ? l.code : 'L001';
+      const checks = loadCronoChecks(code);
+      const pos = checks.indexOf(idx);
+      if (pos >= 0) checks.splice(pos, 1);
+      else checks.push(idx);
+      localStorage.setItem(getCronoKey(code), JSON.stringify(checks));
+      renderCronoView();
+    }
+
+    function renderCronoView() {
+      const l = currentLesson();
+      const code = l ? l.code : 'L001';
+      const checks = loadCronoChecks(code);
+      const codeEl = document.getElementById('cronoLessonCode');
+      const cntEl = document.getElementById('cronoDoneCount');
+      const grid = document.getElementById('cronoGrid');
+      if (codeEl) codeEl.textContent = code;
+      if (cntEl) cntEl.textContent = checks.length + '/6 dias concluídos';
+      if (!grid) return;
+
+      grid.innerHTML = CRONO_DAYS_FR.map((item, idx) => {
+        const done = checks.indexOf(idx) >= 0;
+        return (
+          '<div class="crono-card' + (done ? ' done' : '') + '" onclick="toggleCronoDay(' + idx + ')">' +
+            '<div class="crono-check">' + (done ? '✓' : '') + '</div>' +
+            '<div style="min-width:0;flex:1;">' +
+              '<div class="crono-day-row">' +
+                '<span class="crono-day">' + escapeHtml(item.day) + '</span>' +
+                '<span class="crono-tag">' + escapeHtml(item.tag) + '</span>' +
+              '</div>' +
+              '<div class="crono-desc">' + escapeHtml(item.desc) + '</div>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join('');
+    }
+
+    function openCronoView() {
+      stopAudio();
+      stopTutorSpeech();
+      stopMicRecording(true);
+      clearCinemaPlayer();
+      hideAllViews();
+      const v = document.getElementById('viewCrono');
+      if (v) v.classList.add('active');
+      renderCronoView();
+    }
+
+    function closeCronoView() {
+      hideAllViews();
+      document.getElementById('viewSat').classList.add('active');
+      syncRecButton();
+      renderAll();
+    }
+
+    /* ===== RADAR FRANCÊS NO CINEMA → SRS GERAL ===== */
+    function getCinemaSrsItems() {
+      try {
+        const raw = localStorage.getItem('am_fr_cinema_srs_items');
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function formatCinemaLineWithRadar(frText, ptText, lineIdx) {
+      const text = String(frText || '');
+      const matches = [];
+
+      FR_RADAR_RULES.forEach(rule => {
+        rule.rx.lastIndex = 0;
+        let m;
+        while ((m = rule.rx.exec(text)) !== null) {
+          const start = m.index;
+          const end = start + m[0].length;
+          const overlaps = matches.some(ex => !(end <= ex.start || start >= ex.end));
+          if (!overlaps) {
+            matches.push({ start: start, end: end, term: m[0], cat: rule.cat });
+          }
+        }
+      });
+
+      if (!matches.length) return escapeHtml(text);
+      matches.sort((a, b) => a.start - b.start);
+
+      let out = '';
+      let cursor = 0;
+      matches.forEach(mt => {
+        if (mt.start > cursor) out += escapeHtml(text.slice(cursor, mt.start));
+        const cfg = FR_HIGHLIGHT_CATS[mt.cat] || FR_HIGHLIGHT_CATS.expressao;
+        const safeTerm = encodeURIComponent(mt.term);
+        const safeFull = encodeURIComponent(text);
+        const safePt = encodeURIComponent(ptText || '');
+        out += '<span class="cin-hl ' + cfg.cls + '" onclick="openCinemaHighlightModal(\'' + mt.cat + '\',\'' + safeTerm + '\',\'' + safeFull + '\',\'' + safePt + '\',' + lineIdx + ')">' + escapeHtml(mt.term) + '</span>';
+        cursor = mt.end;
+      });
+      if (cursor < text.length) out += escapeHtml(text.slice(cursor));
+      return out;
+    }
+
+    function openCinemaHighlightModal(catKey, encTerm, encFull, encPt, lineIdx) {
+      const cfg = FR_HIGHLIGHT_CATS[catKey] || FR_HIGHLIGHT_CATS.expressao;
+      const term = decodeURIComponent(encTerm || '');
+      const full = decodeURIComponent(encFull || '');
+      const pt = decodeURIComponent(encPt || '');
+      const code = STATE.cinemaCode || (currentLesson() ? currentLesson().code : 'L001');
+
+      STATE.activeCinHighlight = {
+        code: code,
+        catKey: catKey,
+        catLabel: cfg.label,
+        color: cfg.color,
+        bg: cfg.bg,
+        term: term,
+        sentence: full,
+        pt: pt,
+        lineIdx: lineIdx
+      };
+
+      const titleEl = document.getElementById('cinTermTitle');
+      const pillEl = document.getElementById('cinTermPill');
+      const expEl = document.getElementById('cinTermExplain');
+      const quoteEl = document.getElementById('cinTermQuote');
+      const revEl = document.getElementById('cinTermReverso');
+      const ygEl = document.getElementById('cinTermYouglish');
+
+      if (titleEl) titleEl.textContent = term;
+      if (pillEl) {
+        pillEl.textContent = cfg.label;
+        pillEl.style.color = cfg.color;
+        pillEl.style.background = cfg.bg;
+      }
+      if (expEl) expEl.textContent = cfg.hint;
+      if (quoteEl) {
+        quoteEl.style.borderLeftColor = cfg.color;
+        quoteEl.innerHTML = '<div><b>' + escapeHtml(full) + '</b></div>' + (pt ? '<div style="margin-top:4px;color:var(--muted);font-size:12px;">' + escapeHtml(pt) + '</div>' : '');
+      }
+      if (revEl) revEl.href = 'https://context.reverso.net/traducao/frances-portugues/' + encodeURIComponent(term);
+      if (ygEl) ygEl.href = 'https://youglish.com/pronounce/' + encodeURIComponent(term) + '/french';
+
+      document.getElementById('cinTermModal').classList.add('open');
+    }
+
+    function saveCinemaHighlightToSrs() {
+      const h = STATE.activeCinHighlight;
+      if (!h) return;
+      const list = getCinemaSrsItems();
+      const exists = list.some(x => x.sentence === h.sentence && x.catKey === h.catKey);
+      if (!exists) {
+        list.unshift({
+          id: 'cin_' + Date.now(),
+          code: h.code,
+          sentence: h.sentence,
+          pt: h.pt,
+          term: h.term,
+          catKey: h.catKey,
+          catLabel: h.catLabel,
+          color: h.color,
+          bg: h.bg,
+          srs: 1,
+          createdAt: new Date().toISOString()
+        });
+        localStorage.setItem('am_fr_cinema_srs_items', JSON.stringify(list));
+      }
+
+      google.script.run
+        .withSuccessHandler(() => {})
+        .withFailureHandler(() => {})
+        .am_saveSrsGrade(h.code, h.sentence, 1, Math.max(0, Number(h.lineIdx) || 0));
+
+      closeModal('cinTermModal');
+      renderDeepView();
+      if (typeof cm_updateSatRings === 'function') cm_updateSatRings();
+      showToast('🧠 Frase enviada ao SRS Geral com pílula [' + h.catLabel + ']!');
     }
 
     /* ===== ÁUDIO EM SEGUNDO PLANO (MEDIA SESSION API + WAKE LOCK) ===== */
@@ -2805,6 +3536,8 @@
 
     /* ===== INICIALIZAÇÃO ===== */
     window.addEventListener('DOMContentLoaded', () => {
+      splashTimer = setTimeout(dismissSplash, 4500);
+
       STATE.satAudioEl = document.getElementById('satAudioPlayer');
       STATE.tutorAudioEl = document.getElementById('tutorAudioPlayer');
       STATE.lbAudioEl = document.getElementById('ladoBAudioPlayer');
@@ -2886,7 +3619,7 @@
       btn.classList.toggle('hidden-pt', STATE.hidePt);
     }
 
-    /* ===== BARRA DE CARREGAMENTO PROPORCIONAL A "CARREGANDO..." (V5.7.3) ===== */
+    /* ===== BARRA DE CARREGAMENTO PROPORCIONAL A "CARREGANDO..." ===== */
     let bootProgTimer = null;
     let bootProgPct = 0;
 
@@ -3021,6 +3754,8 @@
       }
 
       renderAll();
+      renderDeepView();
+      renderCronoView();
       preloadDriveAudio();
     }
 
@@ -3695,6 +4430,7 @@
       const g = Number(grade);
       p.srs = g;
       renderAll();
+      renderDeepView();
       const labelText = SRS_LABELS[g] || ('Nível ' + g);
       google.script.run
         .withSuccessHandler(res => {
@@ -3703,6 +4439,7 @@
             p.srsNextIso = res.nextIso || '';
             p.srsDue = Boolean(res.srsDue);
             renderAll();
+            renderDeepView();
           }
           const nextHint = (res && res.nextDate) ? (' • Próx. revisão: ' + res.nextDate) : '';
           showToast(res && res.syncedSheet
@@ -3875,10 +4612,7 @@
 
     /* ===== PODCAST & CANÇÃO (FILTRO POR LIÇÃO ATIVA + VER TODAS) ===== */
     function hideAllViews() {
-      ['viewSat', 'viewTutor', 'viewLadoB', 'viewCinema'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.classList.remove('active');
-      });
+      document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
     }
 
     function toggleLadoBLessonScope() {
@@ -3928,6 +4662,7 @@
           updateLadoBStats();
           renderLadoBList();
           renderCinemaSelector();
+          renderDeepView();
           if (typeof cm_updateSatRings === 'function') cm_updateSatRings();
           if (document.getElementById('viewCinema').classList.contains('active')) {
             renderCinemaStage();
@@ -4274,6 +5009,7 @@
       updateLadoBStats();
       renderLadoBList();
       syncLadoBMiniPlayer();
+      renderDeepView();
       if (typeof cm_updateSatRings === 'function') cm_updateSatRings();
 
       google.script.run
@@ -4285,6 +5021,7 @@
           updateLadoBStats();
           renderLadoBList();
           syncLadoBMiniPlayer();
+          renderDeepView();
           if (typeof cm_updateSatRings === 'function') cm_updateSatRings();
           showToast('Erro ao salvar na planilha: ' + err.message);
         })
@@ -4772,6 +5509,7 @@
       syncCinemaWatchedBtn(item);
       updateLadoBStats();
       renderCinemaSelector();
+      renderDeepView();
       if (typeof cm_updateSatRings === 'function') cm_updateSatRings();
 
       google.script.run
@@ -4783,6 +5521,7 @@
           syncCinemaWatchedBtn(item);
           updateLadoBStats();
           renderCinemaSelector();
+          renderDeepView();
           if (typeof cm_updateSatRings === 'function') cm_updateSatRings();
           showToast('Erro ao salvar Cinema na planilha: ' + err.message);
         })
@@ -4862,9 +5601,10 @@
       listEl.innerHTML = phrases.map((ph, idx) => {
         const deStr = getTargetText(ph);
         const ptStr = ph.pt || '';
+        const highlightedHtml = formatCinemaLineWithRadar(deStr, ptStr, idx);
         return (
           '<div class="cin-line">' +
-            '<div class="cin-line-de' + (STATE.cinemaHideDe ? ' hidden-txt' : '') + '">' + (idx + 1) + '. ' + escapeHtml(deStr) + '</div>' +
+            '<div class="cin-line-de' + (STATE.cinemaHideDe ? ' hidden-txt' : '') + '">' + (idx + 1) + '. ' + highlightedHtml + '</div>' +
             (ptStr && ptStr !== '—' ? '<div class="cin-line-pt' + (STATE.cinemaHidePt ? ' hidden-txt' : '') + '">' + escapeHtml(ptStr) + '</div>' : '') +
           '</div>'
         );
@@ -5503,12 +6243,12 @@
 
     function syncThemeIcons() {
       const isLight = document.body.classList.contains('light');
-      document.getElementById('btnTheme').textContent = isLight ? '🌙 Escuro' : '☀️ Claro';
-      document.getElementById('btnTheme2').textContent = isLight ? '🌙' : '☀️';
-      const t3 = document.getElementById('btnTheme3');
-      if (t3) t3.textContent = isLight ? '🌙' : '☀️';
-      const t4 = document.getElementById('btnTheme4');
-      if (t4) t4.textContent = isLight ? '🌙' : '☀️';
+      const t1 = document.getElementById('btnTheme');
+      if (t1) t1.textContent = isLight ? '🌙 Escuro' : '☀️ Claro';
+      ['btnTheme2', 'btnTheme3', 'btnTheme4', 'btnThemeDeep', 'btnThemeCrono'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = isLight ? '🌙' : '☀️';
+      });
     }
 
     function closeModal(id) {
@@ -5528,7 +6268,7 @@
       toastTimer = setTimeout(() => t.classList.remove('show'), 5000);
     }
   </script>
-  <script src="cockpit_modulos.js?v=5.7.3"></script>
+  <script src="cockpit_modulos.js?v=6.0.6"></script>
 </body>
 </html>
-<!-- === FIM DO ARQUIVO index.html (PARISIEN QUOTIDIEN V5.7.3) === -->
+<!-- === FIM DO ARQUIVO index.html (PARISIEN QUOTIDIEN V6.0.6) === -->

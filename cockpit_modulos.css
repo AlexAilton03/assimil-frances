@@ -1,5 +1,5 @@
 /* ============================================================================
- * COCKPIT MODULOS CSS — PARISIEN QUOTIDIEN (V5.7.3)
+ * COCKPIT MODULOS CSS — PARISIEN QUOTIDIEN (V6.0.6)
  * Estiliza Cards extras, Anéis Circulares na Saturação, Trimmer Unificado,
  * Exercícios (Blocos 1–5 com ergonomia touch tablet), Meio-termo tablet,
  * Leitura Editorial (Bloco 6 vertical + Holofote Duplo + Looping),
@@ -7,7 +7,7 @@
  * (4 Tempos em grade 2×2 claro/escuro), Padrões & Looping (2×5=10),
  * Desafio Interativo (8), SRS Geral (Flashcard), Filtro Podcast,
  * Modal Tutor IA (Gemini/Claude), Diário de Conversação, Boletim Geral,
- * Festa Colorida e Barra de Carregamento proporcional (V5.7.3).
+ * Festa Colorida, Barra de Carregamento proporcional + Bloco Definitivo V6.0.6.
  * ============================================================================ */
 
 /* ===== HERO CARDS EXTRAS (EXERCÍCIOS, SRS GERAL, BOLETIM) ===== */
@@ -1461,7 +1461,6 @@
   border-color: var(--green);
   color: #fff;
 }
-
 /* ============================================================================
  * 🎉 EFEITO VISUAL FESTA COLORIDA (ESTRELINHAS + CONFETES + BALÕES)
  * ============================================================================ */
@@ -2099,9 +2098,10 @@
   color: #fff;
 }
 
-/* ===== MEIO-TERMO TABLET: BARRA 1–5 + HISTÓRICO COMPACTO ===== */
+/* ===== MEIO-TERMO TABLET: BARRA 1–10 + HISTÓRICO COMPACTO ===== */
 .b-dots-bar {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   align-items: center;
   justify-content: center;
@@ -2404,20 +2404,27 @@
 .b4-mem-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: 10px;
   margin-top: 6px;
 }
 
+@media (min-width: 680px) {
+  .b4-mem-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+}
+
 .b4-card {
-  min-height: 86px;
-  padding: 14px 16px;
-  border-radius: 16px;
+  min-height: 76px;
+  padding: 12px 14px;
+  border-radius: 14px;
   border: 1.5px solid var(--border);
   background: var(--surface-2);
   color: var(--text);
-  font-size: 17px;
+  font-size: 15px;
   font-weight: 800;
-  line-height: 1.35;
+  line-height: 1.3;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -2533,7 +2540,7 @@
 }
 
 /* ============================================================================
- * 🔵 ANÉIS CIRCULARES DE PROGRESSO NA SATURAÇÃO (0–100% → ✓ VERDE) — V5.7
+ * 🔵 ANÉIS CIRCULARES DE PROGRESSO NA SATURAÇÃO (0–100% → ✓ VERDE)
  * ============================================================================ */
 .sat-has-ring {
   position: relative !important;
@@ -2599,7 +2606,7 @@
 }
 
 /* ============================================================================
- * ✂️ TRIMMER UNIFICADO (BARRA ÚNICA ARRASTÁVEL + AJUSTE FINO TOUCH) — V5.7
+ * ✂️ TRIMMER UNIFICADO (BARRA ÚNICA ARRASTÁVEL + AJUSTE FINO TOUCH)
  * ============================================================================ */
 .trim-uni-box {
   display: flex;
@@ -2719,7 +2726,7 @@
 }
 
 /* ============================================================================
- * 🔤 PÍLULA DE VERBOS (2 VERBOS × 4 TEMPOS EM GRADE 2×2 — CLARO/ESCURO) — V5.7
+ * 🔤 PÍLULA DE VERBOS (2 VERBOS × 4 TEMPOS EM GRADE 2×2 — CLARO/ESCURO)
  * ============================================================================ */
 .vb-wrap {
   display: flex;
@@ -2892,7 +2899,6 @@
   flex-shrink: 0;
 }
 
-/* Grade 2×2 dos 4 tempos verbais */
 .vb-tenses-grid {
   display: grid;
   grid-template-columns: 1fr;
@@ -3012,7 +3018,7 @@
 }
 
 /* ============================================================================
- * 🃏 SRS GERAL EM MODO FLASHCARD (ACTIVE RECALL + 5 LEGENDAS CURTAS) — V5.7
+ * 🃏 SRS GERAL EM MODO FLASHCARD (ACTIVE RECALL + 5 LEGENDAS CURTAS)
  * ============================================================================ */
 .srs-fc-card {
   display: flex;
@@ -3145,7 +3151,7 @@
 .srs-fc-gbtn.g5 { border-color: rgba(139, 92, 246, 0.55); color: var(--purple, #7c3aed); background: rgba(139, 92, 246, 0.12); }
 
 /* ============================================================================
- * 🎧 FILTRO PODCAST & CANÇÃO + 🤖 MODAL TUTOR IA (GEMINI / CLAUDE) — V5.7
+ * 🎧 FILTRO PODCAST & CANÇÃO + 🤖 MODAL TUTOR IA (GEMINI / CLAUDE)
  * ============================================================================ */
 .pod-filter-bar {
   display: flex;
@@ -3251,7 +3257,7 @@
   .ch-word-btn { padding: 9px 14px; font-size: 16.5px; }
 }
 
-/* ===== AJUSTE V5.7.1: TRIMMER COMPACTO + BLINDAGEM CONTRA ESMAGAMENTO ===== */
+/* ===== TRIMMER COMPACTO + BLINDAGEM CONTRA ESMAGAMENTO ===== */
 #cutDrawer.cut-drawer {
   padding: 7px 9px;
   gap: 6px;
@@ -3301,12 +3307,11 @@
   font-size: 11.5px;
 }
 
-/* Impede o cartão de foco de esmagar IPA e SRS quando o Trimmer abre */
 #viewSat .focus-card {
   flex: 1 0 auto;
 }
 
-/* ===== DIÁRIO DE CONVERSAÇÃO (MODAL + BOLETIM) — V5.7.2 ===== */
+/* ===== DIÁRIO DE CONVERSAÇÃO (MODAL + BOLETIM) ===== */
 .ai-modal-btn.diary-btn {
   width: 100%;
   background: var(--green-soft);
@@ -3385,7 +3390,7 @@
   color: var(--accent);
 }
 
-/* ===== BARRA DE CARREGAMENTO PROPORCIONAL A "CARREGANDO..." (V5.7.3) ===== */
+/* ===== BARRA DE CARREGAMENTO PROPORCIONAL A "CARREGANDO..." ===== */
 .boot-loader {
   display: inline-flex;
   flex-direction: column;
@@ -3434,4 +3439,414 @@
   min-width: 32px;
   text-align: right;
 }
-/* === FIM DO ARQUIVO cockpit_modulos.css (PARISIEN QUOTIDIEN V5.7.3) === */
+
+/* ============================================================================
+ * PARISIEN QUOTIDIEN — BLOCO DEFINITIVO DE UI (V6.0.6)
+ * 1. Estrutura base de altura total
+ * 2. Barra superior fixa global (ponta a ponta + botões padronizados)
+ * 3. Painel Deep (grade 2×3 em tela cheia + 6 bordas coloridas + anéis nítidos)
+ * 4. Exercícios (11 pílulas em grade 2×6 + 11ª larga + 11 bordas coloridas)
+ * 5. Cronograma Seg–Sáb (grade 2×3 em tela cheia + tipografia ampliada)
+ * ============================================================================ */
+
+/* --- 1. ESTRUTURA BASE DE ALTURA TOTAL --- */
+.app {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+#viewDeep.active,
+#viewCrono.active,
+#viewExercises.active {
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 1 1 auto !important;
+  min-height: calc(100dvh - 57px);
+}
+
+/* --- 2. BARRA SUPERIOR FIXA GLOBAL (PONTA A PONTA) --- */
+.cm-global-topbar {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 120 !important;
+  width: 100%;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  flex-wrap: nowrap !important;
+  flex-shrink: 0;
+  padding: 8px 10px !important;
+  background: var(--bg, var(--surface)) !important;
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+}
+
+.cm-lesson-select-compact {
+  flex: 1 1 auto !important;
+  min-width: 120px !important;
+  max-width: none !important;
+  height: 40px !important;
+  border-radius: 12px !important;
+}
+
+.cm-nav-pill {
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-2, #f1f5f9);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+  touch-action: manipulation;
+  transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.cm-nav-pill:active {
+  transform: scale(0.97);
+}
+
+.cm-nav-pill.deep {
+  border-color: rgba(99, 102, 241, 0.45);
+  background: var(--accent-soft, rgba(99, 102, 241, 0.08));
+}
+
+.cm-nav-pill.crono {
+  border-color: rgba(16, 185, 129, 0.45);
+  background: var(--green-soft, rgba(16, 185, 129, 0.08));
+}
+
+@media (max-width: 600px) {
+  .cm-global-topbar {
+    gap: 5px !important;
+    padding: 6px 8px !important;
+  }
+  .cm-nav-pill {
+    height: 36px;
+    padding: 0 9px;
+    font-size: 11.5px;
+    border-radius: 10px;
+  }
+  .cm-lesson-select-compact {
+    height: 36px !important;
+    min-width: 90px !important;
+  }
+}
+
+/* --- 3. PAINEL DEEP (GRADE 2×3 + 6 BORDAS COLORIDAS + ANÉIS NÍTIDOS) --- */
+#viewDeep .deep-body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  padding: 12px;
+}
+
+#viewDeep .deep-grid-6 {
+  flex: 1 1 auto;
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  grid-template-rows: repeat(3, minmax(150px, 1fr)) !important;
+  gap: 12px !important;
+  height: 100%;
+}
+
+#viewDeep .deep-grid-6 .hero-card {
+  height: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  align-items: flex-start !important;
+  padding: 18px !important;
+  border-radius: 16px !important;
+  border-width: 1.5px !important;
+  border-style: solid !important;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04) !important;
+  position: relative;
+}
+
+#viewDeep .deep-grid-6 .hero-head {
+  display: contents;
+}
+
+#viewDeep .deep-grid-6 .tutor-ico,
+#viewDeep .deep-grid-6 .lb-ico,
+#viewDeep .deep-grid-6 .cin-ico,
+#viewDeep .deep-grid-6 .ex-ico,
+#viewDeep .deep-grid-6 .srsg-ico,
+#viewDeep .deep-grid-6 .bol-ico {
+  order: 1;
+  font-size: 24px;
+}
+
+#viewDeep .deep-grid-6 .tutor-title {
+  order: 2;
+  margin-top: auto;
+  font-size: 16px !important;
+  font-weight: 900 !important;
+}
+
+#viewDeep .deep-grid-6 .tutor-sub {
+  order: 3;
+  font-size: 12.5px !important;
+  margin-top: 2px;
+}
+
+#viewDeep .deep-grid-6 .hero-card:nth-child(1) {
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.09), var(--surface)) !important;
+  border-color: rgba(99, 102, 241, 0.55) !important;
+}
+#viewDeep .deep-grid-6 .hero-card:nth-child(2) {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.09), var(--surface)) !important;
+  border-color: rgba(245, 158, 11, 0.55) !important;
+}
+#viewDeep .deep-grid-6 .hero-card:nth-child(3) {
+  background: linear-gradient(135deg, rgba(236, 72, 153, 0.09), var(--surface)) !important;
+  border-color: rgba(236, 72, 153, 0.55) !important;
+}
+#viewDeep .deep-grid-6 .hero-card:nth-child(4) {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.09), var(--surface)) !important;
+  border-color: rgba(16, 185, 129, 0.55) !important;
+}
+#viewDeep .deep-grid-6 .hero-card:nth-child(5) {
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.09), var(--surface)) !important;
+  border-color: rgba(168, 85, 247, 0.55) !important;
+}
+#viewDeep .deep-grid-6 .hero-card:nth-child(6) {
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.09), var(--surface)) !important;
+  border-color: rgba(14, 165, 233, 0.55) !important;
+}
+
+#viewDeep .deep-grid-6 .lb-ico,
+#viewDeep .deep-grid-6 .cin-ico {
+  width: 36px !important;
+  height: 36px !important;
+  border-radius: 10px !important;
+  color: #fff !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 18px !important;
+}
+
+#viewDeep .deep-grid-6 .lb-ico {
+  background: linear-gradient(135deg, #f59e0b, #d97706) !important;
+}
+
+#viewDeep .deep-grid-6 .cin-ico {
+  background: linear-gradient(135deg, #ec4899, #db2777) !important;
+}
+
+#viewDeep .deep-grid-6 .sat-ring {
+  position: absolute;
+  width: 38px !important;
+  height: 38px !important;
+  top: 16px !important;
+  right: 16px !important;
+}
+
+#viewDeep .deep-grid-6 .sat-ring svg {
+  width: 38px !important;
+  height: 38px !important;
+}
+
+#viewDeep .deep-grid-6 .sat-ring-txt {
+  font-size: 10.5px !important;
+  font-weight: 900 !important;
+}
+
+/* --- 4. EXERCÍCIOS (11 PÍLULAS EM GRADE 2×6 + BORDAS COLORIDAS) --- */
+#viewExercises .ex-blocks-strip:not(.collapsed) {
+  flex: 1 1 auto;
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  grid-template-rows: repeat(6, minmax(84px, 1fr)) !important;
+  gap: 10px !important;
+  padding: 12px !important;
+  align-content: stretch !important;
+}
+
+#viewExercises .ex-blocks-strip.collapsed {
+  display: none !important;
+}
+
+#viewExercises .ex-blocks-strip .blk-pill {
+  height: 100% !important;
+  min-height: 82px !important;
+  padding: 14px 16px !important;
+  border-radius: 14px !important;
+  border-width: 1.5px !important;
+  border-style: solid !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 12px !important;
+  text-align: left !important;
+  white-space: normal !important;
+}
+
+#viewExercises .ex-blocks-strip .blk-pill:last-child {
+  grid-column: 1 / -1 !important;
+}
+
+#viewExercises .ex-blocks-strip .blk-pill.locked {
+  opacity: 0.85;
+}
+
+.blk-num-badge {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--accent-soft, rgba(99, 102, 241, 0.12));
+  color: var(--accent, #4f46e5);
+  font-size: 12.5px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.blk-pill.passed .blk-num-badge {
+  background: var(--green-soft, rgba(16, 185, 129, 0.15));
+  color: var(--green, #10b981);
+}
+
+.blk-text-col {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.blk-title {
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.blk-sub {
+  font-size: 11.5px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+#viewExercises .ex-blocks-strip .blk-pill[data-b="1"] {
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.08), var(--surface)) !important;
+  border-color: rgba(99, 102, 241, 0.55) !important;
+}
+#viewExercises .ex-blocks-strip .blk-pill[data-b="1"] .blk-title { color: #4f46e5; }
+
+#viewExercises .ex-blocks-strip .blk-pill[data-b="2"] {
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.08), var(--surface)) !important;
+  border-color: rgba(14, 165, 233, 0.55) !important;
+}
+#viewExercises .ex-blocks-strip .blk-pill[data-b="2"] .blk-title { color: #0284c7; }
+
+#viewExercises .ex-blocks-strip .blk-pill[data-b="3"] {
+  background: linear-gradient(135deg, rgba(20, 184, 166, 0.08), var(--surface)) !important;
+  border-color: rgba(20, 184, 166, 0.55) !important;
+}
+#viewExercises .ex-blocks-strip .blk-pill[data-b="3"] .blk-title { color: #0d9488; }
+
+#viewExercises .ex-blocks-strip .blk-pill[data-b="4"] {
+  background: linear-gradient(135deg, rgba(236, 72, 153, 0.08), var(--surface)) !important;
+  border-color: rgba(236, 72, 153, 0.55) !important;
+}
+#viewExercises .ex-blocks-strip .blk-pill[data-b="4"] .blk-title { color: #db2777; }
+
+#viewExercises .ex-blocks-strip .blk-pill[data-b="5"] {
+  background: linear-gradient(135deg, rgba(249, 115, 22, 0.08), var(--surface)) !important;
+  border-color: rgba(249, 115, 22, 0.55) !important;
+}
+#viewExercises .ex-blocks-strip .blk-pill[data-b="5"] .blk-title { color: #ea580c; }
+
+#viewExercises .ex-blocks-strip .blk-pill[data-b="6"] {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.08), var(--surface)) !important;
+  border-color: rgba(16, 185, 129, 0.55) !important;
+}
+#viewExercises .ex-blocks-strip .blk-pill[data-b="6"] .blk-title { color: #059669; }
+
+#viewExercises .ex-blocks-strip .blk-pill[data-b="7"] {
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.08), var(--surface)) !important;
+  border-color: rgba(139, 92, 246, 0.55) !important;
+}
+#viewExercises .ex-blocks-strip .blk-pill[data-b="7"] .blk-title { color: #7c3aed; }
+
+/* --- 5. CRONOGRAMA SEG–SÁB (GRADE 2×3 + TIPOGRAFIA AMPLIADA) --- */
+#viewCrono .crono-body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+}
+
+#viewCrono .crono-grid-pairs {
+  flex: 1 1 auto;
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  grid-template-rows: repeat(3, minmax(130px, 1fr)) !important;
+  gap: 12px !important;
+  height: 100%;
+}
+
+#viewCrono .crono-grid-pairs .crono-card {
+  height: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+  padding: 22px 24px !important;
+  border-radius: 16px !important;
+  gap: 16px !important;
+}
+
+#viewCrono .crono-check {
+  width: 30px !important;
+  height: 30px !important;
+  min-width: 30px !important;
+  border-radius: 9px !important;
+  font-size: 16px !important;
+}
+
+#viewCrono .crono-day-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+#viewCrono .crono-day {
+  font-size: clamp(18px, 2.2vw, 23px) !important;
+  font-weight: 900 !important;
+  line-height: 1.2;
+}
+
+#viewCrono .crono-tag {
+  font-size: clamp(12px, 1.4vw, 14px) !important;
+  padding: 4px 10px !important;
+  font-weight: 800 !important;
+}
+
+#viewCrono .crono-desc {
+  font-size: clamp(14.5px, 1.8vw, 17.5px) !important;
+  line-height: 1.55 !important;
+  color: var(--text) !important;
+  opacity: 0.85;
+}
+
+@media (max-width: 480px) {
+  #viewCrono .crono-grid-pairs {
+    grid-template-columns: 1fr !important;
+    grid-template-rows: repeat(6, minmax(96px, 1fr)) !important;
+  }
+}
+/* === FIM DO ARQUIVO cockpit_modulos.css (PARISIEN QUOTIDIEN V6.0.6) === */

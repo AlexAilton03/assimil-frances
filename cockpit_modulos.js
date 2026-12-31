@@ -1,25 +1,23 @@
 /* ============================================================================
- * COCKPIT MODULOS JS — PARISIEN QUOTIDIEN (V5.7)
- * - White-label + CEFR A0→A1
- * - Anéis circulares de progresso na Saturação (Exercícios, Podcast, Cinema, SRS)
+ * COCKPIT MODULOS JS — PARISIEN QUOTIDIEN (V6.0.6)
+ * - White-label + CEFR A0→A1 + Integração Painel Deep & Cronograma
+ * - Anéis circulares de progresso na Saturação/Deep (Exercícios, Podcast, Cinema, SRS)
  * - Modal Tutor IA (sobe primeiro + Prompt Nativo FR + Abrir Gemini / Abrir Claude)
- * - Blocos 1–5: 5 mecânicas interativas independentes da planilha (5 itens/bloco)
- *   com trava gamificada (🔒 ≥ 85%) salva localmente no aparelho +
- *   Bloco 4 (Memória Auditiva) sem punição por erros (100% para liberar Bloco 5)
+ * - Blocos 1–5: 10 exercícios em TODOS os blocos (inclusive Bloco 4: 10 pares)
+ *   com trava gamificada (🔒 ≥ 85%) salva localmente no aparelho
  * - Bloco 6: Leitura Editorial (cache local, vertical FR/PT, holofote duplo, 🔁)
  * - Bloco 7: Gramática Editorial (sub-abas Explicação + Praticar tira-gosto)
  * - Pílula 9: ✍️ Treino Gramática (10 questões dinâmicas e renováveis)
  * - Pílula 10: 🔁 Padrões & Looping (2 frases da lição × 5 = 10 com looping)
  * - Pílula 11: 🔤 Pílula de Verbos (2 verbos × 4 tempos, 0.85x/1.0x, looping unificado)
- * - Barra automática de 10s (com pausa) pós-resposta nos Blocos 1,2,3,5,7 e Treino
- * - Som "pim" reforçado + Efeito Festa Colorida (estrelinhas + confetes/balões)
  * - Bloco 8: 🎮 Desafio Interativo (8 mecânicas)
- * - SRS Geral em modo Flashcard (Active Recall + 5 legendas curtas) + Boletim Geral
+ * - SRS Geral em modo Flashcard + Frases do Cinema com cor e pílula da categoria
  * ============================================================================ */
 
 const CM_STATE = {
   lastTutorPrompt: '',
   exBlock: 1,
+  exListOpen: true,
   readingCache: {},
   readingSpot: true,
   readingShowPt: true,
@@ -54,7 +52,7 @@ const CM_STATE = {
   verbsLoopTenseId: '',
   verbsPlayingKey: '',
 
-  // SRS Geral (Modo Flashcard)
+  // SRS Geral (Modo Flashcard + Cinema)
   srsGlobalFilter: 'due',
   srsFcIdx: 0,
   srsFcRevealed: false,
@@ -63,12 +61,12 @@ const CM_STATE = {
   boletimTab: 'macro',
   boletimSelectedBlock: 1,
 
-  // Blocos 1–5 Interativos (Locais, sem planilha)
-  b1: null, // Bate-Bola Auditivo (V/F)
-  b2: null, // Radar de Ouvido (A/B/C)
-  b3: null, // Fatiar a Fala (Sem espaços)
-  b4: null, // Memória Auditiva (Áudio ↔ PT)
-  b5: null, // Eco & Pronúncia (Shadowing)
+  // Blocos 1–5 Interativos (10 itens cada)
+  b1: null,
+  b2: null,
+  b3: null,
+  b4: null,
+  b5: null,
   b5Rec: null,
   b5Listening: false,
 
@@ -122,6 +120,33 @@ const CM_FX = {
   lastX: null,
   lastY: null
 };
+
+/* ===== AUXILIAR: GARANTIR 10 EXERCÍCIOS MESMO EM LIÇÕES CURTAS ===== */
+function cm_buildPoolOfN(lesson, filterFn, targetCount) {
+  const own = (lesson && Array.isArray(lesson.phrases) ? lesson.phrases : []).filter(filterFn);
+  const picked = cm_shuffleArray(own);
+  if (picked.length >= targetCount) return picked.slice(0, targetCount);
+
+  // Completa com frases de outras lições carregadas para evitar repetição
+  const extras = [];
+  (STATE.lessons || []).forEach(other => {
+    if (lesson && other.code === lesson.code) return;
+    (other.phrases || []).forEach(p => {
+      if (filterFn(p)) extras.push(p);
+    });
+  });
+  const extraShuffled = cm_shuffleArray(extras);
+  for (let i = 0; i < extraShuffled.length && picked.length < targetCount; i++) {
+    picked.push(extraShuffled[i]);
+  }
+  // Se ainda faltar (ex.: só 1 lição carregada), cicla as da própria lição
+  let k = 0;
+  while (picked.length < targetCount && own.length > 0) {
+    picked.push(own[k % own.length]);
+    k++;
+  }
+  return picked.slice(0, targetCount);
+}
 
 /* ===== MOTOR VISUAL FESTA COLORIDA (ESTRELINHAS + BALÕES + CONFETES) ===== */
 function cm_ensureFxLayer() {
@@ -232,7 +257,7 @@ function cm_fxCelebrateBlock() {
   } catch (e) {}
 }
 
-/* ===== MOTOR DA BARRINHA AUTOMÁTICA DE 10 SEGUNDOS (V5.4+) ===== */
+/* ===== MOTOR DA BARRINHA AUTOMÁTICA DE 10 SEGUNDOS ===== */
 function cm_clearAutoNext() {
   if (CM_AUTO_NEXT.timer) {
     clearInterval(CM_AUTO_NEXT.timer);
@@ -350,10 +375,8 @@ function cm_updateSatRings() {
   const l = typeof currentLesson === 'function' ? currentLesson() : null;
   const code = l ? l.code : 'L001';
 
-  // 1. Card Exercícios (independente por lição)
   cm_setCardRing(document.getElementById('cardExercicios'), cm_calcExercisesPct(code), '#10b981');
 
-  // 2. Card SRS Geral (em dia = 100% ✓)
   let srsTotal = 0;
   let srsDue = 0;
   (STATE.lessons || []).forEach(les => (les.phrases || []).forEach(p => {
@@ -362,10 +385,14 @@ function cm_updateSatRings() {
       if (typeof isPhraseSrsDue === 'function' && isPhraseSrsDue(p)) srsDue++;
     }
   }));
+  const cinItems = typeof getCinemaSrsItems === 'function' ? getCinemaSrsItems() : [];
+  cinItems.forEach(c => {
+    srsTotal++;
+    if ((Number(c.srs) || 1) <= 3) srsDue++;
+  });
   const srsPct = srsDue === 0 ? 100 : (srsTotal > 0 ? Math.max(5, Math.round(((srsTotal - srsDue) / srsTotal) * 100)) : 0);
   cm_setCardRing(document.getElementById('cardSrsGeral'), srsPct, '#8b5cf6');
 
-  // 3 & 4. Podcast & Canção e Cinema (independente por lição)
   const podCard = document.querySelector('#viewSat [onclick*="openLadoB"], #viewSat .lb-banner, #cardLadoB');
   const cinCard = document.querySelector('#viewSat [onclick*="openCinema"], #viewSat .cin-banner, #cardCinema');
   const items = (STATE && Array.isArray(STATE.ladoBItems)) ? STATE.ladoBItems : [];
@@ -387,6 +414,8 @@ function cm_updateSatRings() {
     const cinPct = (matchItem && matchItem.videoId && matchItem.videoWatched) ? 100 : 0;
     cm_setCardRing(cinCard, cinPct, '#ec4899');
   }
+
+  if (typeof renderDeepView === 'function') renderDeepView();
 }
 
 (function cm_bootstrap() {
@@ -405,7 +434,7 @@ function cm_updateSatRings() {
     heroGrid.insertAdjacentHTML('beforeend',
       '<div id="cardExercicios" class="hero-card ex-banner" onclick="cm_openExercisesView()">' +
         '<div class="hero-head"><div class="ex-ico">🎯</div><div class="tutor-title">Exercícios</div></div>' +
-        '<div class="tutor-sub">Blocos + Desafio</div>' +
+        '<div class="tutor-sub">11 pílulas • 10q</div>' +
       '</div>' +
       '<div id="cardSrsGeral" class="hero-card srsg-banner" onclick="cm_openSrsGlobalView()">' +
         '<div class="hero-head"><div class="srsg-ico">🧠</div><div class="tutor-title">SRS Geral</div></div>' +
@@ -423,25 +452,25 @@ function cm_updateSatRings() {
     appEl.insertAdjacentHTML('beforeend',
       '<div id="viewExercises" class="view">' +
         '<div class="tutor-top">' +
-          '<button class="t-back" onclick="cm_returnHome()">← Saturação</button>' +
+          '<button class="t-back" id="btnExBack" onclick="cm_handleExBack()">← Deep</button>' +
           '<div class="ex-head-title" id="exHeadTitle">🎯 Exercícios</div>' +
           '<div style="display:flex;gap:5px;">' +
-            '<button class="t-back" id="btnExReset" onclick="cm_resetLocalBlocks()" title="Zerar progresso local dos Blocos 1–5">🔄 Zerar</button>' +
+            '<button class="t-back" id="btnExReset" onclick="cm_resetLocalBlocks()" title="Zerar progresso local dos Blocos 1–5">🔄</button>' +
             '<button class="t-back cm-theme-ico" onclick="toggleTheme()">☀️</button>' +
           '</div>' +
         '</div>' +
         '<div class="ex-blocks-strip" id="exBlocksStrip">' +
-          '<button class="blk-pill active" data-b="1" onclick="cm_selectExBlock(1)">Bloco 1 • ⚡ V/F</button>' +
-          '<button class="blk-pill" data-b="2" onclick="cm_selectExBlock(2)">Bloco 2 • 🎯 Radar</button>' +
-          '<button class="blk-pill" data-b="3" onclick="cm_selectExBlock(3)">Bloco 3 • ✂️ Fatiar</button>' +
-          '<button class="blk-pill" data-b="4" onclick="cm_selectExBlock(4)">Bloco 4 • 🃏 Memória</button>' +
-          '<button class="blk-pill" data-b="5" onclick="cm_selectExBlock(5)">Bloco 5 • 🗣️ Eco</button>' +
-          '<button class="blk-pill" data-b="6" onclick="cm_selectExBlock(6)">Bloco 6 • 📖 Leitura</button>' +
-          '<button class="blk-pill" data-b="7" onclick="cm_selectExBlock(7)">Bloco 7 • 📘 Gramática</button>' +
-          '<button class="blk-pill drill-pill" data-b="9" onclick="cm_selectExBlock(9)">✍️ Treino Gramática</button>' +
-          '<button class="blk-pill verbs-pill" data-b="11" onclick="cm_selectExBlock(11)">🔤 Pílula de Verbos</button>' +
-          '<button class="blk-pill pattern-pill" data-b="10" onclick="cm_selectExBlock(10)">🔁 Padrões & Looping</button>' +
-          '<button class="blk-pill challenge-pill" data-b="8" onclick="cm_selectExBlock(8)">🎮 Desafio Interativo</button>' +
+          '<button class="blk-pill active" data-b="1" onclick="cm_selectExBlock(1)"></button>' +
+          '<button class="blk-pill" data-b="2" onclick="cm_selectExBlock(2)"></button>' +
+          '<button class="blk-pill" data-b="3" onclick="cm_selectExBlock(3)"></button>' +
+          '<button class="blk-pill" data-b="4" onclick="cm_selectExBlock(4)"></button>' +
+          '<button class="blk-pill" data-b="5" onclick="cm_selectExBlock(5)"></button>' +
+          '<button class="blk-pill" data-b="6" onclick="cm_selectExBlock(6)"></button>' +
+          '<button class="blk-pill" data-b="7" onclick="cm_selectExBlock(7)"></button>' +
+          '<button class="blk-pill drill-pill" data-b="9" onclick="cm_selectExBlock(9)"></button>' +
+          '<button class="blk-pill verbs-pill" data-b="11" onclick="cm_selectExBlock(11)"></button>' +
+          '<button class="blk-pill pattern-pill" data-b="10" onclick="cm_selectExBlock(10)"></button>' +
+          '<button class="blk-pill challenge-pill" data-b="8" onclick="cm_selectExBlock(8)"></button>' +
         '</div>' +
         '<div id="exBody" class="ex-body"></div>' +
       '</div>' +
@@ -492,15 +521,6 @@ function cm_updateSatRings() {
     );
   }
 
-  const origHideAll = window.hideAllViews;
-  window.hideAllViews = function() {
-    if (typeof origHideAll === 'function') origHideAll();
-    ['viewExercises', 'viewSrsGlobal', 'viewBoletim'].forEach(id => {
-      const el = document.getElementById(id);
-      if (el) el.classList.remove('active');
-    });
-  };
-
   const origSyncTheme = window.syncThemeIcons;
   window.syncThemeIcons = function() {
     if (typeof origSyncTheme === 'function') origSyncTheme();
@@ -517,9 +537,12 @@ function cm_updateSatRings() {
   };
 
   window.openTutorView = cm_launchTutorGemini;
+  window.cm_openExercises = cm_openExercisesView;
+  window.cm_openSrsGeral = cm_openSrsGlobalView;
+  window.cm_openBoletim = cm_openBoletimView;
 })();
 
-/* ===== PROGRESSO LOCAL GAMIFICADO (BLOCOS 1–5, SEM PLANILHA) ===== */
+/* ===== PROGRESSO LOCAL GAMIFICADO (BLOCOS 1–5) ===== */
 function cm_getLocalProgKey(code) {
   return 'cm_v5_prog_fr_' + (code || 'L001');
 }
@@ -560,13 +583,14 @@ function cm_resetLocalBlocks() {
   localStorage.removeItem(cm_getLocalProgKey(code));
   CM_STATE.b1 = CM_STATE.b2 = CM_STATE.b3 = CM_STATE.b4 = CM_STATE.b5 = null;
   CM_STATE.exBlock = 1;
+  CM_STATE.exListOpen = true;
+  cm_syncExLayout();
   cm_renderExStrip();
   cm_updateSatRings();
-  cm_loadCurrentExBlock(true);
   showToast('🔄 Blocos 1–5 de ' + code + ' zerados!');
 }
 
-/* ===== MEIO-TERMO TABLET (BARRA 1–5 + HISTÓRICO COMPACTO DA RODADA) ===== */
+/* ===== BARRA 1–10 + HISTÓRICO COMPACTO DA RODADA ===== */
 function cm_renderRoundDots(items, activeIdx, onTapExpr) {
   return (
     '<div class="b-dots-bar">' +
@@ -613,7 +637,7 @@ function cm_renderRoundHistory(stateObj, getLabelFn) {
   );
 }
 
-/* ===== UTILITÁRIOS DE SOM ("PIM" REFORÇADO + ESTRELINHAS), ÁUDIO E FALA ===== */
+/* ===== UTILITÁRIOS DE SOM, ÁUDIO E FALA ===== */
 function cm_playFxTone(ok) {
   if (ok) cm_fxBurstOk();
   try {
@@ -1016,7 +1040,14 @@ function cm_launchTutorGemini() {
     '5. Encerramento e Feedback: Assim que eu escrever ou disser "fim", encerre o roleplay, mude para o português e me entregue um feedback objetivo contendo:\n' +
     '   - O que eu acertei bem;\n' +
     '   - Os erros que cometi (com a forma correta e natural em francês);\n' +
-    '   - Uma nota rápida de fluidez na lição.\n\n' +
+    '   - Uma nota de 0 a 10 para a minha fluidez na lição.\n' +
+    '   - Ao final, inclua exatamente este bloco de resumo para eu salvar no meu diário:\n' +
+    '[DIARIO]\n' +
+    'Nota: X.X/10\n' +
+    'Acertos: resumo curto\n' +
+    'Erros: resumo curto\n' +
+    'Foco: principal ponto de melhoria\n' +
+    '[/DIARIO]\n\n' +
     'Comece agora iniciando a cena com a primeira fala/pergunta em francês, curta e direta.';
 
   CM_STATE.lastTutorPrompt = prompt;
@@ -1027,7 +1058,7 @@ function cm_launchTutorGemini() {
   const msgEl = document.getElementById('tutorPromptMsg');
   if (msgEl) {
     msgEl.innerHTML =
-      'Prompt nativo da <b>' + escapeHtml(l.code) + '</b> (' + l.phrases.length + ' frases) pronto na área de transferência. Escolha sua IA abaixo e cole para começar o bate-bola.';
+      'Prompt nativo da <b>' + escapeHtml(l.code) + '</b> (' + l.phrases.length + ' frases) copiado com bloco <b>[DIARIO]</b>. Escolha sua IA abaixo e, ao terminar, volte e toque em <b>Registrar Feedback</b>.';
   }
   const modal = document.getElementById('tutorLaunchModal');
   if (modal) modal.style.display = 'flex';
@@ -1081,7 +1112,7 @@ function cm_saveVerbsLocalCache(code, data) {
   } catch (e) {}
 }
 
-/* ===== CARD 4: EXERCÍCIOS (BLOCOS 1–5 + 6 LEITURA + 7 GRAMÁTICA + 9 TREINO + 11 VERBOS + 10 PADRÕES + 8 DESAFIO) ===== */
+/* ===== CARD 4: EXERCÍCIOS (11 PÍLULAS EM GRADE 2×6 + 10 EXERCÍCIOS POR BLOCO) ===== */
 function cm_isExBlockUnlocked(b) {
   if (b === 1 || b === 7 || b === 8 || b === 9 || b === 10 || b === 11) return true;
   const l = currentLesson(), code = l ? l.code : 'L001';
@@ -1092,6 +1123,27 @@ function cm_isExBlockUnlocked(b) {
   return true;
 }
 
+function cm_syncExLayout() {
+  const strip = document.getElementById('exBlocksStrip');
+  const body = document.getElementById('exBody');
+  const backBtn = document.getElementById('btnExBack');
+  if (strip) strip.classList.toggle('collapsed', !CM_STATE.exListOpen);
+  if (body) body.style.display = CM_STATE.exListOpen ? 'none' : '';
+  if (backBtn) backBtn.textContent = CM_STATE.exListOpen ? '← Deep' : '← Pílulas';
+}
+
+function cm_handleExBack() {
+  cm_stopReadingAudio();
+  if (!CM_STATE.exListOpen) {
+    CM_STATE.exListOpen = true;
+    cm_syncExLayout();
+    cm_renderExStrip();
+    return;
+  }
+  if (typeof openDeepView === 'function') openDeepView();
+  else cm_returnHome();
+}
+
 function cm_openExercisesView() {
   stopAudio(); pauseLadoBAudio(); clearCinemaPlayer(); startSessionRec(false);
   hideAllViews();
@@ -1099,15 +1151,16 @@ function cm_openExercisesView() {
   const l = currentLesson();
   document.getElementById('exHeadTitle').textContent = '🎯 Exercícios • ' + (l ? l.code : 'L001');
   if (!cm_isExBlockUnlocked(CM_STATE.exBlock)) CM_STATE.exBlock = 1;
+  CM_STATE.exListOpen = true;
+  cm_syncExLayout();
   cm_renderExStrip();
-  cm_loadCurrentExBlock(false);
 }
 
 function cm_selectExBlock(b) {
   if (!cm_isExBlockUnlocked(b)) {
     cm_playFxTone(false);
     if (b === 5) {
-      showToast('🔒 Bloqueado! Complete todos os pares do Bloco 4 (Memória) para desbloquear o Bloco 5.');
+      showToast('🔒 Bloqueado! Complete todos os 10 pares do Bloco 4 (Memória) para desbloquear o Bloco 5.');
     } else {
       showToast('🔒 Bloqueado! Faça ≥ 85% no Bloco ' + (b - 1) + ' para desbloquear o Bloco ' + b + '.');
     }
@@ -1115,6 +1168,8 @@ function cm_selectExBlock(b) {
   }
   cm_stopReadingAudio();
   CM_STATE.exBlock = b;
+  CM_STATE.exListOpen = false;
+  cm_syncExLayout();
   cm_renderExStrip();
   cm_loadCurrentExBlock(false);
 }
@@ -1122,33 +1177,34 @@ function cm_selectExBlock(b) {
 function cm_renderExStrip() {
   const l = currentLesson(), code = l ? l.code : 'L001';
   const prog = cm_getLocalProgress(code);
-  const names = {
-    1: 'Bloco 1 • ⚡ V/F',
-    2: 'Bloco 2 • 🎯 Radar',
-    3: 'Bloco 3 • ✂️ Fatiar',
-    4: 'Bloco 4 • 🃏 Memória',
-    5: 'Bloco 5 • 🗣️ Eco',
-    6: 'Bloco 6 • 📖 Leitura',
-    7: 'Bloco 7 • 📘 Gramática',
-    9: '✍️ Treino Gramática',
-    11: '🔤 Pílula de Verbos',
-    10: '🔁 Padrões & Looping',
-    8: '🎮 Desafio Interativo'
+  const meta = {
+    1:  { n: 1,  title: 'Bate-Bola Auditivo (V/F)', sub: '10q • Reflexo auditivo' },
+    2:  { n: 2,  title: 'Radar de Ouvido',          sub: '10q • Palavra-alvo no áudio' },
+    3:  { n: 3,  title: 'Fatiar a Fala',            sub: '10q • Separar frase grudada' },
+    4:  { n: 4,  title: 'Memória Auditiva',         sub: '10 pares • Áudio ↔ PT' },
+    5:  { n: 5,  title: 'Eco & Pronúncia',          sub: '10q • Shadowing FR-FR' },
+    6:  { n: 6,  title: 'Leitura Editorial',        sub: 'FR/PT • Holofote duplo' },
+    7:  { n: 7,  title: 'Gramática & Raio-X',       sub: 'Explicação + Praticar' },
+    9:  { n: 8,  title: 'Treino Gramática',         sub: 'Bateria intensiva (10q)' },
+    11: { n: 9,  title: 'Pílula de Verbos',         sub: '2 verbos × 4 tempos FR' },
+    10: { n: 10, title: 'Padrões & Looping',        sub: '2 frases × 5 variações' },
+    8:  { n: 11, title: 'Desafio Interativo',       sub: '8 mecânicas com áudio real' }
   };
   document.querySelectorAll('#exBlocksStrip .blk-pill').forEach(btn => {
     const b = Number(btn.dataset.b);
+    const info = meta[b] || { n: b, title: 'Pílula ' + b, sub: '' };
     const unlocked = cm_isExBlockUnlocked(b);
     const passed = b <= 5 && Boolean(prog[b] && prog[b].passed);
-    btn.classList.toggle('active', b === CM_STATE.exBlock);
+    btn.classList.toggle('active', b === CM_STATE.exBlock && !CM_STATE.exListOpen);
     btn.classList.toggle('locked', !unlocked);
     btn.classList.toggle('passed', passed);
-    if (b <= 5) {
-      btn.textContent = names[b] + (passed ? ' ✓' : (!unlocked ? ' 🔒' : ''));
-    } else if (b === 6) {
-      btn.textContent = names[6] + (!unlocked ? ' 🔒' : '');
-    } else {
-      btn.textContent = names[b];
-    }
+    const statusTxt = passed ? '✓ Concluído' : (!unlocked ? '🔒 ≥85%' : '▶ Abrir');
+    btn.innerHTML =
+      '<span class="blk-num-badge">' + (passed ? '✓' : info.n) + '</span>' +
+      '<div class="blk-text-col">' +
+        '<div class="blk-title">' + info.title + '</div>' +
+        '<div class="blk-sub">' + info.sub + ' • ' + statusTxt + '</div>' +
+      '</div>';
   });
 }
 
@@ -1491,24 +1547,22 @@ function cm_renderVerbsPill(d, code) {
       '</div>' +
     '</div>';
 }
+
 /* ============================================================================
- * BLOCO 1 • ⚡ BATE-BOLA AUDITIVO (VERDADEIRO OU FALSO — 5 EXERCÍCIOS)
+ * BLOCO 1 • ⚡ BATE-BOLA AUDITIVO (VERDADEIRO OU FALSO — 10 EXERCÍCIOS)
  * ============================================================================ */
 function cm_initBlock1(l) {
-  const valid = (l.phrases || []).filter(p => getTargetText(p) && p.pt && p.pt !== '—');
-  const pool = cm_shuffleArray(valid);
-  const count = Math.min(5, pool.length);
-  const items = [];
-  for (let i = 0; i < count; i++) {
-    const p = pool[i];
-    const isTrue = valid.length < 2 ? true : (Math.random() < 0.5);
+  const pool = cm_buildPoolOfN(l, p => getTargetText(p) && p.pt && p.pt !== '—', 10);
+  const allValid = cm_buildPoolOfN(l, p => getTargetText(p) && p.pt && p.pt !== '—', 20);
+  const items = pool.map(p => {
+    const isTrue = allValid.length < 2 ? true : (Math.random() < 0.5);
     let shownPt = p.pt;
     if (!isTrue) {
-      const others = valid.filter(x => x.row !== p.row && x.pt !== p.pt);
+      const others = allValid.filter(x => x.pt !== p.pt);
       if (others.length) shownPt = others[Math.floor(Math.random() * others.length)].pt;
     }
-    items.push({ phrase: p, shownPt: shownPt, isTrue: shownPt === p.pt, chosen: null, ok: false });
-  }
+    return { phrase: p, shownPt: shownPt, isTrue: shownPt === p.pt, chosen: null, ok: false };
+  });
   CM_STATE.b1 = { code: l.code, items: items, idx: 0, finished: false };
 }
 
@@ -1534,9 +1588,9 @@ function cm_renderBlock1(l, forceNew) {
       '<div class="ch-card">' +
         '<div class="ch-head"><div><span class="ed-kicker">⚡ BLOCO 1 CONCLUÍDO • ' + escapeHtml(l.code) + '</span><div class="ed-title">Resultado: ' + hits + '/' + total + ' (' + pct + '%)</div></div>' +
         '<span class="chip ' + (passed ? 'done-tag' : '') + '">' + (passed ? '🔓 Bloco 2 Liberado!' : '🔒 Meta ≥ 85%') + '</span></div>' +
-        '<div class="ex-exp">' + (passed ? 'Excelente reflexo auditivo! Você já pode avançar para o Bloco 2 ou sortear uma nova rodada.' : 'Quase lá! Faça pelo menos 85% (5/5) para destravar o Bloco 2.') + '</div>' +
+        '<div class="ex-exp">' + (passed ? 'Excelente reflexo auditivo! Você já pode avançar para o Bloco 2 ou sortear uma nova rodada.' : 'Quase lá! Faça pelo menos 85% (9/10) para destravar o Bloco 2.') + '</div>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
-          '<button class="ed-btn" onclick="cm_renderBlock1(currentLesson(), true)">🔀 Nova rodada (5)</button>' +
+          '<button class="ed-btn" onclick="cm_renderBlock1(currentLesson(), true)">🔀 Nova rodada (10)</button>' +
           (passed ? '<button class="ed-btn primary" onclick="cm_selectExBlock(2)">➡️ Ir para Bloco 2</button>' : '') +
         '</div>' +
       '</div>';
@@ -1608,22 +1662,19 @@ function cm_b1Next() {
 }
 
 /* ============================================================================
- * BLOCO 2 • 🎯 RADAR DE OUVIDO (QUAL ÁUDIO TEM A PALAVRA? — 5 EXERCÍCIOS)
+ * BLOCO 2 • 🎯 RADAR DE OUVIDO (QUAL ÁUDIO TEM A PALAVRA? — 10 EXERCÍCIOS)
  * ============================================================================ */
 function cm_initBlock2(l) {
-  const valid = (l.phrases || []).filter(p => getTargetText(p));
-  const pool = cm_shuffleArray(valid);
-  const count = Math.min(5, pool.length);
-  const items = [];
-  for (let i = 0; i < count; i++) {
-    const target = pool[i];
+  const pool = cm_buildPoolOfN(l, p => Boolean(getTargetText(p)), 10);
+  const allValid = cm_buildPoolOfN(l, p => Boolean(getTargetText(p)), 20);
+  const items = pool.map(target => {
     const words = (getTargetText(target).match(/[A-Za-zÀ-ÿœŒæÆ'-]{3,}/g) || []);
     const sorted = words.slice().sort((a, b) => b.length - a.length);
     const keyword = sorted.length ? sorted[Math.floor(Math.random() * Math.min(3, sorted.length))] : getTargetText(target);
-    const others = cm_shuffleArray(valid.filter(p => p.row !== target.row && getTargetText(p).toLowerCase().indexOf(keyword.toLowerCase()) === -1)).slice(0, 2);
+    const others = cm_shuffleArray(allValid.filter(p => p.row !== target.row && getTargetText(p).toLowerCase().indexOf(keyword.toLowerCase()) === -1)).slice(0, 2);
     const opts = cm_shuffleArray([target].concat(others));
-    items.push({ target: target, keyword: keyword, opts: opts, chosenIdx: -1, ok: false });
-  }
+    return { target: target, keyword: keyword, opts: opts, chosenIdx: -1, ok: false };
+  });
   CM_STATE.b2 = { code: l.code, items: items, idx: 0, finished: false };
 }
 
@@ -1650,9 +1701,9 @@ function cm_renderBlock2(l, forceNew) {
       '<div class="ch-card">' +
         '<div class="ch-head"><div><span class="ed-kicker">🎯 BLOCO 2 CONCLUÍDO • ' + escapeHtml(l.code) + '</span><div class="ed-title">Resultado: ' + hits + '/' + total + ' (' + pct + '%)</div></div>' +
         '<span class="chip ' + (passed ? 'done-tag' : '') + '">' + (passed ? '🔓 Bloco 3 Liberado!' : '🔒 Meta ≥ 85%') + '</span></div>' +
-        '<div class="ex-exp">' + (passed ? 'Ouvido cirúrgico! Bloco 3 (Fatiar a Fala) liberado.' : 'Faça pelo menos 85% (5/5) para destravar o Bloco 3.') + '</div>' +
+        '<div class="ex-exp">' + (passed ? 'Ouvido cirúrgico! Bloco 3 (Fatiar a Fala) liberado.' : 'Faça pelo menos 85% (9/10) para destravar o Bloco 3.') + '</div>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
-          '<button class="ed-btn" onclick="cm_renderBlock2(currentLesson(), true)">🔀 Nova rodada (5)</button>' +
+          '<button class="ed-btn" onclick="cm_renderBlock2(currentLesson(), true)">🔀 Nova rodada (10)</button>' +
           (passed ? '<button class="ed-btn primary" onclick="cm_selectExBlock(3)">➡️ Ir para Bloco 3</button>' : '') +
         '</div>' +
       '</div>';
@@ -1724,18 +1775,14 @@ function cm_b2Next() {
 }
 
 /* ============================================================================
- * BLOCO 3 • ✂️ FATIAR A FALA (SEM ESPAÇOS E SEM PEGADINHA DE PONTUAÇÃO — 5 ITENS)
+ * BLOCO 3 • ✂️ FATIAR A FALA (10 EXERCÍCIOS)
  * ============================================================================ */
 function cm_initBlock3(l) {
-  const valid = (l.phrases || []).filter(p => {
+  const pool = cm_buildPoolOfN(l, p => {
     const clean = getTargetText(p).replace(/[.,!?;:«»„“"()–—]/g, ' ').replace(/\s+/g, ' ').trim();
     return clean.split(' ').length >= 2;
-  });
-  const pool = cm_shuffleArray(valid);
-  const count = Math.min(5, pool.length);
-  const items = [];
-  for (let i = 0; i < count; i++) {
-    const p = pool[i];
+  }, 10);
+  const items = pool.map(p => {
     const clean = getTargetText(p).replace(/[.,!?;:«»„“"()–—]/g, ' ').replace(/\s+/g, ' ').trim();
     const words = clean.split(' ').filter(Boolean);
     const glued = words.join('');
@@ -1745,8 +1792,8 @@ function cm_initBlock3(l) {
       pos += words[w].length;
       targetCuts.push(pos);
     }
-    items.push({ phrase: p, glued: glued, targetCuts: targetCuts, userCuts: [], checked: false, ok: false });
-  }
+    return { phrase: p, glued: glued, targetCuts: targetCuts, userCuts: [], checked: false, ok: false };
+  });
   CM_STATE.b3 = { code: l.code, items: items, idx: 0, finished: false };
 }
 
@@ -1771,9 +1818,9 @@ function cm_renderBlock3(l, forceNew) {
       '<div class="ch-card">' +
         '<div class="ch-head"><div><span class="ed-kicker">✂️ BLOCO 3 CONCLUÍDO • ' + escapeHtml(l.code) + '</span><div class="ed-title">Resultado: ' + hits + '/' + total + ' (' + pct + '%)</div></div>' +
         '<span class="chip ' + (passed ? 'done-tag' : '') + '">' + (passed ? '🔓 Bloco 4 Liberado!' : '🔒 Meta ≥ 85%') + '</span></div>' +
-        '<div class="ex-exp">' + (passed ? 'Cortes perfeitos! Bloco 4 (Memória Auditiva) liberado.' : 'Faça pelo menos 85% (5/5) para destravar o Bloco 4.') + '</div>' +
+        '<div class="ex-exp">' + (passed ? 'Cortes perfeitos! Bloco 4 (Memória Auditiva — 10 pares) liberado.' : 'Faça pelo menos 85% (9/10) para destravar o Bloco 4.') + '</div>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
-          '<button class="ed-btn" onclick="cm_renderBlock3(currentLesson(), true)">🔀 Nova rodada (5)</button>' +
+          '<button class="ed-btn" onclick="cm_renderBlock3(currentLesson(), true)">🔀 Nova rodada (10)</button>' +
           (passed ? '<button class="ed-btn primary" onclick="cm_selectExBlock(4)">➡️ Ir para Bloco 4</button>' : '') +
         '</div>' +
       '</div>';
@@ -1856,12 +1903,10 @@ function cm_b3Next() {
 }
 
 /* ============================================================================
- * BLOCO 4 • 🃏 MEMÓRIA AUDITIVA (5 PARES = 10 CARTAS: ÁUDIO ↔ PT)
- * Livre da regra de 85%: só libera o Bloco 5 ao alinhar TODOS os pares.
+ * BLOCO 4 • 🃏 MEMÓRIA AUDITIVA (10 PARES = 20 CARTAS: ÁUDIO ↔ PT)
  * ============================================================================ */
 function cm_initBlock4(l) {
-  const valid = (l.phrases || []).filter(p => getTargetText(p) && p.pt && p.pt !== '—');
-  const chosen = cm_shuffleArray(valid).slice(0, Math.min(5, valid.length));
+  const chosen = cm_buildPoolOfN(l, p => getTargetText(p) && p.pt && p.pt !== '—', 10);
   const cards = [];
   chosen.forEach((p, idx) => {
     cards.push({ uid: 'a_' + idx, pairId: idx, kind: 'audio', label: '🔊 Áudio #' + (idx + 1), phrase: p });
@@ -1891,7 +1936,7 @@ function cm_renderBlock4(l, forceNew) {
   body.innerHTML =
     '<div class="ch-card">' +
       '<div class="ch-head">' +
-        '<div><span class="ed-kicker">🃏 BLOCO 4 • MEMÓRIA AUDITIVA • ' + escapeHtml(l.code) + '</span><div style="font-size:15px;font-weight:800">Combine cada carta de 🔊 Áudio com sua tradução em 🇧🇷 Português (feche todos os pares para liberar o Bloco 5)</div></div>' +
+        '<div><span class="ed-kicker">🃏 BLOCO 4 • MEMÓRIA AUDITIVA (10 PARES) • ' + escapeHtml(l.code) + '</span><div style="font-size:15px;font-weight:800">Combine cada carta de 🔊 Áudio com sua tradução em 🇧🇷 Português (feche todos os 10 pares para liberar o Bloco 5)</div></div>' +
         '<div style="display:flex;gap:6px;align-items:center">' +
           '<span class="chip ' + (allDone ? 'done-tag' : '') + '">' + donePairs + '/' + st.totalPairs + ' pares</span>' +
           '<button class="ed-btn" onclick="cm_renderBlock4(currentLesson(), true)">🔀 Nova rodada</button>' +
@@ -1908,7 +1953,7 @@ function cm_renderBlock4(l, forceNew) {
       '</div>' +
       (allDone ? (
         '<div class="ex-exp" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">' +
-          '<div><b>🎉 Memória completa!</b> Todos os pares alinhados — Bloco 5 desbloqueado!</div>' +
+          '<div><b>🎉 Memória completa (10/10)!</b> Todos os pares alinhados — Bloco 5 desbloqueado!</div>' +
           '<button class="ed-btn primary" onclick="cm_selectExBlock(5)">➡️ Ir para Bloco 5</button>' +
         '</div>'
       ) : '') +
@@ -1955,12 +2000,11 @@ function cm_b4Tap(ci) {
 }
 
 /* ============================================================================
- * BLOCO 5 • 🗣️ ECO & PRONÚNCIA (SHADOWING COM MICROFONE — 5 EXERCÍCIOS)
+ * BLOCO 5 • 🗣️ ECO & PRONÚNCIA (SHADOWING COM MICROFONE — 10 EXERCÍCIOS)
  * ============================================================================ */
 function cm_initBlock5(l) {
-  const pool = cm_shuffleArray((l.phrases || []).filter(p => getTargetText(p)));
-  const count = Math.min(5, pool.length);
-  const items = pool.slice(0, count).map(p => ({
+  const pool = cm_buildPoolOfN(l, p => Boolean(getTargetText(p)), 10);
+  const items = pool.map(p => ({
     phrase: p,
     spoken: '',
     wordResults: null,
@@ -1991,9 +2035,9 @@ function cm_renderBlock5(l, forceNew) {
       '<div class="ch-card">' +
         '<div class="ch-head"><div><span class="ed-kicker">🗣️ BLOCO 5 CONCLUÍDO • ' + escapeHtml(l.code) + '</span><div class="ed-title">Resultado: ' + hits + '/' + total + ' (' + pct + '%)</div></div>' +
         '<span class="chip ' + (passed ? 'done-tag' : '') + '">' + (passed ? '🔓 Bloco 6 (Leitura) Liberado!' : '🔒 Meta ≥ 85%') + '</span></div>' +
-        '<div class="ex-exp">' + (passed ? 'Pronúncia afiada! O Bloco 6 (📖 Leitura em texto corrido) está desbloqueado.' : 'Faça pelo menos 85% (5/5) para destravar o Bloco 6.') + '</div>' +
+        '<div class="ex-exp">' + (passed ? 'Pronúncia afiada! O Bloco 6 (📖 Leitura em texto corrido) está desbloqueado.' : 'Faça pelo menos 85% (9/10) para destravar o Bloco 6.') + '</div>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
-          '<button class="ed-btn" onclick="cm_renderBlock5(currentLesson(), true)">🔀 Nova rodada (5)</button>' +
+          '<button class="ed-btn" onclick="cm_renderBlock5(currentLesson(), true)">🔀 Nova rodada (10)</button>' +
           (passed ? '<button class="ed-btn primary" onclick="cm_selectExBlock(6)">📖 Ir para Bloco 6 (Leitura)</button>' : '') +
         '</div>' +
       '</div>';
@@ -2101,7 +2145,6 @@ function cm_b5Next() {
     cm_renderBlock5(l, false);
   }
 }
-
 /* ============================================================================
  * PÍLULA DEDICADA • 🔁 PADRÕES & LOOPING (2 FRASES DA LIÇÃO × 5 = 10)
  * ============================================================================ */
@@ -3525,10 +3568,13 @@ function cm_renderGrammarDrill(d, code) {
     '</div>';
 }
 
-/* ===== CARD 5: SRS GERAL ACUMULADO (MODO FLASHCARD — ACTIVE RECALL) ===== */
+/* ===== CARD 5: SRS GERAL ACUMULADO (MODO FLASHCARD + FRASES DO CINEMA COM COR/PÍLULA) ===== */
 function cm_countGlobalSrsDue() {
   let c = 0;
   (STATE.lessons || []).forEach(l => (l.phrases || []).forEach(p => { if (isPhraseSrsDue(p)) c++; }));
+  if (typeof getCinemaSrsItems === 'function') {
+    getCinemaSrsItems().forEach(it => { if ((Number(it.srs) || 1) <= 3) c++; });
+  }
   return c;
 }
 
@@ -3541,10 +3587,23 @@ function cm_updateGlobalSrsBadge() {
 
 function cm_getSrsGlobalDeck() {
   const items = [];
+
+  // 1. Frases enviadas da aba Cinema (com cor e pílula da categoria)
+  if (typeof getCinemaSrsItems === 'function') {
+    getCinemaSrsItems().forEach((cin, ci) => {
+      const g = Number(cin.srs) || 1;
+      const isDue = g <= 3;
+      const match = CM_STATE.srsGlobalFilter === 'due' ? isDue
+        : (CM_STATE.srsGlobalFilter === 'weak' ? (g >= 1 && g <= 3) : true);
+      if (match) items.push({ isCinema: true, cin, ci });
+    });
+  }
+
+  // 2. Frases das lições da planilha
   (STATE.lessons || []).forEach((l, li) => (l.phrases || []).forEach((p, pi) => {
     const match = CM_STATE.srsGlobalFilter === 'due' ? isPhraseSrsDue(p)
       : (CM_STATE.srsGlobalFilter === 'weak' ? (p.srs >= 1 && p.srs <= 3) : true);
-    if (match) items.push({ l, li, p, pi });
+    if (match) items.push({ isCinema: false, l, li, p, pi });
   }));
   return items;
 }
@@ -3580,6 +3639,28 @@ function cm_srsFcStep(delta) {
   cm_renderSrsGlobalList();
 }
 
+function cm_rateCinemaSrsItem(cinId, grade) {
+  if (typeof getCinemaSrsItems !== 'function') return;
+  const list = getCinemaSrsItems();
+  const item = list.find(x => x.id === cinId);
+  if (!item) return;
+  item.srs = Number(grade);
+  localStorage.setItem('am_fr_cinema_srs_items', JSON.stringify(list));
+
+  CM_STATE.srsFcRevealed = false;
+  if (grade === 1) CM_STATE.srsFcIdx++;
+  cm_updateGlobalSrsBadge();
+  cm_updateSatRings();
+  cm_renderSrsGlobalList();
+
+  google.script.run
+    .withSuccessHandler(() => {})
+    .withFailureHandler(() => {})
+    .am_saveSrsGrade(item.code || 'L001', item.sentence, grade, 0);
+
+  showToast('SRS Cinema [' + item.catLabel + '] nota ' + grade + ' salva!');
+}
+
 function cm_renderSrsGlobalList() {
   const body = document.getElementById('srsGlobalBody');
   const deck = cm_getSrsGlobalDeck();
@@ -3597,7 +3678,7 @@ function cm_renderSrsGlobalList() {
 
   const safeIdx = Math.max(0, Math.min(deck.length - 1, CM_STATE.srsFcIdx));
   CM_STATE.srsFcIdx = safeIdx;
-  const { l, li, p, pi } = deck[safeIdx];
+  const entry = deck[safeIdx];
 
   const labels = [
     [1, 'Deu branco', 'g1'],
@@ -3607,6 +3688,57 @@ function cm_renderSrsGlobalList() {
     [5, 'Imediato', 'g5']
   ];
 
+  // Carta vinda do Cinema (carrega a cor + pílula da categoria)
+  if (entry.isCinema) {
+    const c = entry.cin;
+    const cardStyle = 'border:1.5px solid ' + c.color + ';background:linear-gradient(135deg,' + (c.bg || 'rgba(99,102,241,0.08)') + ',var(--surface));';
+    const pillHtml = '<span class="cin-cat-pill" style="color:' + c.color + ';background:' + (c.bg || 'transparent') + '">🎬 ' + escapeHtml(c.catLabel || 'Cinema') + '</span>';
+
+    body.innerHTML =
+      '<div class="srs-fc-card" style="' + cardStyle + '">' +
+        '<div class="srs-fc-meta">' +
+          '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">' +
+            '<span class="chip">' + escapeHtml(c.code || 'Cinema') + '</span>' +
+            pillHtml +
+          '</div>' +
+          '<span>Carta <b>' + (safeIdx + 1) + '</b> de <b>' + deck.length + '</b></span>' +
+        '</div>' +
+
+        '<div class="srs-fc-front">' +
+          '<div class="srs-fc-fr">' + escapeHtml(c.sentence || '') + '</div>' +
+          (c.term ? '<div style="font-size:12.5px;font-weight:800;color:' + c.color + ';margin-top:4px">Destaque: ' + escapeHtml(c.term) + '</div>' : '') +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:6px">' +
+            '<button type="button" class="ed-btn primary" data-say="' + escapeHtml(c.sentence || '') + '" onclick="cm_speakFromBtn(this)">🔊 Ouvir frase</button>' +
+            '<button type="button" class="ed-btn" data-say="' + escapeHtml(c.sentence || '') + '" data-rate="0.78" onclick="cm_speakFromBtn(this)">🐢 Lento</button>' +
+          '</div>' +
+        '</div>' +
+
+        (!CM_STATE.srsFcRevealed ? (
+          '<button type="button" class="srs-fc-reveal-btn" onclick="cm_srsFcReveal()">👁️ Ver tradução</button>'
+        ) : (
+          '<div class="srs-fc-back">' +
+            '<div class="srs-fc-pt">🇧🇷 ' + escapeHtml(c.pt || '—') + '</div>' +
+          '</div>' +
+          '<div style="font-size:12px;font-weight:800;color:var(--muted);text-align:center">Como foi lembrar desta frase?</div>' +
+          '<div class="srs-fc-grades">' +
+            labels.map(([g, txt, cls]) =>
+              '<button type="button" class="srs-fc-gbtn ' + cls + '" onclick="cm_rateCinemaSrsItem(\'' + escapeHtml(c.id) + '\',' + g + ')">' +
+                '<b>' + g + '</b><span>' + txt + '</span>' +
+              '</button>'
+            ).join('') +
+          '</div>'
+        )) +
+
+        '<div style="display:flex;justify-content:space-between;align-items:center;padding-top:4px">' +
+          '<button type="button" class="ed-btn" onclick="cm_srsFcStep(-1)">◀ Anterior</button>' +
+          '<button type="button" class="ed-btn" onclick="cm_srsFcStep(1)">Pular ▶</button>' +
+        '</div>' +
+      '</div>';
+    return;
+  }
+
+  // Carta normal da lição
+  const { l, li, p, pi } = entry;
   body.innerHTML =
     '<div class="srs-fc-card">' +
       '<div class="srs-fc-meta">' +
@@ -3759,13 +3891,13 @@ function cm_inspectBoletimLesson(code) {
   document.getElementById('bolTabLesson').classList.add('active');
   cm_loadBoletimData(true);
 }
+
 /* ============================================================================
- * 🎙️ DIÁRIO DE CONVERSAÇÃO (PROMPT [DIARIO] + REGISTRO + BOLETIM) — V5.7.2
+ * 🎙️ DIÁRIO DE CONVERSAÇÃO (PROMPT [DIARIO] + REGISTRO + BOLETIM)
  * ============================================================================ */
 CM_STATE.diaryData = null;
 
 (function cm_initDiaryModule() {
-  // 1. Injeta botão "Registrar Feedback" no modal do Tutor IA
   const tutorCard = document.querySelector('#tutorLaunchModal .ai-modal-card');
   if (tutorCard && !document.getElementById('btnOpenDiaryModal')) {
     const actionsRow = tutorCard.querySelector('.ai-modal-actions');
@@ -3777,7 +3909,6 @@ CM_STATE.diaryData = null;
     }
   }
 
-  // 2. Cria o modal de colagem/registro do feedback
   const appEl = document.querySelector('.app');
   if (appEl && !document.getElementById('diaryFeedbackModal')) {
     appEl.insertAdjacentHTML(
@@ -3825,49 +3956,6 @@ CM_STATE.diaryData = null;
     );
   }
 })();
-
-// Atualiza o prompt do Tutor IA para incluir o bloco [DIARIO] ao dizer "fim"
-const cm_origLaunchTutor = cm_launchTutorGemini;
-cm_launchTutorGemini = function() {
-  const l = currentLesson();
-  if (!l) { showToast('Aguarde as lições carregarem.'); return; }
-  const dialogos = l.phrases.map(p => '- ' + getTargetText(p)).join('\n');
-  const prompt =
-    'Você é um falante nativo da França (francês metropolitano/parisiense autêntico), atuando como parceiro de conversação em um roleplay interativo e dinâmico. Use exclusivamente sotaque, pronúncia, ritmo e entonação 100% nativos da França — sem nenhum sotaque estrangeiro ou brasileiro, soando como um francês falando naturalmente no dia a dia.\n\n' +
-    'CONTEXTO DA LIÇÃO ATUAL:\n' +
-    'Curso: Parisien Quotidien • Lição ' + l.code + '\n' +
-    'Diálogos e vocabulário de referência:\n' + dialogos + '\n\n' +
-    'REGRAS DO BATE-BOLA (SIGA RIGOROSAMENTE):\n' +
-    '1. Idioma exclusivo: Fale APENAS em francês durante toda a conversa. Não traduza, não dê dicas de resposta e não explique gramática no meio do diálogo.\n' +
-    '2. Vocabulário fechado: Baseie suas falas e perguntas estritamente nas estruturas, expressões e situações dos diálogos acima (nível compatível com a lição atual).\n' +
-    '3. Fluxo contínuo (nunca deixe no vácuo): A cada resposta minha, reaja de forma natural e curta (1 a 2 frases) e emende IMEDIATAMENTE uma nova pergunta ou provocação do contexto para manter o bate-bola vivo.\n' +
-    '4. Sem correções no meio: Se eu errar algo, não me corrija na hora e não quebre o personagem — apenas continue a conversa naturalmente (guarde os erros para o final).\n' +
-    '5. Encerramento e Feedback: Assim que eu escrever ou disser "fim", encerre o roleplay, mude para o português e me entregue um feedback objetivo contendo:\n' +
-    '   - O que eu acertei bem;\n' +
-    '   - Os erros que cometi (com a forma correta e natural em francês);\n' +
-    '   - Uma nota de 0 a 10 para a minha fluidez na lição.\n' +
-    '   - Ao final, inclua exatamente este bloco de resumo para eu salvar no meu diário:\n' +
-    '[DIARIO]\n' +
-    'Nota: X.X/10\n' +
-    'Acertos: resumo curto\n' +
-    'Erros: resumo curto\n' +
-    'Foco: principal ponto de melhoria\n' +
-    '[/DIARIO]\n\n' +
-    'Comece agora iniciando a cena com a primeira fala/pergunta em francês, curta e direta.';
-
-  CM_STATE.lastTutorPrompt = prompt;
-  startSessionRec(false);
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(prompt).catch(() => {});
-  }
-  const msgEl = document.getElementById('tutorPromptMsg');
-  if (msgEl) {
-    msgEl.innerHTML = 'Prompt nativo da <b>' + escapeHtml(l.code) + '</b> (' + l.phrases.length + ' frases) copiado com bloco <b>[DIARIO]</b>. Escolha sua IA abaixo e, ao terminar, volte e toque em <b>Registrar Feedback</b>.';
-  }
-  const modal = document.getElementById('tutorLaunchModal');
-  if (modal) modal.style.display = 'flex';
-};
-window.openTutorView = cm_launchTutorGemini;
 
 function cm_openDiaryModal() {
   cm_closeTutorModal();
@@ -3935,7 +4023,6 @@ function cm_submitDiaryFeedback() {
     .am_saveConversationFeedback(payload);
 }
 
-// Integra o Diário de Conversação dentro do Boletim (Macro e Raio-X da Lição)
 const cm_origLoadBoletimData = cm_loadBoletimData;
 cm_loadBoletimData = function(force) {
   const l = currentLesson(), code = l ? l.code : 'L001';
@@ -3996,4 +4083,4 @@ function cm_injectDiaryInBoletim() {
     '</div>'
   );
 }
-// === FIM DO ARQUIVO cockpit_modulos.js (PARISIEN QUOTIDIEN V5.7) ===
+// === FIM DO ARQUIVO cockpit_modulos.js (PARISIEN QUOTIDIEN V6.0.6) ===
